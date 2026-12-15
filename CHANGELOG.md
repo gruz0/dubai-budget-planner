@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/gruz0/dubai-budget-planner/compare/v1.1.0...v1.2.0) (2026-12-15)
+
+
+### Features
+
+* add a favicon that shows what the app does ([#5](https://github.com/gruz0/dubai-budget-planner/issues/5)) ([7dae001](https://github.com/gruz0/dubai-budget-planner/commit/7dae0014a54257eb939706b7d411299b0da91c69))
+
 ## [1.1.0](https://github.com/gruz0/dubai-budget-planner/compare/v1.0.0...v1.1.0) (2026-12-15)
 
 
