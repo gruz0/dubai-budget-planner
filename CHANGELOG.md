@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/gruz0/dubai-budget-planner/compare/v1.0.0...v1.1.0) (2026-12-15)
+
+
+### Features
+
+* add Say42 to the footer and make docs standalone ([#3](https://github.com/gruz0/dubai-budget-planner/issues/3)) ([69c9afc](https://github.com/gruz0/dubai-budget-planner/commit/69c9afc1ff84c9f85dd725631e27b146a10c1749))
+
 ## 1.0.0 (2026-10-05)
 
 
