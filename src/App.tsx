@@ -1,7 +1,7 @@
 import { Toaster } from 'sonner'
 import { BudgetPlannerForm } from './components/budget-planner-form'
 import { ThemeToggle } from './components/theme-toggle'
-import { AUTHOR_URL, REPOSITORY_URL } from './lib/site'
+import { AUTHOR_URL, REPOSITORY_URL, SAY42_URL } from './lib/site'
 import { useTheme } from './theme'
 
 export default function App() {
@@ -34,6 +34,13 @@ export default function App() {
           <a href={REPOSITORY_URL} className="text-foreground underline underline-offset-2">
             Source on GitHub
           </a>
+        </p>
+        <p className="mt-2">
+          Also by Alexander:{' '}
+          <a href={SAY42_URL} className="text-foreground underline underline-offset-2">
+            Say42
+          </a>
+          , post on social media every day, even when your week gets busy.
         </p>
         <p className="mt-2 text-xs">
           Estimates only, not financial advice. Not affiliated with any UAE government entity.

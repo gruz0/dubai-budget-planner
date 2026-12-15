@@ -28,6 +28,7 @@ Append `?template=family-2children` (or another template ID from `src/lib/budget
 | `src/components/ui` | Vendored shadcn/ui primitives, trimmed to what the planner uses |
 | `src/analytics.ts` | Umami loader and the fixed event list |
 | `src/theme.ts` | Light, dark and system theme handling |
+| `docs/` | Product specs (`PRD.md`, `who-pays.md`, `wizard-and-advanced-mode.md`, `yearly-calendar-feature.md`, `relocation-services-section.md`) and the 2025 research behind the default prices (`dubai_move_in_costs_2025.md`, `dubai_appliance_furniture_prices_2025.md`). Where a spec and the code differ, the code wins; the defaults in the app are the 2026 ones |
 
 ## Project scripts
 
