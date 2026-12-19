@@ -1,6 +1,6 @@
-import { Info } from 'lucide-react'
 import type { RelocationServicesData, SponsorshipConfig } from '../lib/budget-calculator'
 import { formatNumber } from '../lib/format'
+import { InfoTip } from './info-tip'
 import { SplitButton } from './split-button'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import { Checkbox } from './ui/checkbox'
@@ -69,23 +69,14 @@ export function RelocationServicesSection({
                 Plane Tickets
               </label>
             </CardTitle>
+            <InfoTip label="About plane tickets">
+              Flight tickets for employees, family members, or dependents. Prices vary by origin, season, and booking
+              time.
+            </InfoTip>
           </div>
         </CardHeader>
         {data.planeTickets.enabled && (
           <CardContent className="space-y-4 px-4">
-            <div className="bg-muted/50 rounded-lg border p-3">
-              <div className="flex items-start gap-2">
-                <Info className="text-muted-foreground mt-0.5 h-4 w-4 flex-shrink-0" />
-                <div className="text-sm">
-                  <p className="mb-1 font-medium">Flight Tickets</p>
-                  <p className="text-muted-foreground">
-                    Flight tickets for employees, family members, or dependents. Prices vary by origin, season, and
-                    booking time.
-                  </p>
-                </div>
-              </div>
-            </div>
-
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="adults-count">Adults</Label>
@@ -173,22 +164,13 @@ export function RelocationServicesSection({
                 Temporary Stay (Hotels / Apartments)
               </label>
             </CardTitle>
+            <InfoTip label="About temporary stay">
+              Hotel, serviced apartment, or Airbnb accommodation while searching for permanent housing in Dubai.
+            </InfoTip>
           </div>
         </CardHeader>
         {data.temporaryStay.enabled && (
           <CardContent className="space-y-4 px-4">
-            <div className="bg-muted/50 rounded-lg border p-3">
-              <div className="flex items-start gap-2">
-                <Info className="text-muted-foreground mt-0.5 h-4 w-4 flex-shrink-0" />
-                <div className="text-sm">
-                  <p className="mb-1 font-medium">Accommodation for First Days/Weeks</p>
-                  <p className="text-muted-foreground">
-                    Hotel, serviced apartment, or Airbnb accommodation while searching for permanent housing in Dubai.
-                  </p>
-                </div>
-              </div>
-            </div>
-
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="nights">Number of Nights</Label>
@@ -242,23 +224,13 @@ export function RelocationServicesSection({
                 Airport Transfer / Taxi
               </label>
             </CardTitle>
+            <InfoTip label="About airport transfers">
+              Taxi, Careem/Uber, or private driver transfers from Dubai International Airport to your accommodation.
+            </InfoTip>
           </div>
         </CardHeader>
         {data.airportTransfer.enabled && (
           <CardContent className="space-y-4 px-4">
-            <div className="bg-muted/50 rounded-lg border p-3">
-              <div className="flex items-start gap-2">
-                <Info className="text-muted-foreground mt-0.5 h-4 w-4 flex-shrink-0" />
-                <div className="text-sm">
-                  <p className="mb-1 font-medium">Transportation from Airport</p>
-                  <p className="text-muted-foreground">
-                    Taxi, Careem/Uber, or private driver transfers from Dubai International Airport to your
-                    accommodation.
-                  </p>
-                </div>
-              </div>
-            </div>
-
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="trips">Number of Trips</Label>
@@ -312,23 +284,14 @@ export function RelocationServicesSection({
                 Visa & Medicals
               </label>
             </CardTitle>
+            <InfoTip label="About visa and medicals">
+              Entry permit, residence visa stamping, Emirates ID, and mandatory medical tests required for UAE
+              residency.
+            </InfoTip>
           </div>
         </CardHeader>
         {data.visaMedicals.enabled && (
           <CardContent className="space-y-4 px-4">
-            <div className="bg-muted/50 rounded-lg border p-3">
-              <div className="flex items-start gap-2">
-                <Info className="text-muted-foreground mt-0.5 h-4 w-4 flex-shrink-0" />
-                <div className="text-sm">
-                  <p className="mb-1 font-medium">Immigration & Documentation</p>
-                  <p className="text-muted-foreground">
-                    Entry permit, residence visa stamping, Emirates ID, and mandatory medical tests required for UAE
-                    residency.
-                  </p>
-                </div>
-              </div>
-            </div>
-
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="visa-adults">Adults</Label>
@@ -416,23 +379,14 @@ export function RelocationServicesSection({
                 Pets (Optional)
               </label>
             </CardTitle>
+            <InfoTip label="About pet relocation">
+              Costs for transporting pets including air cargo, veterinary certificates, import permits, and quarantine
+              if required.
+            </InfoTip>
           </div>
         </CardHeader>
         {data.pets.enabled && (
           <CardContent className="space-y-4 px-4">
-            <div className="bg-muted/50 rounded-lg border p-3">
-              <div className="flex items-start gap-2">
-                <Info className="text-muted-foreground mt-0.5 h-4 w-4 flex-shrink-0" />
-                <div className="text-sm">
-                  <p className="mb-1 font-medium">Pet Relocation Services</p>
-                  <p className="text-muted-foreground">
-                    Costs for transporting pets including air cargo, veterinary certificates, import permits, and
-                    quarantine if required.
-                  </p>
-                </div>
-              </div>
-            </div>
-
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="pets-count">Number of Pets</Label>
@@ -471,7 +425,7 @@ export function RelocationServicesSection({
         )}
       </Card>
 
-      {onSponsorshipChange && totalRelocationCosts > 0 && (
+      {sponsorship?.enabled && onSponsorshipChange && totalRelocationCosts > 0 && (
         <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900">
           <div className="flex flex-col items-center justify-between gap-2 md:flex-row">
             <div>
@@ -483,7 +437,6 @@ export function RelocationServicesSection({
               currentRule={sponsorship?.relocation}
               onChange={(rule) => {
                 onSponsorshipChange({
-                  enabled: !!rule || sponsorship?.enabled || false,
                   relocation: rule,
                 })
               }}

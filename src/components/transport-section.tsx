@@ -1,4 +1,5 @@
 import { getPublicTransportCost, type TransportData } from '../lib/budget-calculator'
+import { InfoTip } from './info-tip'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import { Input } from './ui/input'
 import { Label } from './ui/label'
@@ -51,7 +52,7 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
 
   return (
     <div className="space-y-6">
-      <RadioGroup value={data.type} onValueChange={updateTransportType}>
+      <RadioGroup aria-label="Transport" value={data.type} onValueChange={updateTransportType}>
         <div className="space-y-4">
           <div className="flex items-center space-x-2">
             <RadioGroupItem value="none" id="transport-none" />
@@ -78,7 +79,9 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
       {(data.type === 'car' || data.type === 'both') && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">🚗 Car Rental</CardTitle>
+            <CardTitle className="text-lg">
+              <span aria-hidden="true">🚗</span> Car Rental
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
@@ -104,7 +107,7 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
                   })
                 }}
               >
-                <SelectTrigger>
+                <SelectTrigger id="car-category">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -174,8 +177,8 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
               </div>
             </div>
 
-            <div className="rounded-lg border border-blue-200 bg-blue-50 p-3">
-              <p className="text-sm text-blue-800">
+            <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 dark:border-blue-800 dark:bg-blue-950">
+              <p className="text-sm text-blue-800 dark:text-blue-200">
                 <strong>Estimated additional costs:</strong> Fuel: {fuelCost.toFixed(0)} AED/month, Salik: {salikCost}{' '}
                 AED/month
               </p>
@@ -187,7 +190,12 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
       {(data.type === 'public' || data.type === 'both') && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">🚇 Public Transport</CardTitle>
+            <CardTitle className="flex items-center gap-1 text-lg">
+              <span aria-hidden="true">🚇</span> Public Transport
+              <InfoTip label="About Dubai public transport">
+                Metro, buses, trams, and marine transport. Silver NOL card recommended for residents.
+              </InfoTip>
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -205,7 +213,7 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
                     })
                   }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="transport-zones">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -233,22 +241,18 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
                 />
               </div>
             </div>
-
-            <div className="rounded-lg border border-green-200 bg-green-50 p-3">
-              <p className="text-sm text-green-800">
-                <strong>Dubai Public Transport:</strong> Metro, buses, trams, and marine transport. Silver NOL card
-                recommended for residents.
-              </p>
-            </div>
           </CardContent>
         </Card>
       )}
 
       {data.type === 'both' && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
-          <p className="text-sm text-amber-800">
-            <strong>⚠️ Note:</strong> You&apos;ve selected both car and public transport. This is common in Dubai but
-            consider if you need both to avoid overspending.
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950">
+          <p className="text-sm text-amber-800 dark:text-amber-200">
+            <strong>
+              <span aria-hidden="true">⚠️</span> Note:
+            </strong>{' '}
+            You&apos;ve selected both car and public transport. This is common in Dubai but consider if you need both to
+            avoid overspending.
           </p>
         </div>
       )}

@@ -2,12 +2,19 @@ import * as React from 'react'
 
 import { cn } from '../../lib/utils'
 
-const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
-  ({ className, ...props }, ref) => (
-    <div className="relative w-full overflow-auto">
-      <table ref={ref} className={cn('w-full caption-bottom text-sm', className)} {...props} />
-    </div>
-  ),
+const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement> & { regionLabel?: string }>(
+  ({ className, regionLabel, ...props }, ref) => {
+    const table = <table ref={ref} className={cn('w-full caption-bottom text-sm', className)} {...props} />
+    if (!regionLabel) return <div className="relative w-full overflow-auto">{table}</div>
+
+    // A table wider than its box has to be scrollable from the keyboard too
+    return (
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll region needs to take focus
+      <section aria-label={regionLabel} tabIndex={0} className="relative w-full overflow-auto">
+        {table}
+      </section>
+    )
+  },
 )
 Table.displayName = 'Table'
 

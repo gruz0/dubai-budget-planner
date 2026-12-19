@@ -1,3 +1,5 @@
+import type { PreferencesData } from './budget-calculator'
+
 const numberFormatter = new Intl.NumberFormat('en-US')
 
 /**
@@ -6,4 +8,13 @@ const numberFormatter = new Intl.NumberFormat('en-US')
  */
 export function formatNumber(value: number): string {
   return numberFormatter.format(Math.round(value))
+}
+
+// An amount held in AED, shown in the currency picked in Preferences
+export function formatMoney(
+  amountInAED: number,
+  { displayCurrency, exchangeRate }: Pick<PreferencesData, 'displayCurrency' | 'exchangeRate'>,
+): string {
+  const amount = displayCurrency === 'USD' ? amountInAED / exchangeRate : amountInAED
+  return `${displayCurrency} ${formatNumber(amount)}`
 }

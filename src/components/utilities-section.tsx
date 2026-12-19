@@ -1,5 +1,6 @@
-import { Info, Shield } from 'lucide-react'
+import { Shield } from 'lucide-react'
 import type { SponsorshipConfig, UtilitiesData } from '../lib/budget-calculator'
+import { InfoTip } from './info-tip'
 import { SplitButton } from './split-button'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import { Checkbox } from './ui/checkbox'
@@ -42,34 +43,22 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
                 DEWA
               </label>
             </CardTitle>
+            <InfoTip label="About DEWA">
+              DEWA is Dubai&apos;s sole provider of electricity and water. All residents must register for DEWA
+              connection to activate utilities in their new home.
+            </InfoTip>
           </div>
         </CardHeader>
         {data.dewa.enabled && (
           <CardContent className="space-y-4 px-4">
-            <div className="bg-muted/50 rounded-lg border p-3">
-              <div className="flex items-start gap-2">
-                <Info className="text-muted-foreground mt-0.5 h-4 w-4 flex-shrink-0" />
-                <div className="text-sm">
-                  <p className="mb-1 font-medium">What is DEWA?</p>
-                  <p className="text-muted-foreground">
-                    DEWA is Dubai&apos;s sole provider of electricity and water. All residents must register for DEWA
-                    connection to activate utilities in their new home.
-                  </p>
-                </div>
-              </div>
-            </div>
-
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="dewa-deposit" className="flex items-center gap-2">
-                  Security Deposit (AED)
-                  <div className="group relative">
-                    <Shield className="text-muted-foreground h-4 w-4" />
-                    <div className="bg-popover text-popover-foreground absolute top-5 left-0 z-10 hidden w-48 rounded border p-2 text-xs shadow-lg group-hover:block">
-                      Refundable upon moving out
-                    </div>
-                  </div>
-                </Label>
+                <div className="flex items-center gap-1">
+                  <Label htmlFor="dewa-deposit">Security Deposit (AED)</Label>
+                  <InfoTip label="About the DEWA deposit" icon={Shield}>
+                    Refundable upon moving out
+                  </InfoTip>
+                </div>
                 <Input
                   id="dewa-deposit"
                   type="number"
@@ -102,7 +91,7 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
               </div>
             </div>
 
-            {onSponsorshipChange && data.dewa.deposit > 0 && (
+            {sponsorship?.enabled && onSponsorshipChange && data.dewa.deposit > 0 && (
               <div className="flex flex-col items-center justify-between gap-2 rounded-lg border bg-blue-50 p-3 md:flex-row dark:border-blue-800 dark:bg-blue-900">
                 <span className="text-sm font-medium">Split DEWA deposit payment?</span>
                 <SplitButton
@@ -110,7 +99,6 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
                   currentRule={sponsorship?.dewaDeposit}
                   onChange={(rule) => {
                     onSponsorshipChange({
-                      enabled: !!rule || sponsorship?.enabled || false,
                       dewaDeposit: rule,
                     })
                   }}
@@ -143,34 +131,22 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
                 District Cooling
               </label>
             </CardTitle>
+            <InfoTip label="About district cooling">
+              District cooling is a centralized AC system used in many modern Dubai developments. Major providers
+              include Empower. Only required if your building uses this system instead of individual AC units.
+            </InfoTip>
           </div>
         </CardHeader>
         {data.districtCooling.enabled && (
           <CardContent className="space-y-4 px-4">
-            <div className="bg-muted/50 rounded-lg border p-3">
-              <div className="flex items-start gap-2">
-                <Info className="text-muted-foreground mt-0.5 h-4 w-4 flex-shrink-0" />
-                <div className="text-sm">
-                  <p className="mb-1 font-medium">What is District Cooling?</p>
-                  <p className="text-muted-foreground">
-                    District cooling is a centralized AC system used in many modern Dubai developments. Major providers
-                    include Empower. Only required if your building uses this system instead of individual AC units.
-                  </p>
-                </div>
-              </div>
-            </div>
-
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="cooling-deposit" className="flex items-center gap-2">
-                  Connection Charge (AED)
-                  <div className="group relative">
-                    <Info className="text-muted-foreground h-4 w-4" />
-                    <div className="bg-popover text-popover-foreground absolute top-5 left-0 z-10 hidden w-48 rounded border p-2 text-xs shadow-lg group-hover:block">
-                      One-time charge, generally non-refundable
-                    </div>
-                  </div>
-                </Label>
+                <div className="flex items-center gap-1">
+                  <Label htmlFor="cooling-deposit">Connection Charge (AED)</Label>
+                  <InfoTip label="About the cooling connection charge">
+                    One-time charge, generally non-refundable
+                  </InfoTip>
+                </div>
                 <Input
                   id="cooling-deposit"
                   type="number"
@@ -254,7 +230,7 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
                     })
                   }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="internet-provider">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -305,34 +281,22 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
                 Gas (Cooking)
               </label>
             </CardTitle>
+            <InfoTip label="About gas connections">
+              Central gas supply (South Energy) or individual gas cylinders. Many apartments include gas in rent or use
+              electric cooking only.
+            </InfoTip>
           </div>
         </CardHeader>
         {data.gas.enabled && (
           <CardContent className="space-y-4 px-4">
-            <div className="bg-muted/50 rounded-lg border p-3">
-              <div className="flex items-start gap-2">
-                <Info className="text-muted-foreground mt-0.5 h-4 w-4 flex-shrink-0" />
-                <div className="text-sm">
-                  <p className="mb-1 font-medium">Gas Connection Options</p>
-                  <p className="text-muted-foreground">
-                    Central gas supply (South Energy) or individual gas cylinders. Many apartments include gas in rent
-                    or use electric cooking only.
-                  </p>
-                </div>
-              </div>
-            </div>
-
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="gas-deposit" className="flex items-center gap-2">
-                  Security Deposit (AED)
-                  <div className="group relative">
-                    <Shield className="text-muted-foreground h-4 w-4" />
-                    <div className="bg-popover text-popover-foreground absolute top-5 left-0 z-10 hidden w-48 rounded border p-2 text-xs shadow-lg group-hover:block">
-                      Refundable upon moving out
-                    </div>
-                  </div>
-                </Label>
+                <div className="flex items-center gap-1">
+                  <Label htmlFor="gas-deposit">Security Deposit (AED)</Label>
+                  <InfoTip label="About the gas deposit" icon={Shield}>
+                    Refundable upon moving out
+                  </InfoTip>
+                </div>
                 <Input
                   id="gas-deposit"
                   type="number"

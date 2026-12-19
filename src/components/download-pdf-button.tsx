@@ -1,4 +1,5 @@
 import { Download } from 'lucide-react'
+import { toast } from 'sonner'
 import { trackEvent } from '../analytics'
 import { type BudgetData, calculateBudget } from '../lib/budget-calculator'
 import { generatePrintHTML } from '../lib/print-report'
@@ -20,14 +21,18 @@ export function DownloadPdfButton({ budgetData }: { budgetData: BudgetData }) {
       setTimeout(() => URL.revokeObjectURL(blobUrl), 1000)
     } else {
       URL.revokeObjectURL(blobUrl)
-      alert('Please allow popups to generate the print report')
+      toast.error('The report did not open', {
+        description: 'Allow pop-ups for this site, then select PDF again.',
+        duration: Number.POSITIVE_INFINITY,
+        closeButton: true,
+      })
     }
   }
 
   return (
     <Button onClick={handlePdfDownload} className="flex cursor-pointer items-center gap-2" variant="default">
       <Download className="h-4 w-4" />
-      <span className="hidden md:block">PDF</span>
+      <span className="sr-only md:not-sr-only">PDF</span>
     </Button>
   )
 }

@@ -4,10 +4,12 @@ import { initialBudgetData } from './initial-budget-data'
 // Bump the version when BudgetData changes shape in a way old saves cannot survive
 const STORAGE_KEY = 'dubai-budget-planner:budget:v1'
 
+export const DEFAULT_OPEN_SECTIONS = ['income', 'rent']
+
 export interface SavedBudget {
   budgetData: BudgetData
   openSections: string[]
-  hasUnlockedSections: boolean
+  calculationTracked: boolean
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -35,8 +37,9 @@ export function parseSavedBudget(raw: string | null): SavedBudget | null {
       budgetData: withDefaults(parsed.budgetData),
       openSections: Array.isArray(parsed.openSections)
         ? parsed.openSections.filter((section): section is string => typeof section === 'string')
-        : ['income'],
-      hasUnlockedSections: parsed.hasUnlockedSections === true,
+        : DEFAULT_OPEN_SECTIONS,
+      // Older saves set hasUnlockedSections when they sent the event
+      calculationTracked: parsed.calculationTracked === true || parsed.hasUnlockedSections === true,
     }
   } catch {
     return null

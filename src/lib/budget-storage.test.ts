@@ -5,9 +5,9 @@ import { initialBudgetData } from './initial-budget-data'
 describe('parseSavedBudget', () => {
   it('restores a saved budget', () => {
     const budgetData = { ...initialBudgetData, income: { ...initialBudgetData.income, monthlyAmount: 42000 } }
-    const raw = JSON.stringify({ budgetData, openSections: ['rent', 'broker'], hasUnlockedSections: true })
+    const raw = JSON.stringify({ budgetData, openSections: ['rent', 'broker'], calculationTracked: true })
 
-    expect(parseSavedBudget(raw)).toEqual({ budgetData, openSections: ['rent', 'broker'], hasUnlockedSections: true })
+    expect(parseSavedBudget(raw)).toEqual({ budgetData, openSections: ['rent', 'broker'], calculationTracked: true })
   })
 
   it('ignores missing, corrupt, or unrelated values', () => {
@@ -24,7 +24,13 @@ describe('parseSavedBudget', () => {
     expect(restored?.budgetData.income).toEqual({ ...initialBudgetData.income, monthlyAmount: 9000 })
     expect(restored?.budgetData.rent).toEqual(initialBudgetData.rent)
     expect(restored?.budgetData.utilities).toEqual(initialBudgetData.utilities)
-    expect(restored?.openSections).toEqual(['income'])
-    expect(restored?.hasUnlockedSections).toBe(false)
+    expect(restored?.openSections).toEqual(['income', 'rent'])
+    expect(restored?.calculationTracked).toBe(false)
+  })
+
+  it('does not send the calculation event again for a budget unlocked by an older release', () => {
+    const raw = JSON.stringify({ budgetData: initialBudgetData, hasUnlockedSections: true })
+
+    expect(parseSavedBudget(raw)?.calculationTracked).toBe(true)
   })
 })

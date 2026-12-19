@@ -6,7 +6,9 @@ export function CtaSection() {
   return (
     <Card className="border-border bg-card text-card-foreground gap-4 border shadow-sm">
       <CardHeader className="space-y-2 text-center md:space-y-4">
-        <CardTitle className="text-base font-semibold md:text-lg lg:text-xl">Need Custom Platform? 🚀</CardTitle>
+        <CardTitle className="text-base font-semibold md:text-lg lg:text-xl">
+          Need a Custom Platform? <span aria-hidden="true">🚀</span>
+        </CardTitle>
         <p className="text-muted-foreground text-sm leading-relaxed md:text-base">
           I help businesses and individuals build custom software solutions and automation systems.{' '}
           <br className="hidden md:block" />

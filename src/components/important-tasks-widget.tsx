@@ -1,8 +1,6 @@
 import {
   AlertTriangle,
-  CheckCircle,
-  ChevronDown,
-  ChevronUp,
+  CalendarCheck,
   ClipboardCheck,
   Clock,
   FileText,
@@ -15,18 +13,17 @@ import {
 } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import type { BudgetData, BudgetResults, PreferencesData } from '../lib/budget-calculator'
-import { formatNumber } from '../lib/format'
+import { formatMoney } from '../lib/format'
 import { formatDate } from '../lib/utils'
+import { CollapsibleHeader } from './collapsible-header'
 import { Button } from './ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
+import { Card, CardContent } from './ui/card'
 
 interface ImportantTasksWidgetProps {
   results: BudgetResults
   budgetData: BudgetData
   preferences: PreferencesData
   rentStartDate: string
-  expandable?: boolean
-  defaultExpanded?: boolean
 }
 
 interface RefundableDeposit {
@@ -54,32 +51,11 @@ interface ImportantTask {
   completed?: boolean
 }
 
-export function ImportantTasksWidget({
-  results,
-  budgetData,
-  preferences,
-  rentStartDate,
-  expandable = true,
-  defaultExpanded = false,
-}: ImportantTasksWidgetProps) {
-  const [expanded, setExpanded] = useState(defaultExpanded)
+export function ImportantTasksWidget({ results, budgetData, preferences, rentStartDate }: ImportantTasksWidgetProps) {
+  const [expanded, setExpanded] = useState(true)
   const [showAllTasks, setShowAllTasks] = useState(false)
 
-  const toggleExpanded = () => {
-    if (expandable) {
-      setExpanded(!expanded)
-    }
-  }
-
-  // Format currency
-  const formatCurrency = useCallback(
-    (amount: number): string => {
-      const currency = preferences.displayCurrency === 'USD' ? '$' : 'AED '
-      const displayAmount = preferences.displayCurrency === 'USD' ? amount / preferences.exchangeRate : amount
-      return `${currency}${formatNumber(displayAmount)}`
-    },
-    [preferences.displayCurrency, preferences.exchangeRate],
-  )
+  const formatCurrency = useCallback((amount: number) => formatMoney(amount, preferences), [preferences])
 
   // Generate refundable deposits data
   const generateRefundableDeposits = useCallback((): RefundableDeposit[] => {
@@ -313,20 +289,10 @@ export function ImportantTasksWidget({
 
   return (
     <Card className="gap-4 py-4 pb-2 lg:px-2">
-      <CardHeader className={expandable ? 'cursor-pointer px-4' : 'px-4'} onClick={toggleExpanded}>
-        <CardTitle className="flex items-center justify-between text-base lg:text-lg">
-          <span className="flex items-center gap-2">
-            <Clock className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-            Important Tasks & Reminders
-          </span>
-          {expandable &&
-            (expanded ? (
-              <ChevronUp className="h-5 w-5 text-gray-500" />
-            ) : (
-              <ChevronDown className="h-5 w-5 text-gray-500" />
-            ))}
-        </CardTitle>
-      </CardHeader>
+      <CollapsibleHeader expanded={expanded} onToggle={() => setExpanded(!expanded)}>
+        <Clock className="h-5 w-5 text-orange-600 dark:text-orange-400" aria-hidden="true" />
+        Important Tasks & Reminders
+      </CollapsibleHeader>
       {expanded && (
         <CardContent className="space-y-4 px-4 pb-2">
           {importantTasks.length > 0 ? (
@@ -334,7 +300,7 @@ export function ImportantTasksWidget({
               {displayedTasks.map((task) => {
                 const getTaskIcon = () => {
                   if (task.completed) {
-                    return <CheckCircle className="h-4 w-4 text-green-600" />
+                    return <CalendarCheck className="text-muted-foreground h-4 w-4" />
                   }
 
                   switch (task.type) {
@@ -361,43 +327,23 @@ export function ImportantTasksWidget({
                   }
                 }
 
-                const getTaskStyles = () => {
-                  if (task.completed) {
-                    return {
-                      container: 'border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-950/20 opacity-75',
-                      title: 'text-gray-800 dark:text-gray-200 line-through',
-                      date: 'text-gray-700 dark:text-gray-400',
-                      description: 'text-gray-700 dark:text-gray-300',
-                    }
-                  }
-
-                  return {
-                    container: 'border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-950/20',
-                    title: 'text-gray-800 dark:text-gray-200',
-                    date: 'text-gray-700 dark:text-gray-400',
-                    description: 'text-gray-700 dark:text-gray-300',
-                  }
-                }
-
-                const styles = getTaskStyles()
-
                 return (
-                  <div key={task.title} className={`rounded-lg border px-4 py-3 ${styles.container}`}>
+                  <div key={task.title} className="bg-muted/30 rounded-lg border px-4 py-3">
                     <div className="flex items-start gap-3">
-                      <div className="mt-1 flex-shrink-0">{getTaskIcon()}</div>
+                      <div className="mt-1 flex-shrink-0" aria-hidden="true">
+                        {getTaskIcon()}
+                      </div>
                       <div className="flex-1 space-y-2">
                         <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-center">
-                          <h4 className={`text-sm font-bold md:text-base ${styles.title}`}>
+                          <h3 className="text-sm font-bold md:text-base">
                             {task.title}
                             {task.completed && (
-                              <span className="ml-2 text-xs font-normal text-green-600 dark:text-green-400">
-                                (Completed)
-                              </span>
+                              <span className="text-muted-foreground ml-2 text-xs font-normal">(Date passed)</span>
                             )}
-                          </h4>
-                          <span className={`text-sm font-medium ${styles.date}`}>{formatDate(task.date)}</span>
+                          </h3>
+                          <span className="text-muted-foreground text-sm font-medium">{formatDate(task.date)}</span>
                         </div>
-                        <p className={`text-sm ${styles.description}`}>{task.description}</p>
+                        <p className="text-sm">{task.description}</p>
                       </div>
                     </div>
                   </div>
@@ -406,7 +352,7 @@ export function ImportantTasksWidget({
 
               {hasMoreTasks && !showAllTasks && (
                 <div className="pt-2 text-center">
-                  <Button variant="default" onClick={() => setShowAllTasks(true)}>
+                  <Button variant="outline" onClick={() => setShowAllTasks(true)}>
                     Show More ({importantTasks.length - 3} remaining)
                   </Button>
                 </div>
@@ -421,7 +367,7 @@ export function ImportantTasksWidget({
               )}
             </div>
           ) : (
-            <p className="text-sm text-gray-600 dark:text-gray-400">
+            <p className="text-muted-foreground text-sm">
               No important tasks available. Set a rent start date to see reminders.
             </p>
           )}
