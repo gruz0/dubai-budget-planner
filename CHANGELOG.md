@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/gruz0/dubai-budget-planner/compare/v1.2.0...v1.2.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* add the Google Search Console verification file ([#8](https://github.com/gruz0/dubai-budget-planner/issues/8)) ([01b7379](https://github.com/gruz0/dubai-budget-planner/commit/01b73798df3f13c54f2bf06449176b2fc8ff4a91))
+
 ## [1.2.0](https://github.com/gruz0/dubai-budget-planner/compare/v1.1.0...v1.2.0) (2026-12-15)
 
 
