@@ -1,6 +1,7 @@
 import type { BrokerData, SponsorshipConfig } from '../lib/budget-calculator'
 import { formatNumber } from '../lib/format'
 import { clamp } from '../lib/utils'
+import { InfoTip } from './info-tip'
 import { SplitButton } from './split-button'
 import { Input } from './ui/input'
 import { Label } from './ui/label'
@@ -19,8 +20,23 @@ export function BrokerSection({ data, annualRent, onChange, sponsorship, onSpons
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <RadioGroup value={data.type} onValueChange={(value) => onChange({ type: value as 'percentage' | 'fixed' })}>
+      <div className="space-y-3">
+        <div className="flex items-center gap-1 text-sm font-medium">
+          <span id="broker-label">Commission Type</span>
+          <InfoTip label="About broker commission">
+            <ul className="text-muted-foreground list-disc space-y-1 pl-4">
+              <li>Typical range: 2–5% of annual rent</li>
+              <li>Some areas have fixed rates</li>
+              <li>Payable upon lease signing</li>
+              <li>Some properties are commission-free</li>
+            </ul>
+          </InfoTip>
+        </div>
+        <RadioGroup
+          aria-labelledby="broker-label"
+          value={data.type}
+          onValueChange={(value) => onChange({ type: value as 'percentage' | 'fixed' })}
+        >
           <div className="space-y-4">
             <div className="flex items-center space-x-2">
               <RadioGroupItem value="percentage" id="broker-percentage" />
@@ -31,10 +47,10 @@ export function BrokerSection({ data, annualRent, onChange, sponsorship, onSpons
 
             {data.type === 'percentage' && (
               <div className="ml-6 space-y-2">
-                <Label htmlFor="broker-percentage">Broker Commission (%)</Label>
+                <Label htmlFor="broker-percentage-input">Broker Commission (%)</Label>
                 <div className="flex items-center space-x-2">
                   <Input
-                    id="broker-percentage"
+                    id="broker-percentage-input"
                     type="number"
                     step="0.1"
                     min="0"
@@ -58,9 +74,9 @@ export function BrokerSection({ data, annualRent, onChange, sponsorship, onSpons
 
             {data.type === 'fixed' && (
               <div className="ml-6 space-y-2">
-                <Label htmlFor="broker-fixed">Broker Commission (AED)</Label>
+                <Label htmlFor="broker-fixed-input">Broker Commission (AED)</Label>
                 <Input
-                  id="broker-fixed"
+                  id="broker-fixed-input"
                   type="number"
                   placeholder="4,000"
                   value={data.fixedAmount || ''}
@@ -70,20 +86,9 @@ export function BrokerSection({ data, annualRent, onChange, sponsorship, onSpons
             )}
           </div>
         </RadioGroup>
-
-        <div className="bg-muted/50 rounded-lg border p-4">
-          <div className="space-y-2">
-            <ul className="text-muted-foreground list-inside list-disc space-y-1 text-sm">
-              <li>Typical range: 2-5% of annual rent</li>
-              <li>Some areas have fixed rates</li>
-              <li>Payable upon lease signing</li>
-              <li>Some properties are commission-free</li>
-            </ul>
-          </div>
-        </div>
       </div>
 
-      {onSponsorshipChange && calculatedFee > 0 && (
+      {sponsorship?.enabled && onSponsorshipChange && calculatedFee > 0 && (
         <div className="flex flex-col items-center justify-between gap-2 rounded-lg border bg-blue-50 p-3 md:flex-row dark:border-blue-800 dark:bg-blue-900">
           <span className="text-sm font-medium">Split broker commission payment?</span>
           <SplitButton
@@ -91,7 +96,6 @@ export function BrokerSection({ data, annualRent, onChange, sponsorship, onSpons
             currentRule={sponsorship?.broker}
             onChange={(rule) => {
               onSponsorshipChange({
-                enabled: !!rule || sponsorship?.enabled || false,
                 broker: rule,
               })
             }}

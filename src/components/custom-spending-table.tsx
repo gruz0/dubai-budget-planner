@@ -130,13 +130,14 @@ export function CustomSpendingTable({ items, onChange }: CustomSpendingTableProp
                 onChange={(e) => setNewItemAmount(e.target.value)}
               />
               <Button
+                aria-label="Add expense"
                 onClick={addItem}
                 disabled={
                   !newItemCategory || !newItemAmount || (newItemCategory === 'other' && !customCategoryName.trim())
                 }
                 size="sm"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
           </div>
@@ -150,17 +151,19 @@ export function CustomSpendingTable({ items, onChange }: CustomSpendingTableProp
             <TableHeader>
               <TableRow>
                 <TableHead>Category</TableHead>
-                <TableHead className="w-32">Monthly Amount</TableHead>
-                <TableHead className="w-16 text-right">Actions</TableHead>
+                <TableHead>AED/month</TableHead>
+                <TableHead className="text-right">
+                  <span className="sr-only">Actions</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {items.map((item) => (
                 <TableRow key={item.id}>
-                  <TableCell className="font-medium">
+                  <TableCell className="font-medium break-words">
                     {item.category}
                     {item.isCustom && (
-                      <span className="ml-2 rounded bg-blue-100 px-2 py-1 text-xs text-blue-600 dark:bg-blue-900 dark:text-blue-300">
+                      <span className="ml-2 inline-block rounded bg-blue-100 px-2 py-1 text-xs text-blue-700 dark:bg-blue-900 dark:text-blue-300">
                         Custom
                       </span>
                     )}
@@ -168,19 +171,21 @@ export function CustomSpendingTable({ items, onChange }: CustomSpendingTableProp
                   <TableCell>
                     <Input
                       type="number"
+                      aria-label={`Monthly amount for ${item.category}`}
                       value={item.monthlyAmount || ''}
                       onChange={(e) => updateItemAmount(item.id, Number(e.target.value))}
-                      className="w-24"
+                      className="w-20 sm:w-24"
                     />
                   </TableCell>
-                  <TableCell className="flex justify-end">
+                  <TableCell className="text-right">
                     <Button
                       variant="ghost"
                       size="sm"
+                      aria-label={`Delete ${item.category}`}
                       onClick={() => removeItem(item.id)}
-                      className="h-8 w-8 p-0 text-red-600 hover:text-red-800"
+                      className="h-8 w-8 p-0 text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </Button>
                   </TableCell>
                 </TableRow>

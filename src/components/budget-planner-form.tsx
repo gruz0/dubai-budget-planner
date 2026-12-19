@@ -8,14 +8,13 @@ import {
   type LucideIcon,
   Package,
   Plane,
-  RotateCcw,
   Smartphone,
-  TrendingUp,
   Users,
   UtensilsCrossed,
   Zap,
 } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import { trackEvent } from '../analytics'
 import {
   BUDGET_TEMPLATES,
@@ -24,10 +23,9 @@ import {
   calculateBudget,
   type SponsorshipConfig,
 } from '../lib/budget-calculator'
-import { clearSavedBudget, loadSavedBudget, saveBudget } from '../lib/budget-storage'
+import { clearSavedBudget, DEFAULT_OPEN_SECTIONS, loadSavedBudget, saveBudget } from '../lib/budget-storage'
 import { formatNumber } from '../lib/format'
 import { initialBudgetData } from '../lib/initial-budget-data'
-import { useToast } from '../lib/use-toast'
 import { AdPlacementSection } from './ad-placement-section'
 import { AppliancesSection } from './appliances-section'
 import { AssumptionsSection } from './assumptions-section'
@@ -47,9 +45,10 @@ import { RefundableDepositsWidget } from './refundable-deposits-widget'
 import { RelocationServicesSection } from './relocation-services-section'
 import { RentSection } from './rent-section'
 import { ReportBugButton } from './report-bug-button'
+import { StartOverButton } from './start-over-button'
+import { TotalsBar } from './totals-bar'
 import { TransportSection } from './transport-section'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion'
-import { Button } from './ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import { Input } from './ui/input'
 import { UpfrontPaymentsWidget } from './upfront-payments-widget'
@@ -65,47 +64,80 @@ interface SectionHeaderProps {
 
 function SectionHeader({ icon: Icon, title, hint, iconColor = 'text-muted-foreground' }: SectionHeaderProps) {
   return (
-    <div className="flex w-full cursor-pointer items-center justify-between">
+    <span className="flex w-full cursor-pointer flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
       <span className="flex items-center text-base font-semibold lg:text-lg">
-        <Icon className={`h-5 w-5 ${iconColor}`} />
+        <Icon className={`h-5 w-5 shrink-0 ${iconColor}`} aria-hidden="true" />
         <span className="ml-2">{title}</span>
       </span>
-      {hint && <span className="text-muted-foreground mr-2 hidden text-xs lg:mr-4 lg:block lg:text-sm">{hint}</span>}
-    </div>
+      {hint && (
+        <span className="text-muted-foreground ml-7 text-xs tabular-nums sm:mr-2 sm:ml-0 lg:mr-4 lg:text-sm">
+          {hint}
+        </span>
+      )}
+    </span>
   )
 }
 
-// Default appliances with 2026 Dubai pricing and ranges
+// Keeps single-column blocks readable; only the yearly calendar uses the full page width
+const COLUMN = 'mx-auto w-full max-w-[75rem]'
+const TEMPLATE_TOAST = 'template-applied'
+
 function templateIdFromUrl() {
   return new URLSearchParams(window.location.search).get('template')
 }
 
 export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
-  const { toast } = useToast()
   // A ?template= link starts from that template, not from the visitor's saved budget
   const [saved] = useState(() => (templateIdFromUrl() ? null : loadSavedBudget()))
   const [budgetData, setBudgetData] = useState<BudgetData>(saved?.budgetData ?? initialBudgetData)
-  const [openSections, setOpenSections] = useState<string[]>(saved?.openSections ?? ['income'])
-  const [hasUnlockedSections, setHasUnlockedSections] = useState(saved?.hasUnlockedSections ?? false)
+  const [openSections, setOpenSections] = useState<string[]>(saved?.openSections ?? DEFAULT_OPEN_SECTIONS)
+  const [calculationTracked, setCalculationTracked] = useState(saved?.calculationTracked ?? false)
   const [showQuickStart, setShowQuickStart] = useState(!saved)
 
   // Keep the budget across reloads; nothing is stored until the visitor leaves the starting screen
   useEffect(() => {
     if (showQuickStart) return
-    saveBudget({ budgetData, openSections, hasUnlockedSections })
-  }, [budgetData, openSections, hasUnlockedSections, showQuickStart])
+    saveBudget({ budgetData, openSections, calculationTracked })
+  }, [budgetData, openSections, calculationTracked, showQuickStart])
+
+  // The control that switched screens is gone, so hand focus to the start of the new one.
+  // Only after a click or key press: a ?template= link must not move focus on page load.
+  const focusAfterSwitch = useRef<string | null>(null)
+  useEffect(() => {
+    if (!focusAfterSwitch.current) return
+    document.getElementById(focusAfterSwitch.current)?.focus()
+    focusAfterSwitch.current = null
+  })
+
+  function leaveStartScreen() {
+    focusAfterSwitch.current = 'income-trigger'
+    setShowQuickStart(false)
+  }
 
   function handleReset() {
+    toast.dismiss(TEMPLATE_TOAST)
     clearSavedBudget()
     setBudgetData(initialBudgetData)
-    setOpenSections(['income'])
-    setHasUnlockedSections(false)
+    setOpenSections(DEFAULT_OPEN_SECTIONS)
+    setCalculationTracked(false)
+    focusAfterSwitch.current = 'first-starting-point'
     setShowQuickStart(true)
   }
 
   const results = useMemo(() => calculateBudget(budgetData), [budgetData])
 
+  // Counts the first figure the visitor changes themselves
+  function handleEdit() {
+    toast.dismiss(TEMPLATE_TOAST)
+    if (calculationTracked) return
+    trackEvent('budget_calculated')
+    setCalculationTracked(true)
+  }
+
   function updateBudgetData<K extends keyof BudgetData>(section: K, data: Partial<BudgetData[K]>) {
+    // Undo restores the whole budget, so it must not outlive a later change of any kind
+    if (section === 'preferences') toast.dismiss(TEMPLATE_TOAST)
+    else handleEdit()
     setBudgetData((prev) => ({
       ...prev,
       [section]: { ...prev[section], ...data },
@@ -113,6 +145,7 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
   }
 
   function updateSponsorship(updates: Partial<SponsorshipConfig>) {
+    handleEdit()
     setBudgetData((prev) => ({
       ...prev,
       sponsorship: {
@@ -158,17 +191,26 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
       return newData
     })
 
-    // Auto-open relevant sections to show the applied changes
-    const sectionsToOpen = ['income', 'rent', 'household', 'appliances', 'utilities', 'transport']
-    if ((template.data.food?.monthlyAmount ?? 0) > 0) {
-      sectionsToOpen.push('food')
-    }
-    if (template.data.extras?.mobilePhone || template.data.extras?.gym || template.data.extras?.streaming) {
-      sectionsToOpen.push('extras')
-    }
-    setOpenSections(sectionsToOpen)
-
+    setOpenSections(DEFAULT_OPEN_SECTIONS)
     setShowQuickStart(false)
+  }
+
+  // Picked from the toolbar, a template overwrites entered figures, so it has to be reversible
+  function replaceWithTemplate(template: BudgetTemplate) {
+    const previous = { budgetData, openSections }
+    applyTemplate(template)
+    toast(`${template.name} template applied`, {
+      id: TEMPLATE_TOAST,
+      duration: Number.POSITIVE_INFINITY,
+      closeButton: true,
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          setBudgetData(previous.budgetData)
+          setOpenSections(previous.openSections)
+        },
+      },
+    })
   }
 
   // Auto-apply template from ?template=<id> query parameter
@@ -184,37 +226,21 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
     applyTemplate(template)
   }, [])
 
-  function handleUnlockSections() {
-    if (hasUnlockedSections) return
-
-    trackEvent('budget_calculated')
-    toast({
-      title: 'Monthly budget calculated',
-      description: 'You can now see your monthly budget.',
-    })
-    setHasUnlockedSections(true)
-  }
-
   return (
     <div className="w-full space-y-6">
       {!showQuickStart && (
-        <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
-          {hasUnlockedSections && (
-            <>
-              <DownloadPdfButton budgetData={budgetData} />
-              <ReportBugButton />
-            </>
-          )}
-          <QuickStartTemplatesDialog onTemplateSelect={applyTemplate} />
+        <div className={`${COLUMN} mb-4 flex flex-wrap items-center justify-end gap-2`}>
+          <DownloadPdfButton budgetData={budgetData} />
+          <ReportBugButton />
+          <QuickStartTemplatesDialog onTemplateSelect={replaceWithTemplate} />
           <PreferencesDialog
             data={budgetData.preferences}
             onChange={(data) => updateBudgetData('preferences', data)}
+            sponsored={budgetData.sponsorship?.enabled ?? false}
+            onSponsoredChange={(enabled) => updateSponsorship({ enabled })}
             themeToggle={themeToggle}
           />
-          <Button variant="outline" className="flex cursor-pointer items-center gap-2" onClick={handleReset}>
-            <RotateCcw className="h-4 w-4" />
-            <span className="hidden md:block">Start Over</span>
-          </Button>
+          <StartOverButton onConfirm={handleReset} />
         </div>
       )}
 
@@ -222,12 +248,14 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
       {showQuickStart && (
         <Card className="mx-auto max-w-6xl gap-4 py-6">
           <CardHeader className="px-4 lg:px-6">
-            <CardTitle className="text-base lg:text-lg">Pick a Starting Point</CardTitle>
+            <CardTitle className="text-base lg:text-lg">
+              <h2>Pick a Starting Point</h2>
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6 px-4 lg:px-6">
             {/* Template cards */}
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              {BUDGET_TEMPLATES.map((template) => {
+              {BUDGET_TEMPLATES.map((template, index) => {
                 const iconColor: Record<string, string> = {
                   'solo-unfurnished': 'text-blue-600 dark:text-blue-400',
                   'couple-unfurnished': 'text-rose-600 dark:text-rose-400',
@@ -237,12 +265,19 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
                 return (
                   <button
                     key={template.id}
+                    id={index === 0 ? 'first-starting-point' : undefined}
                     type="button"
-                    onClick={() => applyTemplate(template)}
+                    onClick={() => {
+                      applyTemplate(template)
+                      leaveStartScreen()
+                    }}
                     className="hover:border-primary/50 hover:bg-accent flex cursor-pointer items-center gap-4 rounded-lg border p-4 text-left transition-colors"
                   >
                     <div className="flex-shrink-0">
-                      <template.icon className={`h-8 w-8 ${iconColor[template.id] ?? 'text-primary'}`} />
+                      <template.icon
+                        className={`h-8 w-8 ${iconColor[template.id] ?? 'text-primary'}`}
+                        aria-hidden="true"
+                      />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">{template.name}</p>
@@ -260,8 +295,8 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
             <div className="text-center">
               <button
                 type="button"
-                onClick={() => setShowQuickStart(false)}
-                className="text-muted-foreground hover:text-foreground cursor-pointer text-sm underline underline-offset-4 transition-colors"
+                onClick={leaveStartScreen}
+                className="text-muted-foreground hover:text-foreground min-h-6 cursor-pointer text-sm underline underline-offset-4 transition-colors"
               >
                 Or start from scratch
               </button>
@@ -273,7 +308,7 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
       {!showQuickStart && (
         <>
           {/* Section 1: Budget Calculator (Default Open) */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
+          <div className={`${COLUMN} grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8`}>
             {/* Form Section */}
             <div className="space-y-4 lg:col-span-2 lg:space-y-6">
               <Accordion
@@ -283,7 +318,7 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
                 className="space-y-3 lg:space-y-4"
               >
                 <AccordionItem value="income" className="rounded-lg border">
-                  <AccordionTrigger className="px-4 py-4 hover:no-underline lg:px-6">
+                  <AccordionTrigger id="income-trigger" className="px-4 py-4 hover:no-underline lg:px-6">
                     <SectionHeader
                       icon={DollarSign}
                       title="Income & Currency"
@@ -334,13 +369,6 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
                     />
                   </AccordionContent>
                 </AccordionItem>
-
-                {/* Ad Placement Section */}
-                {hasUnlockedSections && (
-                  <div className="py-2">
-                    <AdPlacementSection />
-                  </div>
-                )}
 
                 <AccordionItem value="appliances" className="rounded-lg border">
                   <AccordionTrigger className="px-4 py-4 hover:no-underline lg:px-6">
@@ -506,92 +534,57 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
 
             {/* Results Panel */}
             <div className="lg:col-span-1">
-              <div className="sticky top-4 space-y-4 lg:space-y-6">
+              <div className="space-y-4 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:space-y-6 lg:overflow-y-auto">
                 <UpfrontPaymentsWidget
                   splitSummaryId="split-summary-sidebar"
                   results={results}
                   preferences={budgetData.preferences}
                   sponsorship={budgetData.sponsorship}
-                  expandable={true}
-                  defaultExpanded={true}
-                  showButton={!hasUnlockedSections}
-                  onButtonClick={handleUnlockSections}
-                  buttonText="Next: Show Budget Insights"
-                  buttonIcon={<TrendingUp className="mr-2 h-4 w-4" />}
-                  buttonDescription="Get a full breakdown of your budget."
                 />
-
-                {hasUnlockedSections && (
-                  <MonthlyBudgetWidget
-                    budgetData={budgetData}
-                    results={results}
-                    preferences={budgetData.preferences}
-                    expandable={true}
-                    defaultExpanded={true}
-                  />
-                )}
+                <MonthlyBudgetWidget budgetData={budgetData} results={results} preferences={budgetData.preferences} />
               </div>
             </div>
           </div>
 
-          {/* Section 2: Yearly Calendar (Appears only after calculation) */}
-          {hasUnlockedSections && (
-            <Card id="yearly-calendar-section" className="gap-4 py-4 pb-2 lg:px-2">
-              <CardHeader className="px-4">
-                <CardTitle className="flex justify-between md:items-center">
-                  <span className="flex items-center gap-2 text-base lg:text-lg">
-                    <Calendar className="h-5 w-5 text-green-600" />
-                    <span className="hidden md:block">Yearly </span>
-                    Calendar
-                  </span>
-                  <div>
-                    <Input
-                      id="rent-start-date-edit"
-                      type="date"
-                      value={budgetData.rent.rentStartDate}
-                      onChange={(e) =>
-                        updateBudgetData('rent', {
-                          rentStartDate: e.target.value,
-                        })
-                      }
-                      className="w-auto text-sm md:text-base"
-                    />
-                  </div>
-                </CardTitle>
-              </CardHeader>
-
-              <CardContent className="space-y-4 px-4 pb-2">
-                <YearlyCalendar
-                  budgetData={budgetData}
-                  results={results}
-                  rentStartDate={budgetData.rent.rentStartDate}
+          <Card id="yearly-calendar-section" className="gap-4 py-4 pb-2 lg:px-2">
+            <CardHeader className="px-4">
+              <CardTitle className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 text-base lg:text-lg">
+                  <Calendar className="h-5 w-5 text-green-600" aria-hidden="true" />
+                  Yearly Calendar
+                </h2>
+                <Input
+                  id="rent-start-date-edit"
+                  type="date"
+                  aria-label="Rent start date"
+                  value={budgetData.rent.rentStartDate}
+                  onChange={(e) => updateBudgetData('rent', { rentStartDate: e.target.value })}
+                  className="w-auto"
                 />
-              </CardContent>
-            </Card>
-          )}
+              </CardTitle>
+            </CardHeader>
 
-          {/* Section 3: Insights (Appears only after calculation) */}
-          {hasUnlockedSections && (
-            <div id="insights-section" className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              <ImportantTasksWidget
-                results={results}
-                budgetData={budgetData}
-                preferences={budgetData.preferences}
-                rentStartDate={budgetData.rent.rentStartDate}
-                expandable={true}
-                defaultExpanded={true}
-              />
-              <RefundableDepositsWidget
-                results={results}
-                budgetData={budgetData}
-                preferences={budgetData.preferences}
-                expandable={true}
-                defaultExpanded={true}
-              />
-            </div>
-          )}
+            <CardContent className="space-y-4 px-4 pb-2">
+              <YearlyCalendar budgetData={budgetData} results={results} rentStartDate={budgetData.rent.rentStartDate} />
+            </CardContent>
+          </Card>
 
-          {hasUnlockedSections && <CtaSection />}
+          <div id="insights-section" className={`${COLUMN} grid grid-cols-1 gap-6 md:grid-cols-2`}>
+            <ImportantTasksWidget
+              results={results}
+              budgetData={budgetData}
+              preferences={budgetData.preferences}
+              rentStartDate={budgetData.rent.rentStartDate}
+            />
+            <RefundableDepositsWidget results={results} budgetData={budgetData} preferences={budgetData.preferences} />
+          </div>
+
+          <div className={`${COLUMN} grid grid-cols-1 gap-6 md:grid-cols-2`}>
+            <AdPlacementSection />
+            <CtaSection />
+          </div>
+
+          <TotalsBar budgetData={budgetData} results={results} />
         </>
       )}
     </div>

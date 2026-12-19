@@ -27,7 +27,7 @@ export function IncomeSection({ data, onChange }: IncomeSectionProps) {
         <div className="space-y-2">
           <Label htmlFor="currency">Currency</Label>
           <Select value={data.currency} onValueChange={(value) => onChange({ currency: value as 'AED' | 'USD' })}>
-            <SelectTrigger>
+            <SelectTrigger id="currency">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

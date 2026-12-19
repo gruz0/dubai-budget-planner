@@ -18,6 +18,17 @@ describe('generatePrintHTML', () => {
     expect(html).not.toMatch(/<(script|link|img)[^>]+(src|href)=/)
   })
 
+  it('follows the display currency', () => {
+    const inDollars = {
+      ...initialBudgetData,
+      preferences: { ...initialBudgetData.preferences, displayCurrency: 'USD' as const },
+    }
+    const report = generatePrintHTML(inDollars, calculateBudget(inDollars))
+
+    expect(html).toContain('AED 120')
+    expect(report).toContain('USD 33')
+  })
+
   it('shows optional lines only when they have a cost', () => {
     const withGas = {
       ...initialBudgetData,

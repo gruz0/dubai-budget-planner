@@ -1,16 +1,15 @@
-import { ChevronDown, ChevronUp, Shield } from 'lucide-react'
+import { Shield } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import type { BudgetData, BudgetResults, PreferencesData } from '../lib/budget-calculator'
-import { formatNumber } from '../lib/format'
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
+import { formatMoney } from '../lib/format'
+import { CollapsibleHeader } from './collapsible-header'
+import { Card, CardContent } from './ui/card'
 import { Separator } from './ui/separator'
 
 interface RefundableDepositsWidgetProps {
   results: BudgetResults
   budgetData: BudgetData
   preferences: PreferencesData
-  expandable?: boolean
-  defaultExpanded?: boolean
 }
 
 interface RefundableDeposit {
@@ -20,30 +19,10 @@ interface RefundableDeposit {
   enabled: boolean
 }
 
-export function RefundableDepositsWidget({
-  results,
-  budgetData,
-  preferences,
-  expandable = true,
-  defaultExpanded = false,
-}: RefundableDepositsWidgetProps) {
-  const [expanded, setExpanded] = useState(defaultExpanded)
+export function RefundableDepositsWidget({ results, budgetData, preferences }: RefundableDepositsWidgetProps) {
+  const [expanded, setExpanded] = useState(true)
 
-  const toggleExpanded = () => {
-    if (expandable) {
-      setExpanded(!expanded)
-    }
-  }
-
-  // Format currency
-  const formatCurrency = useCallback(
-    (amount: number): string => {
-      const currency = preferences.displayCurrency === 'USD' ? '$' : 'AED '
-      const displayAmount = preferences.displayCurrency === 'USD' ? amount / preferences.exchangeRate : amount
-      return `${currency}${formatNumber(displayAmount)}`
-    },
-    [preferences.displayCurrency, preferences.exchangeRate],
-  )
+  const formatCurrency = useCallback((amount: number) => formatMoney(amount, preferences), [preferences])
 
   // Generate refundable deposits data
   const generateRefundableDeposits = useCallback((): RefundableDeposit[] => {
@@ -104,22 +83,12 @@ export function RefundableDepositsWidget({
 
   return (
     <Card className="gap-4 py-4 pb-2 lg:px-2">
-      <CardHeader className={expandable ? 'cursor-pointer px-4' : 'px-4'} onClick={toggleExpanded}>
-        <CardTitle className="flex items-center justify-between text-base lg:text-lg">
-          <span className="flex items-center gap-2">
-            <Shield className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            Refundable Deposits
-          </span>
-          {expandable &&
-            (expanded ? (
-              <ChevronUp className="h-5 w-5 text-gray-500" />
-            ) : (
-              <ChevronDown className="h-5 w-5 text-gray-500" />
-            ))}
-        </CardTitle>
-      </CardHeader>
+      <CollapsibleHeader expanded={expanded} onToggle={() => setExpanded(!expanded)}>
+        <Shield className="h-5 w-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+        Refundable Deposits
+      </CollapsibleHeader>
       {expanded && (
-        <CardContent className="space-y-4 px-4 pb-2">
+        <CardContent className="space-y-4 px-4 pb-2 tabular-nums">
           {refundableDeposits.length > 0 ? (
             <div className="space-y-3">
               {refundableDeposits.map((deposit, index) => (
@@ -129,7 +98,9 @@ export function RefundableDepositsWidget({
                       <span className="text-sm font-medium">{deposit.name}</span>
                       <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">{deposit.description}</p>
                     </div>
-                    <span className="text-sm font-bold text-green-600">{formatCurrency(deposit.amount)}</span>
+                    <span className="text-sm font-bold text-green-700 dark:text-green-400">
+                      {formatCurrency(deposit.amount)}
+                    </span>
                   </div>
                   {index < refundableDeposits.length - 1 && <Separator />}
                 </div>
@@ -137,14 +108,14 @@ export function RefundableDepositsWidget({
               <Separator />
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold">Total Refundable:</span>
-                <span className="text-sm font-bold text-green-600 md:text-base">
+                <span className="text-sm font-bold text-green-700 dark:text-green-400 md:text-base">
                   {formatCurrency(refundableDeposits.reduce((sum, d) => sum + d.amount, 0))}
                 </span>
               </div>
             </div>
           ) : (
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              No refundable deposits configured for your selected utilities.
+              No refundable deposits yet. Add a security deposit, or turn on DEWA under Utilities & Services.
             </p>
           )}
         </CardContent>

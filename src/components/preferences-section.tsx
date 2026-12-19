@@ -17,9 +17,11 @@ interface PreferencesData {
 interface PreferencesSectionProps {
   data: PreferencesData
   onChange: (data: Partial<PreferencesData>) => void
+  sponsored: boolean
+  onSponsoredChange: (sponsored: boolean) => void
 }
 
-export function PreferencesSection({ data, onChange }: PreferencesSectionProps) {
+export function PreferencesSection({ data, onChange, sponsored, onSponsoredChange }: PreferencesSectionProps) {
   const handleCurrencyChange = (currency: 'AED' | 'USD') => {
     onChange({ displayCurrency: currency })
   }
@@ -41,13 +43,17 @@ export function PreferencesSection({ data, onChange }: PreferencesSectionProps) 
     <div className="space-y-4 md:space-y-6">
       {/* Currency Selection */}
       <div className="space-y-3">
-        <Label className="text-sm font-medium md:text-base">Display Currency</Label>
+        <p id="currency-label" className="text-sm font-medium md:text-base">
+          Display Currency
+        </p>
         <p className="text-muted-foreground text-sm">Choose how amounts are displayed.</p>
-        <div className="flex gap-2">
+        {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would restyle a plain button row */}
+        <div role="group" aria-labelledby="currency-label" className="flex flex-wrap gap-2">
           <Button
             type="button"
             variant={data.displayCurrency === 'AED' ? 'default' : 'outline'}
             size="sm"
+            aria-pressed={data.displayCurrency === 'AED'}
             onClick={() => handleCurrencyChange('AED')}
             className="flex-1 sm:flex-none"
           >
@@ -57,12 +63,24 @@ export function PreferencesSection({ data, onChange }: PreferencesSectionProps) 
             type="button"
             variant={data.displayCurrency === 'USD' ? 'default' : 'outline'}
             size="sm"
+            aria-pressed={data.displayCurrency === 'USD'}
             onClick={() => handleCurrencyChange('USD')}
             className="flex-1 sm:flex-none"
           >
             USD (Dollars)
           </Button>
         </div>
+      </div>
+
+      {/* Employer sponsorship */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="space-y-1">
+          <Label htmlFor="sponsorship" className="cursor-pointer text-sm font-medium md:text-base">
+            My employer covers part of this
+          </Label>
+          <p className="text-muted-foreground text-sm">Split cheques, deposits and fees with a sponsor.</p>
+        </div>
+        <Switch id="sponsorship" checked={sponsored} onCheckedChange={onSponsoredChange} />
       </div>
 
       {/* Empty Values Option */}
@@ -81,7 +99,7 @@ export function PreferencesSection({ data, onChange }: PreferencesSectionProps) 
       {/* Optional Sections */}
       <div className="space-y-3">
         <div className="space-y-1">
-          <Label className="text-sm font-medium md:text-base">Optional Sections</Label>
+          <p className="text-sm font-medium md:text-base">Optional Sections</p>
           <p className="text-muted-foreground text-sm">Show or hide additional budget sections.</p>
         </div>
 

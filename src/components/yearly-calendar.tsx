@@ -1,6 +1,8 @@
+import { ChevronRight } from 'lucide-react'
 import { useCallback, useMemo } from 'react'
 import type { BudgetData, BudgetResults } from '../lib/budget-calculator'
-import { formatNumber } from '../lib/format'
+import { formatMoney } from '../lib/format'
+import { monthLabel } from '../lib/utils'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table'
 
 interface YearlyCalendarProps {
@@ -8,6 +10,8 @@ interface YearlyCalendarProps {
   results: BudgetResults
   rentStartDate: string
 }
+
+type ExpenseKey = Exclude<keyof MonthlyExpense, 'month' | 'monthIndex' | 'isBigPaymentMonth'>
 
 interface MonthlyExpense {
   month: string
@@ -27,34 +31,18 @@ interface MonthlyExpense {
 }
 
 export function YearlyCalendar({ budgetData, results, rentStartDate }: YearlyCalendarProps) {
-  // Format currency
   const formatCurrency = useCallback(
-    (amount: number): string => {
-      const currency = budgetData.preferences.displayCurrency === 'USD' ? '$' : 'AED '
-      const displayAmount =
-        budgetData.preferences.displayCurrency === 'USD' ? amount / budgetData.preferences.exchangeRate : amount
-      return `${currency}${formatNumber(displayAmount)}`
-    },
-    [budgetData.preferences.displayCurrency, budgetData.preferences.exchangeRate],
+    (amount: number) => formatMoney(amount, budgetData.preferences),
+    [budgetData.preferences],
   )
 
   // Generate 12 months starting from rent start date
   const generateYearlyExpenses = useCallback((): MonthlyExpense[] => {
     if (!rentStartDate) return []
 
-    const startDate = new Date(rentStartDate)
     const months: MonthlyExpense[] = []
 
-    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-
     for (let i = 0; i < 12; i++) {
-      const currentDate = new Date(startDate)
-      currentDate.setMonth(startDate.getMonth() + i)
-
-      const monthIndex = currentDate.getMonth()
-      const monthName = monthNames[monthIndex]
-      const year = currentDate.getFullYear()
-
       // Calculate rent cheque for this month
       const chequeAmount = budgetData.rent.annualRent / budgetData.rent.numberOfCheques
       const isRentChequeMonth = i % (12 / budgetData.rent.numberOfCheques) === 0
@@ -74,7 +62,7 @@ export function YearlyCalendar({ budgetData, results, rentStartDate }: YearlyCal
           : 0
 
       const monthlyExpense: MonthlyExpense = {
-        month: `${monthName} ${year}`,
+        month: monthLabel(rentStartDate, i),
         monthIndex: i,
         rentCheque: isRentChequeMonth ? chequeAmount : 0,
         dewa: budgetData.utilities.dewa.enabled ? budgetData.utilities.dewa.monthlyUsage : 0,
@@ -146,195 +134,134 @@ export function YearlyCalendar({ budgetData, results, rentStartDate }: YearlyCal
 
   const yearlyExpenses = useMemo(() => generateYearlyExpenses(), [generateYearlyExpenses])
 
+  const yearTotal = (key: ExpenseKey) => yearlyExpenses.reduce((sum, m) => sum + m[key], 0)
+
+  const rows: { key: ExpenseKey; label: string; shown: boolean; className?: string }[] = [
+    {
+      key: 'rentCheque',
+      label: 'Rent Cheques',
+      shown: true,
+      className: 'font-medium text-blue-700 dark:text-blue-400',
+    },
+    { key: 'dewa', label: 'DEWA', shown: budgetData.utilities.dewa.enabled },
+    { key: 'districtCooling', label: 'District Cooling', shown: budgetData.utilities.districtCooling.enabled },
+    { key: 'internet', label: 'Internet', shown: budgetData.utilities.internet.enabled },
+    { key: 'gas', label: 'Gas', shown: budgetData.utilities.gas.enabled },
+    { key: 'transport', label: 'Transport', shown: results.monthly.transport > 0 },
+    { key: 'food', label: 'Food & Groceries', shown: results.monthly.food > 0 },
+    { key: 'schooling', label: 'Education', shown: results.monthly.schooling > 0 },
+    { key: 'extras', label: 'Entertainment & Misc', shown: results.monthly.extras > 0 },
+    {
+      key: 'oneTimeExpenses',
+      label: 'One-time Expenses',
+      shown: true,
+      className: 'font-medium text-orange-700 dark:text-orange-400',
+    },
+  ]
+  const shownRows = rows.filter((row) => row.shown)
+
+  const cell = (amount: number, className?: string) =>
+    amount > 0 ? <span className={className}>{formatCurrency(amount)}</span> : '—'
+
+  // Red alone would not tell a big month apart, so it also gets a mark
+  const total = (month: MonthlyExpense) => (
+    <span className={month.isBigPaymentMonth ? 'font-bold text-red-700 dark:text-red-400' : 'font-bold'}>
+      {month.isBigPaymentMonth && (
+        <>
+          <span aria-hidden="true">▲ </span>
+          <span className="sr-only">Big payment month: </span>
+        </>
+      )}
+      {formatCurrency(month.total)}
+    </span>
+  )
+
+  if (yearlyExpenses.length === 0) {
+    return <p className="text-muted-foreground text-sm">Set a rent start date to see the calendar.</p>
+  }
+
   return (
-    <div className="overflow-x-auto">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="min-w-40">Expense Category</TableHead>
-            {yearlyExpenses.map((month) => (
-              <TableHead key={month.monthIndex} className="min-w-24 text-right">
-                <span className="text-sm font-medium">{month.month}</span>
+    <div className="space-y-3 tabular-nums">
+      {/* Phones get one row per month instead of a table that scrolls sideways */}
+      <div className="divide-y rounded-lg border text-sm md:hidden">
+        {yearlyExpenses.map((month) => (
+          <details key={month.monthIndex} className="group">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 p-3 [&::-webkit-details-marker]:hidden">
+              <span className="flex items-center gap-1 font-medium">
+                <ChevronRight
+                  className="text-muted-foreground h-4 w-4 group-open:rotate-90 motion-safe:transition-transform"
+                  aria-hidden="true"
+                />
+                {month.month}
+              </span>
+              {total(month)}
+            </summary>
+            <dl className="space-y-1 px-3 pb-3 pl-8">
+              {shownRows
+                .filter((row) => month[row.key] > 0)
+                .map((row) => (
+                  <div key={row.key} className="flex justify-between gap-2">
+                    <dt className="text-muted-foreground">{row.label}</dt>
+                    <dd>{cell(month[row.key], row.className)}</dd>
+                  </div>
+                ))}
+            </dl>
+          </details>
+        ))}
+        <div className="flex justify-between gap-2 p-3 font-bold">
+          <span>Year Total</span>
+          <span>{formatCurrency(yearTotal('total'))}</span>
+        </div>
+      </div>
+
+      <div className="hidden md:block">
+        <Table regionLabel="Yearly calendar table" className="[&_td]:px-1.5 [&_th]:px-1.5">
+          <TableHeader>
+            <TableRow>
+              <TableHead className="min-w-36">Expense Category</TableHead>
+              {yearlyExpenses.map((month) => (
+                <TableHead key={month.monthIndex} className="min-w-20 text-right whitespace-nowrap">
+                  <span className="text-sm font-medium">{month.month}</span>
+                </TableHead>
+              ))}
+              <TableHead className="bg-background sticky right-0 min-w-28 text-right">
+                <span className="text-sm font-bold">Year Total</span>
               </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {shownRows.map((row) => (
+              <TableRow key={row.key}>
+                <TableCell>{row.label}</TableCell>
+                {yearlyExpenses.map((month) => (
+                  <TableCell key={month.monthIndex} className="text-right text-nowrap">
+                    {cell(month[row.key], row.className)}
+                  </TableCell>
+                ))}
+                <TableCell className="bg-background sticky right-0 text-right font-semibold text-nowrap">
+                  {formatCurrency(yearTotal(row.key))}
+                </TableCell>
+              </TableRow>
             ))}
-            <TableHead className="bg-background/50 sticky right-0 min-w-32 text-right">
-              <span className="text-sm font-bold">Year Total</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {/* Rent Cheques Row */}
-          <TableRow>
-            <TableCell>Rent Cheques</TableCell>
-            {yearlyExpenses.map((month) => (
-              <TableCell key={month.monthIndex} className="text-right text-nowrap">
-                {month.rentCheque > 0 ? (
-                  <span className="font-medium text-blue-600 dark:text-blue-400">
-                    {formatCurrency(month.rentCheque)}
-                  </span>
-                ) : (
-                  '—'
-                )}
-              </TableCell>
-            ))}
-            <TableCell className="bg-background sticky right-0 text-right font-semibold text-nowrap">
-              {formatCurrency(yearlyExpenses.reduce((sum, m) => sum + m.rentCheque, 0))}
-            </TableCell>
-          </TableRow>
 
-          {/* DEWA Row */}
-          {budgetData.utilities.dewa.enabled && (
-            <TableRow>
-              <TableCell>DEWA</TableCell>
+            <TableRow className="border-t-2 bg-gray-50 dark:bg-gray-900">
+              <TableCell className="font-medium">Monthly Total</TableCell>
               {yearlyExpenses.map((month) => (
                 <TableCell key={month.monthIndex} className="text-right text-nowrap">
-                  {month.dewa > 0 ? formatCurrency(month.dewa) : '—'}
+                  {total(month)}
                 </TableCell>
               ))}
-              <TableCell className="bg-background sticky right-0 text-right font-semibold text-nowrap">
-                {formatCurrency(yearlyExpenses.reduce((sum, m) => sum + m.dewa, 0))}
+              <TableCell className="sticky right-0 bg-gray-50 text-right font-bold text-nowrap dark:bg-gray-900">
+                {formatCurrency(yearTotal('total'))}
               </TableCell>
             </TableRow>
-          )}
+          </TableBody>
+        </Table>
+      </div>
 
-          {/* District Cooling Row */}
-          {budgetData.utilities.districtCooling.enabled && (
-            <TableRow>
-              <TableCell>District Cooling</TableCell>
-              {yearlyExpenses.map((month) => (
-                <TableCell key={month.monthIndex} className="text-right text-nowrap">
-                  {month.districtCooling > 0 ? formatCurrency(month.districtCooling) : '—'}
-                </TableCell>
-              ))}
-              <TableCell className="bg-background sticky right-0 text-right font-semibold text-nowrap">
-                {formatCurrency(yearlyExpenses.reduce((sum, m) => sum + m.districtCooling, 0))}
-              </TableCell>
-            </TableRow>
-          )}
-
-          {/* Internet Row */}
-          {budgetData.utilities.internet.enabled && (
-            <TableRow>
-              <TableCell>Internet</TableCell>
-              {yearlyExpenses.map((month) => (
-                <TableCell key={month.monthIndex} className="text-right text-nowrap">
-                  {month.internet > 0 ? formatCurrency(month.internet) : '—'}
-                </TableCell>
-              ))}
-              <TableCell className="bg-background sticky right-0 text-right font-semibold text-nowrap">
-                {formatCurrency(yearlyExpenses.reduce((sum, m) => sum + m.internet, 0))}
-              </TableCell>
-            </TableRow>
-          )}
-
-          {/* Gas Row */}
-          {budgetData.utilities.gas.enabled && (
-            <TableRow>
-              <TableCell>Gas</TableCell>
-              {yearlyExpenses.map((month) => (
-                <TableCell key={month.monthIndex} className="text-right text-nowrap">
-                  {month.gas > 0 ? formatCurrency(month.gas) : '—'}
-                </TableCell>
-              ))}
-              <TableCell className="bg-background sticky right-0 text-right font-semibold text-nowrap">
-                {formatCurrency(yearlyExpenses.reduce((sum, m) => sum + m.gas, 0))}
-              </TableCell>
-            </TableRow>
-          )}
-
-          {/* Transport Row */}
-          {results.monthly.transport > 0 && (
-            <TableRow>
-              <TableCell>Transport</TableCell>
-              {yearlyExpenses.map((month) => (
-                <TableCell key={month.monthIndex} className="text-right text-nowrap">
-                  {month.transport > 0 ? formatCurrency(month.transport) : '—'}
-                </TableCell>
-              ))}
-              <TableCell className="bg-background sticky right-0 text-right font-semibold text-nowrap">
-                {formatCurrency(yearlyExpenses.reduce((sum, m) => sum + m.transport, 0))}
-              </TableCell>
-            </TableRow>
-          )}
-
-          {/* Food Row */}
-          {results.monthly.food > 0 && (
-            <TableRow>
-              <TableCell>Food & Groceries</TableCell>
-              {yearlyExpenses.map((month) => (
-                <TableCell key={month.monthIndex} className="text-right text-nowrap">
-                  {formatCurrency(month.food)}
-                </TableCell>
-              ))}
-              <TableCell className="bg-background sticky right-0 text-right font-semibold text-nowrap">
-                {formatCurrency(yearlyExpenses.reduce((sum, m) => sum + m.food, 0))}
-              </TableCell>
-            </TableRow>
-          )}
-
-          {/* Education Row */}
-          {results.monthly.schooling > 0 && (
-            <TableRow>
-              <TableCell>Education</TableCell>
-              {yearlyExpenses.map((month) => (
-                <TableCell key={month.monthIndex} className="text-right text-nowrap">
-                  {month.schooling > 0 ? formatCurrency(month.schooling) : '—'}
-                </TableCell>
-              ))}
-              <TableCell className="bg-background sticky right-0 text-right font-semibold text-nowrap">
-                {formatCurrency(yearlyExpenses.reduce((sum, m) => sum + m.schooling, 0))}
-              </TableCell>
-            </TableRow>
-          )}
-
-          {/* Extras Row */}
-          {results.monthly.extras > 0 && (
-            <TableRow>
-              <TableCell>Entertainment & Misc</TableCell>
-              {yearlyExpenses.map((month) => (
-                <TableCell key={month.monthIndex} className="text-right text-nowrap">
-                  {month.extras > 0 ? formatCurrency(month.extras) : '—'}
-                </TableCell>
-              ))}
-              <TableCell className="bg-background sticky right-0 text-right font-semibold text-nowrap">
-                {formatCurrency(yearlyExpenses.reduce((sum, m) => sum + m.extras, 0))}
-              </TableCell>
-            </TableRow>
-          )}
-
-          {/* One-time Expenses Row */}
-          <TableRow>
-            <TableCell>One-time Expenses</TableCell>
-            {yearlyExpenses.map((month) => (
-              <TableCell key={month.monthIndex} className="text-right text-nowrap">
-                {month.oneTimeExpenses > 0 ? (
-                  <span className="font-medium text-orange-600">{formatCurrency(month.oneTimeExpenses)}</span>
-                ) : (
-                  '—'
-                )}
-              </TableCell>
-            ))}
-            <TableCell className="bg-background sticky right-0 text-right font-semibold text-nowrap">
-              {formatCurrency(yearlyExpenses.reduce((sum, m) => sum + m.oneTimeExpenses, 0))}
-            </TableCell>
-          </TableRow>
-
-          {/* Total Row */}
-          <TableRow className="border-t-2 bg-gray-50 dark:bg-gray-900/50">
-            <TableCell className="font-medium">Monthly Total</TableCell>
-            {yearlyExpenses.map((month) => (
-              <TableCell key={month.monthIndex} className="text-right text-nowrap">
-                <span className={`font-bold ${month.isBigPaymentMonth ? 'text-red-600 dark:text-red-400' : undefined}`}>
-                  {formatCurrency(month.total)}
-                </span>
-              </TableCell>
-            ))}
-            <TableCell className="sticky right-0 bg-gray-50 text-right font-bold text-nowrap dark:bg-gray-900/50">
-              {formatCurrency(yearlyExpenses.reduce((sum, m) => sum + m.total, 0))}
-            </TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>
+      {yearlyExpenses.some((month) => month.isBigPaymentMonth) && (
+        <p className="text-muted-foreground text-xs">▲ A month that costs more than 1.5× the monthly average.</p>
+      )}
     </div>
   )
 }

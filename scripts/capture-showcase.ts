@@ -67,14 +67,6 @@ async function openTemplate(page: Page, templateId: string) {
   })
 }
 
-async function showBudgetInsights(page: Page) {
-  await page
-    .getByRole('button', { name: /Show Budget Insights/ })
-    .first()
-    .click()
-  await page.getByText('Yearly Calendar').first().waitFor()
-}
-
 async function scrollToTop(page: Page, target: Locator) {
   await target.evaluate((element) => element.scrollIntoView({ block: 'start' }))
   await page.evaluate(() => window.scrollBy(0, -32))
@@ -170,7 +162,6 @@ try {
   await capturePage(page, 'starting-points')
 
   await openTemplate(page, 'family-2children')
-  await showBudgetInsights(page)
   await scrollToTop(page, page.getByRole('button', { name: 'PDF' }))
   await capturePage(page, 'budget-overview')
 

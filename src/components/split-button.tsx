@@ -80,12 +80,17 @@ export function SplitButton({ amount, currentRule, onChange, label = 'expense', 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant={currentRule ? 'secondary' : 'default'} size="sm" className="cursor-pointer text-xs">
-          <Split className="mr-1 h-3 w-3" />
+        <Button
+          variant={currentRule ? 'secondary' : 'default'}
+          size="sm"
+          aria-label={`${getSplitLabel()}, split ${label}`}
+          className="cursor-pointer text-xs"
+        >
+          <Split className="mr-1 h-3 w-3" aria-hidden="true" />
           {getSplitLabel()}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-80" align="end">
+      <PopoverContent className="w-80" align="end" aria-label={`Split ${label}`}>
         <div className="space-y-4">
           <div className="space-y-2">
             <h4 className="leading-none font-medium">Split {label}</h4>
@@ -94,7 +99,11 @@ export function SplitButton({ amount, currentRule, onChange, label = 'expense', 
             </p>
           </div>
 
-          <RadioGroup value={splitMode} onValueChange={(value) => setSplitMode(value as typeof splitMode)}>
+          <RadioGroup
+            aria-label="Who pays"
+            value={splitMode}
+            onValueChange={(value) => setSplitMode(value as typeof splitMode)}
+          >
             <div className="flex items-center space-x-2">
               <RadioGroupItem value="you" id="you" />
               <Label htmlFor="you" className="cursor-pointer">
@@ -118,6 +127,7 @@ export function SplitButton({ amount, currentRule, onChange, label = 'expense', 
           {splitMode === 'split' && (
             <div className="space-y-3">
               <RadioGroup
+                aria-label="Split by"
                 value={splitType}
                 onValueChange={(value) => setSplitType(value as typeof splitType)}
                 className="flex gap-4"
@@ -138,8 +148,9 @@ export function SplitButton({ amount, currentRule, onChange, label = 'expense', 
 
               {splitType === 'percentage' ? (
                 <div className="space-y-2">
-                  <Label>Sponsor pays {splitValue}%</Label>
+                  <p className="text-sm font-medium">Sponsor pays {splitValue}%</p>
                   <Slider
+                    thumbLabel="Sponsor share in percent"
                     value={[splitValue]}
                     onValueChange={(values) => setSplitValue(values[0])}
                     min={0}
@@ -155,8 +166,9 @@ export function SplitButton({ amount, currentRule, onChange, label = 'expense', 
                 </div>
               ) : (
                 <div className="space-y-2">
-                  <Label>Sponsor pays (in {currency})</Label>
+                  <Label htmlFor="split-fixed-amount">Sponsor pays (in {currency})</Label>
                   <Input
+                    id="split-fixed-amount"
                     type="number"
                     value={splitValue}
                     onChange={(e) => setSplitValue(clamp(Number(e.target.value), 0, amount))}
@@ -188,7 +200,7 @@ export function SplitButton({ amount, currentRule, onChange, label = 'expense', 
 
           <div className="flex justify-between gap-2">
             <Button variant="outline" size="sm" onClick={handleClear}>
-              <X className="mr-1 h-3 w-3" />
+              <X className="mr-1 h-3 w-3" aria-hidden="true" />
               Clear
             </Button>
             <Button size="sm" onClick={handleApply}>

@@ -1,9 +1,17 @@
 import type { BudgetData, BudgetResults } from './budget-calculator'
+import { formatMoney } from './format'
 import { APP_HOST } from './site'
 import { formatDate } from './utils'
 
 export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults): string {
-  const currentDate = new Date().toLocaleDateString()
+  const currentDate = formatDate(new Date().toISOString())
+  const money = (amountInAED: number) => formatMoney(amountInAED, budgetData.preferences)
+  const transportLabels = {
+    none: 'None',
+    car: 'Car rental',
+    public: 'Public transport',
+    both: 'Car rental and public transport',
+  }
   const monthlyIncomeAED = Math.round(
     budgetData.income.currency === 'USD'
       ? budgetData.income.monthlyAmount * budgetData.income.exchangeRate
@@ -31,23 +39,23 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
 
         <!-- Print Controls -->
         <div class="print-controls">
-            <button onclick="window.print()" class="print-btn">🖨️ Print / Save as PDF</button>
-            <button onclick="window.close()" class="close-btn">❌ Close</button>
+            <button onclick="window.print()" class="print-btn"><span aria-hidden="true">🖨️</span> Print / Save as PDF</button>
+            <button onclick="window.close()" class="close-btn"><span aria-hidden="true">❌</span> Close</button>
         </div>
 
         <!-- Summary Cards -->
         <div class="summary-grid">
             <div class="summary-card upfront">
-                <h3>💰 Up-front Costs</h3>
-                <div class="amount">AED ${results.upfront.total.toLocaleString()}</div>
+                <h3><span aria-hidden="true">💰</span> Up-front Costs</h3>
+                <div class="amount">${money(results.upfront.total)}</div>
             </div>
             <div class="summary-card monthly">
-                <h3>📅 Monthly Budget</h3>
-                <div class="amount">AED ${results.monthly.total.toLocaleString()}</div>
+                <h3><span aria-hidden="true">📅</span> Monthly Budget</h3>
+                <div class="amount">${money(results.monthly.total)}</div>
             </div>
             <div class="summary-card savings">
-                <h3>💎 Monthly Savings</h3>
-                <div class="amount">AED ${results.savings.monthlyAmount.toLocaleString()}</div>
+                <h3><span aria-hidden="true">💎</span> Monthly Savings</h3>
+                <div class="amount">${money(results.savings.monthlyAmount)}</div>
             </div>
         </div>
 
@@ -61,44 +69,44 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
                     <div class="breakdown-list">
                         <div class="breakdown-item">
                             <span>First rent cheque:</span>
-                            <span>AED ${results.upfront.rentFirstCheque.toLocaleString()}</span>
+                            <span>${money(results.upfront.rentFirstCheque)}</span>
                         </div>
                         <div class="breakdown-item">
                             <span>Security deposit:</span>
-                            <span>AED ${results.upfront.securityDeposit.toLocaleString()}</span>
+                            <span>${money(results.upfront.securityDeposit)}</span>
                         </div>
                         <div class="breakdown-item">
                             <span>Broker commission:</span>
-                            <span>AED ${results.upfront.brokerFee.toLocaleString()}</span>
+                            <span>${money(results.upfront.brokerFee)}</span>
                         </div>
                         <div class="breakdown-item">
                             <span>DEWA deposit:</span>
-                            <span>AED ${results.upfront.dewaDeposit.toLocaleString()}</span>
+                            <span>${money(results.upfront.dewaDeposit)}</span>
                         </div>
                         <div class="breakdown-item">
                             <span>District cooling deposit:</span>
-                            <span>AED ${results.upfront.coolingDeposit.toLocaleString()}</span>
+                            <span>${money(results.upfront.coolingDeposit)}</span>
                         </div>
                         ${
                           results.upfront.gasDeposit > 0
                             ? `
                         <div class="breakdown-item">
                             <span>Gas deposit:</span>
-                            <span>AED ${results.upfront.gasDeposit.toLocaleString()}</span>
+                            <span>${money(results.upfront.gasDeposit)}</span>
                         </div>
                         `
                             : ''
                         }
                         <div class="breakdown-item">
                             <span>Ejari registration:</span>
-                            <span>AED ${results.upfront.ejari.toLocaleString()}</span>
+                            <span>${money(results.upfront.ejari)}</span>
                         </div>
                         ${
                           results.upfront.appliances > 0
                             ? `
                         <div class="breakdown-item">
                             <span>Appliances & furniture:</span>
-                            <span>AED ${results.upfront.appliances.toLocaleString()}</span>
+                            <span>${money(results.upfront.appliances)}</span>
                         </div>
                         `
                             : ''
@@ -108,7 +116,7 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
                             ? `
                         <div class="breakdown-item">
                             <span>Moving services:</span>
-                            <span>AED ${results.upfront.movingServices.toLocaleString()}</span>
+                            <span>${money(results.upfront.movingServices)}</span>
                         </div>
                         `
                             : ''
@@ -118,14 +126,14 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
                             ? `
                         <div class="breakdown-item">
                             <span>Relocation services:</span>
-                            <span>AED ${results.upfront.relocationServices.toLocaleString()}</span>
+                            <span>${money(results.upfront.relocationServices)}</span>
                         </div>
                         `
                             : ''
                         }
                         <div class="breakdown-total">
                             <span>Total:</span>
-                            <span>AED ${results.upfront.total.toLocaleString()}</span>
+                            <span>${money(results.upfront.total)}</span>
                         </div>
                     </div>
                 </div>
@@ -136,37 +144,37 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
                     <div class="breakdown-list">
                         <div class="breakdown-item">
                             <span>Rent:</span>
-                            <span>AED ${results.monthly.rent.toLocaleString()}</span>
+                            <span>${money(results.monthly.rent)}</span>
                         </div>
                         <div class="breakdown-item">
                             <span>Utilities:</span>
-                            <span>AED ${results.monthly.utilities.toLocaleString()}</span>
+                            <span>${money(results.monthly.utilities)}</span>
                         </div>
                         <div class="breakdown-item">
                             <span>Transport:</span>
-                            <span>AED ${results.monthly.transport.toLocaleString()}</span>
+                            <span>${money(results.monthly.transport)}</span>
                         </div>
                         <div class="breakdown-item">
                             <span>Food & groceries:</span>
-                            <span>AED ${results.monthly.food.toLocaleString()}</span>
+                            <span>${money(results.monthly.food)}</span>
                         </div>
                         ${
                           results.monthly.schooling > 0
                             ? `
                         <div class="breakdown-item">
                             <span>Schooling:</span>
-                            <span>AED ${results.monthly.schooling.toLocaleString()}</span>
+                            <span>${money(results.monthly.schooling)}</span>
                         </div>
                         `
                             : ''
                         }
                         <div class="breakdown-item">
                             <span>Extras:</span>
-                            <span>AED ${results.monthly.extras.toLocaleString()}</span>
+                            <span>${money(results.monthly.extras)}</span>
                         </div>
                         <div class="breakdown-total">
                             <span>Total:</span>
-                            <span>AED ${results.monthly.total.toLocaleString()}</span>
+                            <span>${money(results.monthly.total)}</span>
                         </div>
                     </div>
                 </div>
@@ -193,7 +201,7 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
                     <div class="input-list">
                         <div>Adults: ${budgetData.household.adults}</div>
                         <div>Children: ${budgetData.household.children}</div>
-                        <div>Transport: ${budgetData.transport.type}</div>
+                        <div>Transport: ${transportLabels[budgetData.transport.type]}</div>
                         <div>Food Budget: AED ${budgetData.food.monthlyAmount.toLocaleString()}/month</div>
                     </div>
                 </div>
@@ -202,8 +210,8 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
 
         <!-- Footer -->
         <div class="footer">
-            <p>Generated by ${APP_HOST} on ${formatDate(new Date().toISOString())}. For personal, informational use only.</p>
-            <p class="disclaimer">⚠️ These are estimates only - not financial advice. Prices and fees change regularly. Always verify with official providers (DEWA, cooling, internet, etc.).</p>
+            <p>Generated by ${APP_HOST} on ${currentDate}. For personal, informational use only.</p>
+            <p class="disclaimer"><span aria-hidden="true">⚠️</span> These are estimates only - not financial advice. Prices and fees change regularly. Always verify with official providers (DEWA, cooling, internet, etc.).</p>
             <p style="font-size: 10px; color: #666; margin-top: 4px;">Not affiliated with any UAE government entity. Visit ${APP_HOST} for updates and disclaimers.</p>
         </div>
     </div>
@@ -274,7 +282,7 @@ function getInlineStyles(): string {
 
 
     .source {
-        color: #9ca3af;
+        color: #6b7280;
         font-size: 0.8rem;
     }
 
@@ -291,7 +299,7 @@ function getInlineStyles(): string {
         border-radius: 6px;
         font-size: 0.9rem;
         cursor: pointer;
-        transition: all 0.2s;
+        transition: background-color 0.2s;
     }
 
     .print-btn {

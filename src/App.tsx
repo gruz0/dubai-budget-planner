@@ -12,8 +12,10 @@ export default function App() {
       <main className="container mx-auto max-w-screen-2xl flex-1 px-4 py-8 md:py-12 lg:py-16">
         <div className="space-y-8">
           <div className="space-y-4 text-center">
-            <h1 className="text-2xl font-bold md:text-3xl lg:text-4xl">Dubai Move-in Cost & Budget Planner</h1>
-            <p className="text-muted-foreground mx-auto max-w-3xl text-base lg:text-lg">
+            <h1 className="text-2xl font-bold text-balance md:text-3xl lg:text-4xl">
+              Dubai Move-in Cost & Budget Planner
+            </h1>
+            <p className="text-muted-foreground mx-auto max-w-2xl text-base text-pretty lg:text-lg">
               A free tool that estimates up-front and monthly living costs for people moving to Dubai. Includes
               deposits, broker fee, rent cheques, DEWA, district cooling, transport, food, and other Dubai-specific
               expenses.
@@ -47,7 +49,7 @@ export default function App() {
         </p>
       </footer>
 
-      <Toaster theme={resolvedTheme} />
+      <Toaster theme={resolvedTheme} position="top-center" />
     </div>
   )
 }

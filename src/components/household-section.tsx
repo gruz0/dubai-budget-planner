@@ -1,5 +1,6 @@
 import { Plus, X } from 'lucide-react'
 import type { HouseholdData } from '../lib/budget-calculator'
+import { InfoTip } from './info-tip'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
 import { Checkbox } from './ui/checkbox'
@@ -80,8 +81,8 @@ export function HouseholdSection({ data, onChange }: HouseholdSectionProps) {
               }}
               className="flex-1"
             />
-            <Button type="button" variant="outline" size="sm" onClick={addChild}>
-              <Plus className="h-4 w-4" />
+            <Button type="button" variant="outline" size="sm" aria-label="Add a child" onClick={addChild}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>
         </div>
@@ -89,15 +90,29 @@ export function HouseholdSection({ data, onChange }: HouseholdSectionProps) {
 
       {data.children > 0 && (
         <div className="space-y-4">
-          <Label>Children Ages & School Costs</Label>
+          <div className="flex items-center gap-1">
+            <span className="text-sm font-medium">Children Ages & School Costs</span>
+            <InfoTip label="About school costs">
+              <ul className="text-muted-foreground list-disc space-y-1 pl-4">
+                <li>Costs vary significantly by school curriculum and location</li>
+                <li>Popular curricula: British, American, IB, Indian, Filipino</li>
+                <li>Many schools require registration fees and security deposits</li>
+                <li>School bus costs are typically separate (AED 300–800/month)</li>
+              </ul>
+            </InfoTip>
+          </div>
           <div className="space-y-3">
             {data.childrenAges.map((age, index) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: children are identified only by their position
               <div key={index} className="flex items-center space-x-3 rounded-lg border p-3">
                 <div className="grid flex-1 grid-cols-1 items-center gap-3 md:grid-cols-3">
                   <div className="space-y-1">
-                    <Label className="text-sm">Age</Label>
+                    <Label htmlFor={`child-age-${index}`} className="text-sm">
+                      Age
+                    </Label>
                     <Input
+                      id={`child-age-${index}`}
+                      aria-label={`Age of child ${index + 1}`}
                       type="number"
                       min="0"
                       max="18"
@@ -108,18 +123,24 @@ export function HouseholdSection({ data, onChange }: HouseholdSectionProps) {
                   </div>
 
                   <div className="space-y-1">
-                    <Label className="text-sm">School Level</Label>
+                    <p className="text-sm font-medium">School Level</p>
                     <Badge variant="secondary">{getSchoolCategory(age)}</Badge>
                   </div>
 
                   <div className="space-y-1">
-                    <Label className="text-sm">Est. School Cost</Label>
+                    <p className="text-sm font-medium">Est. School Cost</p>
                     <p className="text-muted-foreground text-sm">{getSchoolCostRange(age)}</p>
                   </div>
                 </div>
 
-                <Button type="button" variant="outline" size="sm" onClick={() => removeChild(index)}>
-                  <X className="h-4 w-4" />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  aria-label={`Remove child ${index + 1}`}
+                  onClick={() => removeChild(index)}
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
                 </Button>
               </div>
             ))}
@@ -137,18 +158,6 @@ export function HouseholdSection({ data, onChange }: HouseholdSectionProps) {
           </div>
         </div>
       )}
-
-      <div className="bg-muted/50 rounded-lg border p-4">
-        <div className="space-y-2">
-          <p className="text-sm font-medium">School Cost Information</p>
-          <ul className="text-muted-foreground list-inside list-disc space-y-1 text-sm">
-            <li>Costs vary significantly by school curriculum and location</li>
-            <li>Popular curricula: British, American, IB, Indian, Filipino</li>
-            <li>Many schools require registration fees and security deposits</li>
-            <li>School bus costs are typically separate (300-800 AED/month)</li>
-          </ul>
-        </div>
-      </div>
     </div>
   )
 }

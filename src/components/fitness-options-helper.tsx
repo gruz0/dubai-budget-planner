@@ -1,7 +1,9 @@
 export function FitnessOptionsHelper() {
   return (
     <div className="space-y-3">
-      <h4 className="font-medium">🏋️ Fitness Options</h4>
+      <h4 className="font-medium">
+        <span aria-hidden="true">🏋️</span> Fitness Options
+      </h4>
       <ul className="space-y-2 text-sm">
         <li className="flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-2">
           <span className="text-muted-foreground">Budget:</span>

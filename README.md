@@ -24,13 +24,13 @@ It answers two questions:
 - Up-front costs: first rent cheque by cheque count, security deposit, broker commission, Ejari registration, DEWA, district cooling and gas deposits, appliances, moving and relocation services
 - Monthly budget: rent, utilities, home internet, transport (car rental with fuel and Salik, or public transport), schooling, food, mobile, gym and custom recurring expenses
 - Savings amount and savings rate against a salary entered in AED or USD
-- Employer sponsorship: split rent cheques, broker fee, deposits and relocation costs between you and a sponsor
+- Employer sponsorship, switched on in Preferences: split rent cheques, broker fee, deposits and relocation costs between you and a sponsor
 - Yearly calendar that places every rent cheque and one-time cost in the month it falls due
 - Refundable deposits summary and move-out reminders dated from the lease start
 - Four starting points (solo professional, couple, family of four, young family) that can be linked directly with `?template=<id>`
 - Printable report that saves as a PDF from the browser's print dialog
 - Your budget is kept in the browser between visits, with **Start Over** to clear it
-- AED or USD display, a light, dark or system theme, and a mobile layout
+- AED or USD display, a light, dark or system theme, and a mobile layout that keeps both totals on screen
 
 ### When does the money actually leave the account?
 

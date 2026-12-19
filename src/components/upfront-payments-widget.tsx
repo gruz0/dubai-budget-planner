@@ -1,9 +1,10 @@
-import { Calculator, ChevronDown, ChevronUp, CreditCard, Info } from 'lucide-react'
+import { CreditCard } from 'lucide-react'
 import { useState } from 'react'
 import type { BudgetResults, PreferencesData, SponsorshipConfig } from '../lib/budget-calculator'
-import { formatNumber } from '../lib/format'
-import { Button } from './ui/button'
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from './ui/card'
+import { formatMoney } from '../lib/format'
+import { CollapsibleHeader } from './collapsible-header'
+import { InfoTip } from './info-tip'
+import { Card, CardContent } from './ui/card'
 import { Checkbox } from './ui/checkbox'
 import { Label } from './ui/label'
 import { Separator } from './ui/separator'
@@ -13,14 +14,6 @@ interface UpfrontPaymentsWidgetProps {
   results: BudgetResults
   preferences: PreferencesData
   sponsorship?: SponsorshipConfig
-  expandable?: boolean
-  showButton?: boolean
-  onButtonClick?: () => void | Promise<void>
-  buttonText?: string
-  buttonIcon?: React.ReactNode
-  buttonDescription?: string
-  isButtonLoading?: boolean
-  defaultExpanded?: boolean
 }
 
 export function UpfrontPaymentsWidget({
@@ -28,30 +21,11 @@ export function UpfrontPaymentsWidget({
   results,
   preferences,
   sponsorship,
-  expandable = true,
-  showButton = false,
-  onButtonClick,
-  buttonText = 'Next: Calculate Monthly Budget',
-  buttonIcon = <Calculator className="mr-2 h-4 w-4" />,
-  buttonDescription = 'Get a full breakdown of your monthly expenses.',
-  isButtonLoading = false,
-  defaultExpanded = true,
 }: UpfrontPaymentsWidgetProps) {
-  const [expanded, setExpanded] = useState(defaultExpanded)
+  const [expanded, setExpanded] = useState(true)
   const [showSplitSummary, setShowSplitSummary] = useState(false)
 
-  const toggleExpanded = () => {
-    if (expandable) {
-      setExpanded(!expanded)
-    }
-  }
-
-  // Helper function to format currency based on preferences
-  const formatCurrency = (amountInAED: number): string => {
-    const amount = preferences.displayCurrency === 'USD' ? amountInAED / preferences.exchangeRate : amountInAED
-    const currency = preferences.displayCurrency
-    return `${currency} ${formatNumber(amount)}`
-  }
+  const formatCurrency = (amountInAED: number) => formatMoney(amountInAED, preferences)
 
   // Helper function to check if value should be shown (filters empty values)
   const shouldShowValue = (value: number): boolean => {
@@ -91,23 +65,24 @@ export function UpfrontPaymentsWidget({
   const relocationSplit = calculateSplit(results.upfront.relocationServices, sponsorship?.relocation)
 
   const sponsorshipEnabled = sponsorship?.enabled || false
+  // Offer the breakdown only when the sponsor actually covers something
+  const sponsorCoversSomething = (results.upfront.sponsorPay ?? 0) > 0
+
+  const renderLabel = (label: string, tooltip: string) => (
+    <div className="flex items-center gap-1">
+      <span>{label}</span>
+      <InfoTip label={`About: ${label}`}>{tooltip}</InfoTip>
+    </div>
+  )
 
   // Helper to render a line item (either combined or split)
   const renderLineItem = (label: string, amount: number, youPay: number, sponsorPay: number, tooltip: string) => {
     if (!showSplitSummary || !sponsorshipEnabled || sponsorPay === 0) {
       // Show combined view
       return (
-        <div key={label} className="group flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span>{label}</span>
-            <div className="relative">
-              <Info className="h-3 w-3 text-gray-400 opacity-70 transition-opacity group-hover:opacity-100" />
-              <div className="absolute top-5 left-0 z-10 hidden w-48 rounded bg-gray-900 p-2 text-xs text-white shadow-lg group-hover:block">
-                {tooltip}
-              </div>
-            </div>
-          </div>
-          <span className="font-medium">{formatCurrency(amount)}</span>
+        <div key={label} className="flex items-center justify-between gap-2">
+          {renderLabel(label, tooltip)}
+          <span className="shrink-0 font-medium whitespace-nowrap">{formatCurrency(amount)}</span>
         </div>
       )
     }
@@ -116,17 +91,17 @@ export function UpfrontPaymentsWidget({
     const items = []
     if (youPay > 0) {
       items.push(
-        <div key={`${label}-you`} className="group flex items-center justify-between">
+        <div key={`${label}-you`} className="flex items-center justify-between">
           <span className="text-sm">{label} (You)</span>
-          <span className="font-medium">{formatCurrency(youPay)}</span>
+          <span className="shrink-0 font-medium whitespace-nowrap">{formatCurrency(youPay)}</span>
         </div>,
       )
     }
     if (sponsorPay > 0) {
       items.push(
-        <div key={`${label}-sponsor`} className="group flex items-center justify-between">
+        <div key={`${label}-sponsor`} className="flex items-center justify-between">
           <span className="text-sm">{label} (Sponsor)</span>
-          <span className="font-medium">{formatCurrency(sponsorPay)}</span>
+          <span className="shrink-0 font-medium whitespace-nowrap">{formatCurrency(sponsorPay)}</span>
         </div>,
       )
     }
@@ -135,23 +110,13 @@ export function UpfrontPaymentsWidget({
 
   return (
     <Card className="gap-4 py-4 pb-2 lg:px-2">
-      <CardHeader className={expandable ? 'cursor-pointer px-4' : 'px-4'} onClick={toggleExpanded}>
-        <CardTitle className="flex items-center justify-between text-base lg:text-lg">
-          <span className="flex items-center gap-2">
-            <CreditCard className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-            Up-front Payments
-          </span>
-          {expandable &&
-            (expanded ? (
-              <ChevronUp className="h-5 w-5 text-gray-500" />
-            ) : (
-              <ChevronDown className="h-5 w-5 text-gray-500" />
-            ))}
-        </CardTitle>
-      </CardHeader>
+      <CollapsibleHeader expanded={expanded} onToggle={() => setExpanded(!expanded)}>
+        <CreditCard className="h-5 w-5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+        Up-front Payments
+      </CollapsibleHeader>
       {expanded && (
-        <CardContent className="space-y-4 px-4 pb-2 text-sm">
-          {sponsorshipEnabled && (
+        <CardContent className="space-y-4 px-4 pb-2 text-sm tabular-nums">
+          {sponsorshipEnabled && sponsorCoversSomething && (
             <div className="mb-3 flex items-center space-x-2 rounded-lg border border-blue-200 bg-blue-50 p-2 dark:border-blue-800 dark:bg-blue-900">
               <Checkbox
                 id={splitSummaryId}
@@ -169,7 +134,7 @@ export function UpfrontPaymentsWidget({
               results.upfront.rentFirstCheque,
               rentSplit.youPay,
               rentSplit.sponsorPay,
-              'Usually 1-4 rent cheques paid upfront',
+              'Usually 1–4 rent cheques paid upfront',
             )}
             {shouldShowValue(results.upfront.securityDeposit) &&
               renderLineItem(
@@ -177,83 +142,61 @@ export function UpfrontPaymentsWidget({
                 results.upfront.securityDeposit,
                 securitySplit.youPay,
                 securitySplit.sponsorPay,
-                'Typically 5-10% of annual rent, fully refundable upon moving out',
+                'Typically 5–10% of annual rent, fully refundable upon moving out',
               )}
             {shouldShowValue(results.upfront.brokerFee) &&
               renderLineItem(
-                "Broker's fees",
+                'Broker commission',
                 results.upfront.brokerFee,
                 brokerSplit.youPay,
                 brokerSplit.sponsorPay,
-                "Agent's fee, typically 2-5% of annual rent",
+                "Agent's fee, typically 2–5% of annual rent",
               )}
             {shouldShowValue(results.upfront.dewaDeposit) &&
               renderLineItem(
-                'DEWA connection',
+                'DEWA deposit',
                 results.upfront.dewaDeposit,
                 dewaSplit.youPay,
                 dewaSplit.sponsorPay,
-                'Dubai Electricity & Water Authority deposit (fully refundable) + activation fees (AED 100-300)',
+                'Refundable Dubai Electricity & Water Authority deposit. Activation fees (AED 100–300) are not included.',
               )}
             {shouldShowValue(results.upfront.coolingDeposit) && (
-              <div className="group flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span>District cooling</span>
-                  <div className="relative">
-                    <Info className="h-3 w-3 text-gray-400 opacity-70 transition-opacity group-hover:opacity-100" />
-                    <div className="absolute top-5 left-0 z-10 hidden w-48 rounded bg-gray-900 p-2 text-xs text-white shadow-lg group-hover:block">
-                      Central AC system connection charge (non-refundable)
-                    </div>
-                  </div>
-                </div>
-                <span className="font-medium">{formatCurrency(results.upfront.coolingDeposit)}</span>
+              <div className="flex items-center justify-between gap-2">
+                {renderLabel('District cooling', 'Central AC system connection charge (non-refundable)')}
+                <span className="shrink-0 font-medium whitespace-nowrap">
+                  {formatCurrency(results.upfront.coolingDeposit)}
+                </span>
               </div>
             )}
             {shouldShowValue(results.upfront.gasDeposit) && (
-              <div className="group flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span>Gas connection</span>
-                  <div className="relative">
-                    <Info className="h-3 w-3 text-gray-400 opacity-70 transition-opacity group-hover:opacity-100" />
-                    <div className="absolute top-5 left-0 z-10 hidden w-48 rounded bg-gray-900 p-2 text-xs text-white shadow-lg group-hover:block">
-                      Gas deposit (refundable) + connection fee AED 350
-                    </div>
-                  </div>
-                </div>
-                <span className="font-medium">{formatCurrency(results.upfront.gasDeposit)}</span>
+              <div className="flex items-center justify-between gap-2">
+                {renderLabel('Gas deposit', 'Refundable gas deposit. The connection fee (AED 350) is not included.')}
+                <span className="shrink-0 font-medium whitespace-nowrap">
+                  {formatCurrency(results.upfront.gasDeposit)}
+                </span>
               </div>
             )}
-            <div className="group flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span>Ejari registration</span>
-                <div className="relative">
-                  <Info className="h-3 w-3 text-gray-400 opacity-70 transition-opacity group-hover:opacity-100" />
-                  <div className="absolute top-5 left-0 z-10 hidden w-48 rounded bg-gray-900 p-2 text-xs text-white shadow-lg group-hover:block">
-                    Mandatory tenancy contract registration with Dubai authorities. Online: AED 120, Centres: ~AED
-                    215+VAT
-                  </div>
-                </div>
-              </div>
-              <span className="font-medium">{formatCurrency(results.upfront.ejari)}</span>
+            <div className="flex items-center justify-between gap-2">
+              {renderLabel(
+                'Ejari registration',
+                'Mandatory tenancy contract registration with Dubai authorities. Online: AED 120, trustee centres: AED 215, typing centres: about AED 290.',
+              )}
+              <span className="shrink-0 font-medium whitespace-nowrap">{formatCurrency(results.upfront.ejari)}</span>
             </div>
             {shouldShowValue(results.upfront.appliances) && (
-              <div className="group flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span>Appliances & furniture</span>
-                  <div className="relative">
-                    <Info className="h-3 w-3 text-gray-400 opacity-70 transition-opacity group-hover:opacity-100" />
-                    <div className="absolute top-5 left-0 z-10 hidden w-48 rounded bg-gray-900 p-2 text-xs text-white shadow-lg group-hover:block">
-                      Essential appliances and furniture for your new home
-                    </div>
-                  </div>
-                </div>
-                <span className="font-medium">{formatCurrency(results.upfront.appliances)}</span>
+              <div className="flex items-center justify-between gap-2">
+                {renderLabel('Appliances & furniture', 'Essential appliances and furniture for your new home')}
+                <span className="shrink-0 font-medium whitespace-nowrap">
+                  {formatCurrency(results.upfront.appliances)}
+                </span>
               </div>
             )}
             {shouldShowValue(results.upfront.movingServices) && (
               <div className="flex justify-between">
                 <span>Moving services</span>
-                <span className="font-medium">{formatCurrency(results.upfront.movingServices)}</span>
+                <span className="shrink-0 font-medium whitespace-nowrap">
+                  {formatCurrency(results.upfront.movingServices)}
+                </span>
               </div>
             )}
             {shouldShowValue(results.upfront.relocationServices) &&
@@ -273,32 +216,6 @@ export function UpfrontPaymentsWidget({
             </div>
           </div>
         </CardContent>
-      )}
-
-      {showButton && (
-        <CardFooter className="flex flex-col gap-2 pt-2">
-          <Button
-            onClick={onButtonClick ? () => void onButtonClick() : undefined}
-            disabled={isButtonLoading}
-            size="lg"
-            variant="default"
-            className="cursor-pointer bg-purple-700 py-6 text-white hover:bg-purple-600 dark:bg-purple-600 dark:text-white dark:hover:bg-purple-500"
-          >
-            {isButtonLoading ? (
-              <>
-                <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                Processing...
-              </>
-            ) : (
-              <>
-                {buttonText}
-                {buttonIcon}
-              </>
-            )}
-          </Button>
-
-          <p className="text-center text-xs text-gray-500 dark:text-gray-400">{buttonDescription}</p>
-        </CardFooter>
       )}
     </Card>
   )

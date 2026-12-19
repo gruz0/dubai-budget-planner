@@ -1,12 +1,11 @@
-import { HelpCircle } from 'lucide-react'
+import { CircleQuestionMark } from 'lucide-react'
 import type { CustomSpendingItem, ExtrasData } from '../lib/budget-calculator'
 import { CustomSpendingTable } from './custom-spending-table'
 import { FitnessOptionsHelper } from './fitness-options-helper'
+import { InfoTip } from './info-tip'
 import { MobilePlansHelper } from './mobile-plans-helper'
-import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Label } from './ui/label'
-import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
 
 interface ExtrasSectionProps {
   data: ExtrasData
@@ -20,16 +19,9 @@ export function ExtrasSection({ data, onChange }: ExtrasSectionProps) {
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <Label htmlFor="mobile-phone">Mobile Phone (AED/month)</Label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="ghost" size="sm" className="h-4 w-4 p-0">
-                  <HelpCircle className="h-3 w-3" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-80">
-                <MobilePlansHelper />
-              </PopoverContent>
-            </Popover>
+            <InfoTip label="Mobile plan prices" icon={CircleQuestionMark}>
+              <MobilePlansHelper />
+            </InfoTip>
           </div>
           <Input
             id="mobile-phone"
@@ -44,16 +36,9 @@ export function ExtrasSection({ data, onChange }: ExtrasSectionProps) {
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <Label htmlFor="gym">Gym Membership (AED/month)</Label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="ghost" size="sm" className="h-4 w-4 p-0">
-                  <HelpCircle className="h-3 w-3" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-80">
-                <FitnessOptionsHelper />
-              </PopoverContent>
-            </Popover>
+            <InfoTip label="Gym prices" icon={CircleQuestionMark}>
+              <FitnessOptionsHelper />
+            </InfoTip>
           </div>
           <Input
             id="gym"
@@ -66,7 +51,7 @@ export function ExtrasSection({ data, onChange }: ExtrasSectionProps) {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="streaming">Entertainment/Streaming (AED/month)</Label>
+          <Label htmlFor="streaming">Streaming (AED/month)</Label>
           <Input
             id="streaming"
             type="number"

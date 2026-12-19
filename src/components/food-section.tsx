@@ -1,8 +1,6 @@
 import { RefreshCw } from 'lucide-react'
 import { calculateFoodSuggestion, type FoodData, type HouseholdData } from '../lib/budget-calculator'
 import { formatNumber } from '../lib/format'
-import { FoodBudgetHelper } from './food-budget-helper'
-import { FoodSavingsHelper } from './food-savings-helper'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Label } from './ui/label'
@@ -60,11 +58,6 @@ export function FoodSection({ data, household, onChange }: FoodSectionProps) {
             </div>
           </div>
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <FoodBudgetHelper />
-        <FoodSavingsHelper />
       </div>
     </div>
   )
