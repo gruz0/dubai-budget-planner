@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/gruz0/dubai-budget-planner/compare/v1.2.1...v1.3.0) (2026-12-19)
+
+
+### Features
+
+* keep totals in view and fix accessibility across the planner ([#10](https://github.com/gruz0/dubai-budget-planner/issues/10)) ([b63bf24](https://github.com/gruz0/dubai-budget-planner/commit/b63bf24789544bb8a10e14bfc12723b1290a11b3))
+
 ## [1.2.1](https://github.com/gruz0/dubai-budget-planner/compare/v1.2.0...v1.2.1) (2026-12-19)
 
 
