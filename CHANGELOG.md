@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/gruz0/dubai-budget-planner/compare/v1.3.0...v1.4.0) (2026-12-20)
+
+
+### Features
+
+* link the footer credit to alexkadyrov.com ([#12](https://github.com/gruz0/dubai-budget-planner/issues/12)) ([38f5366](https://github.com/gruz0/dubai-budget-planner/commit/38f53668441dbe8e5a8170e30e7124ce8ea1afb3))
+
 ## [1.3.0](https://github.com/gruz0/dubai-budget-planner/compare/v1.2.1...v1.3.0) (2026-12-19)
 
 
