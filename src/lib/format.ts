@@ -10,11 +10,14 @@ export function formatNumber(value: number): string {
   return numberFormatter.format(Math.round(value))
 }
 
+type DisplayCurrency = Pick<PreferencesData, 'displayCurrency' | 'exchangeRate'>
+
+/** An amount held in AED, in the currency picked in Preferences but without its name, for a table that names it once. */
+export function formatAmount(amountInAED: number, { displayCurrency, exchangeRate }: DisplayCurrency): string {
+  return formatNumber(displayCurrency === 'USD' ? amountInAED / exchangeRate : amountInAED)
+}
+
 // An amount held in AED, shown in the currency picked in Preferences
-export function formatMoney(
-  amountInAED: number,
-  { displayCurrency, exchangeRate }: Pick<PreferencesData, 'displayCurrency' | 'exchangeRate'>,
-): string {
-  const amount = displayCurrency === 'USD' ? amountInAED / exchangeRate : amountInAED
-  return `${displayCurrency} ${formatNumber(amount)}`
+export function formatMoney(amountInAED: number, preferences: DisplayCurrency): string {
+  return `${preferences.displayCurrency} ${formatAmount(amountInAED, preferences)}`
 }

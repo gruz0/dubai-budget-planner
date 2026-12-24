@@ -75,6 +75,69 @@ describe('generatePrintHTML', () => {
     expect(generatePrintHTML(withGas, calculateBudget(withGas))).toContain('Gas deposit:')
   })
 
+  it('leaves out every up-front cost that does not apply', () => {
+    const { rent, broker, utilities } = initialBudgetData
+    const bare = {
+      ...initialBudgetData,
+      rent: { ...rent, securityDeposit: { type: 'fixed' as const, value: 0 } },
+      broker: { ...broker, type: 'fixed' as const, fixedAmount: 0 },
+      utilities: { ...utilities, dewa: { ...utilities.dewa, enabled: false } },
+    }
+    const report = generatePrintHTML(bare, calculateBudget(bare))
+
+    expect(html).not.toContain('District cooling deposit:')
+    for (const label of ['Security deposit:', 'Broker commission', 'DEWA deposit:', 'DEWA connection:']) {
+      expect(html).toContain(label)
+      expect(report).not.toContain(label)
+    }
+    expect(report).toContain('First rent cheque:')
+    expect(report).toContain('Ejari registration:')
+    expect(html).toContain('Rent:')
+    expect(html).not.toContain('Transport:</span>')
+  })
+
+  it('shows the empty costs when Preferences keep them', () => {
+    const all = { ...initialBudgetData, preferences: { ...initialBudgetData.preferences, ignoreEmptyValues: false } }
+    const report = generatePrintHTML(all, calculateBudget(all))
+
+    expect(report).toContain('District cooling deposit:')
+    expect(report).toContain('Transport:</span>')
+  })
+
+  it('shows when the rent cheques fall due', () => {
+    const { rent } = initialBudgetData
+    const quarterly = {
+      ...initialBudgetData,
+      rent: { ...rent, annualRent: 120_000, numberOfCheques: 4 as const, rentStartDate: '2027-01-01' },
+    }
+    const report = generatePrintHTML(quarterly, calculateBudget(quarterly))
+    const calendar = report.slice(report.indexOf('Yearly Calendar</h2>'), report.indexOf('</table>'))
+
+    expect(calendar).toContain('Amounts in AED.')
+    expect(calendar.match(/<td>30,000<\/td>/g)).toHaveLength(4)
+    expect(calendar.match(/class="big-month"/g)).toHaveLength(4)
+    expect(calendar).toContain('<th scope="row">Dec 2027</th>')
+    expect(calendar).toContain('<td>120,000</td>')
+    expect(calendar).not.toContain('your sponsor pays')
+  })
+
+  it('says when the calendar includes what a sponsor pays', () => {
+    const sponsored = {
+      ...initialBudgetData,
+      sponsorship: { ...initialBudgetData.sponsorship, enabled: true, rentChequesFromSponsor: 1 },
+    }
+
+    expect(generatePrintHTML(sponsored, calculateBudget(sponsored))).toContain(
+      'Amounts include what your sponsor pays.',
+    )
+  })
+
+  it('leaves the calendar out without a rent start date', () => {
+    const undated = { ...initialBudgetData, rent: { ...initialBudgetData.rent, rentStartDate: '' } }
+
+    expect(generatePrintHTML(undated, calculateBudget(undated))).not.toContain('Yearly Calendar</h2>')
+  })
+
   it('lists the refundable deposits with their claim dates, and leaves the cooling fee out of them', () => {
     const { rent, utilities } = initialBudgetData
     const withCooling = {

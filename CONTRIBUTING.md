@@ -24,6 +24,7 @@ Append `?template=family-2children` (or another template ID from `src/lib/budget
 | `src/lib/initial-budget-data.ts` | The budget a blank planner starts from |
 | `src/lib/budget-storage.ts` | Saving and restoring the budget in the browser's local storage |
 | `src/lib/budget-share.ts` | Packing a budget into a shared link or a file, and checking every field of one that comes in |
+| `src/lib/yearly-calendar.ts` | The twelve months of payments, for the calendar on the page and in the report |
 | `src/lib/print-report.ts` | The printable report, rendered to a standalone HTML string |
 | `src/components` | Form sections and result widgets |
 | `src/components/ui` | Vendored shadcn/ui primitives, trimmed to what the planner uses |

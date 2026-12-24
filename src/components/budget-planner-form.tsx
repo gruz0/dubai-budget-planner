@@ -57,6 +57,7 @@ import { TransportSection } from './transport-section'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import { Input } from './ui/input'
+import { Label } from './ui/label'
 import { UpfrontPaymentsWidget } from './upfront-payments-widget'
 import { UtilitiesSection } from './utilities-section'
 import { YearlyCalendar } from './yearly-calendar'
@@ -615,19 +616,21 @@ export function BudgetPlannerForm({ sharedCode, themeToggle }: BudgetPlannerForm
                   <Calendar className="h-5 w-5 text-green-600 dark:text-green-400" aria-hidden="true" />
                   Yearly Calendar
                 </h2>
-                <Input
-                  id="rent-start-date-edit"
-                  type="date"
-                  aria-label="Rent start date"
-                  value={budgetData.rent.rentStartDate}
-                  onChange={(e) => updateBudgetData('rent', { rentStartDate: e.target.value })}
-                  className="w-auto"
-                />
+                <div className="flex flex-wrap items-center gap-2">
+                  <Label htmlFor="rent-start-date-edit">Rent Start Date</Label>
+                  <Input
+                    id="rent-start-date-edit"
+                    type="date"
+                    value={budgetData.rent.rentStartDate}
+                    onChange={(e) => updateBudgetData('rent', { rentStartDate: e.target.value })}
+                    className="w-auto"
+                  />
+                </div>
               </CardTitle>
             </CardHeader>
 
             <CardContent className="space-y-4 px-4 pb-2">
-              <YearlyCalendar budgetData={budgetData} results={results} rentStartDate={budgetData.rent.rentStartDate} />
+              <YearlyCalendar budgetData={budgetData} results={results} />
             </CardContent>
           </Card>
 

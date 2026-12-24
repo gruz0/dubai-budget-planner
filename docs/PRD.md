@@ -147,7 +147,7 @@ _All defaults are editable in the UI; show a note: “Assumptions vary by area/b
 1. **Hero**: Title, one‑line explainer, last‑updated date, disclaimer.
 2. **Form** (accordion sections): Income → Rent & Cheques → Broker → One‑off & Monthly → Household → Transport → Food → Extras.
 3. **Results panel** (sticky): Up‑front vs Monthly cards + savings gauge; edit buttons jump to field.
-4. **Actions**: **PDF** (printable report) / **Start over** (clear saved data).
+4. **Actions**: **Save as PDF** (printable report) / **Start over** (clear saved data).
 5. **CTA**: “Want a personal budget dashboard? Book a 20‑min call.” + 3‑bullet mini‑case.
 
 ---
@@ -156,7 +156,7 @@ _All defaults are editable in the UI; show a note: “Assumptions vary by area/b
 
 **Client only**: Vite + React + TypeScript single‑page app, served as static files from GitHub Pages. All calculations run in the browser; there is no backend.
 
-**PDF**: the report is built as HTML in the browser and opened in a new window; the user prints it or saves it as a PDF from the print dialog.
+**Save as PDF**: the report is built as HTML in the browser and opened in a new window; the user prints it or saves it as a PDF from the print dialog.
 
 **Persistence**: the budget is saved in `localStorage` (guarded, since storage can be blocked) so a reload keeps it; **Start over** clears it.
 
