@@ -1,4 +1,4 @@
-import type { BudgetResults, PreferencesData } from '../lib/budget-calculator'
+import { type BudgetResults, FIGURES_CHECKED, type PreferencesData } from '../lib/budget-calculator'
 import { formatMoney } from '../lib/format'
 
 export function MonthOneCash({ results, preferences }: { results: BudgetResults; preferences: PreferencesData }) {
@@ -13,6 +13,7 @@ export function MonthOneCash({ results, preferences }: { results: BudgetResults;
       <p className="text-muted-foreground text-xs">
         Up-front payments plus the first month’s bills{sponsored ? ', without what your sponsor pays' : ''}
       </p>
+      <p className="text-muted-foreground mt-1 text-xs">{FIGURES_CHECKED}</p>
     </div>
   )
 }

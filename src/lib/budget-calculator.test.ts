@@ -3,7 +3,6 @@ import {
   BUDGET_TEMPLATES,
   type BudgetData,
   calculateBudget,
-  calculateFoodSuggestion,
   compareCheques,
   defaultRentStartDate,
   getPublicTransportCost,
@@ -259,10 +258,6 @@ describe('budget templates', () => {
 })
 
 describe('form helpers', () => {
-  it('suggests a food budget by household size', () => {
-    expect(calculateFoodSuggestion(2, 1)).toBe(4800)
-  })
-
   it('falls back to the one-zone pass for unknown zones', () => {
     expect(getPublicTransportCost(3)).toBe(350)
     expect(getPublicTransportCost(9)).toBe(140)

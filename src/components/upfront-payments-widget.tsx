@@ -134,7 +134,7 @@ export function UpfrontPaymentsWidget({
               results.upfront.rentFirstCheque,
               rentSplit.youPay,
               rentSplit.sponsorPay,
-              'Usually 1–4 rent cheques paid upfront',
+              'The first rent cheque. The fewer cheques you pay in, the larger it is.',
             )}
             {shouldShowValue(results.upfront.securityDeposit) &&
               renderLineItem(
@@ -233,6 +233,20 @@ export function UpfrontPaymentsWidget({
               <span>Total:</span>
               <span className="text-blue-600 dark:text-blue-400">{formatCurrency(results.upfront.total)}</span>
             </div>
+            {sponsorCoversSomething && (
+              <>
+                <div className="flex justify-between gap-2">
+                  <span>Paid by sponsor:</span>
+                  <span className="shrink-0 font-medium whitespace-nowrap">
+                    {formatCurrency(results.upfront.sponsorPay ?? 0)}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-2 font-bold">
+                  <span>You pay:</span>
+                  <span className="shrink-0 whitespace-nowrap">{formatCurrency(results.upfront.youPay ?? 0)}</span>
+                </div>
+              </>
+            )}
           </div>
         </CardContent>
       )}

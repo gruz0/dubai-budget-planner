@@ -64,7 +64,7 @@ export function RelocationServicesSection({
               checked={data.planeTickets.enabled}
               onCheckedChange={(checked) => updateSubsection('planeTickets', { enabled: !!checked })}
             />
-            <CardTitle className="text-sm md:text-base lg:text-lg">
+            <CardTitle className="text-sm lg:text-base">
               <label htmlFor="plane-tickets-enabled" className="cursor-pointer">
                 Plane Tickets
               </label>
@@ -76,7 +76,7 @@ export function RelocationServicesSection({
           </div>
         </CardHeader>
         {data.planeTickets.enabled && (
-          <CardContent className="space-y-4 px-4">
+          <CardContent className="space-y-4 px-4 pb-2">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="adults-count">Adults</Label>
@@ -149,7 +149,7 @@ export function RelocationServicesSection({
               checked={data.temporaryStay.enabled}
               onCheckedChange={(checked) => updateSubsection('temporaryStay', { enabled: !!checked })}
             />
-            <CardTitle className="text-sm md:text-base lg:text-lg">
+            <CardTitle className="text-sm lg:text-base">
               <label htmlFor="temporary-stay-enabled" className="cursor-pointer">
                 Temporary Stay (Hotels / Apartments)
               </label>
@@ -160,7 +160,7 @@ export function RelocationServicesSection({
           </div>
         </CardHeader>
         {data.temporaryStay.enabled && (
-          <CardContent className="space-y-4 px-4">
+          <CardContent className="space-y-4 px-4 pb-2">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="nights">Number of Nights</Label>
@@ -204,7 +204,7 @@ export function RelocationServicesSection({
               checked={data.airportTransfer.enabled}
               onCheckedChange={(checked) => updateSubsection('airportTransfer', { enabled: !!checked })}
             />
-            <CardTitle className="text-sm md:text-base lg:text-lg">
+            <CardTitle className="text-sm lg:text-base">
               <label htmlFor="airport-transfer-enabled" className="cursor-pointer">
                 Airport Transfer / Taxi
               </label>
@@ -215,7 +215,7 @@ export function RelocationServicesSection({
           </div>
         </CardHeader>
         {data.airportTransfer.enabled && (
-          <CardContent className="space-y-4 px-4">
+          <CardContent className="space-y-4 px-4 pb-2">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="trips">Number of Trips</Label>
@@ -259,7 +259,7 @@ export function RelocationServicesSection({
               checked={data.visaMedicals.enabled}
               onCheckedChange={(checked) => updateSubsection('visaMedicals', { enabled: !!checked })}
             />
-            <CardTitle className="text-sm md:text-base lg:text-lg">
+            <CardTitle className="text-sm lg:text-base">
               <label htmlFor="visa-medicals-enabled" className="cursor-pointer">
                 Visa & Medicals
               </label>
@@ -271,7 +271,7 @@ export function RelocationServicesSection({
           </div>
         </CardHeader>
         {data.visaMedicals.enabled && (
-          <CardContent className="space-y-4 px-4">
+          <CardContent className="space-y-4 px-4 pb-2">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="visa-adults">Adults</Label>
@@ -344,7 +344,7 @@ export function RelocationServicesSection({
               checked={data.pets.enabled}
               onCheckedChange={(checked) => updateSubsection('pets', { enabled: !!checked })}
             />
-            <CardTitle className="text-sm md:text-base lg:text-lg">
+            <CardTitle className="text-sm lg:text-base">
               <label htmlFor="pets-enabled" className="cursor-pointer">
                 Pets (Optional)
               </label>
@@ -356,7 +356,7 @@ export function RelocationServicesSection({
           </div>
         </CardHeader>
         {data.pets.enabled && (
-          <CardContent className="space-y-4 px-4">
+          <CardContent className="space-y-4 px-4 pb-2">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="pets-count">Number of Pets</Label>

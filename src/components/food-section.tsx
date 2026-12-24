@@ -1,62 +1,25 @@
-import { RefreshCw } from 'lucide-react'
-import { calculateFoodSuggestion, type FoodData, type HouseholdData } from '../lib/budget-calculator'
-import { formatNumber } from '../lib/format'
-import { Button } from './ui/button'
+import type { FoodData } from '../lib/budget-calculator'
 import { Label } from './ui/label'
 import { NumberInput } from './ui/number-input'
 
 interface FoodSectionProps {
   data: FoodData
-  household: HouseholdData
   onChange: (data: Partial<FoodData>) => void
 }
 
-export function FoodSection({ data, household, onChange }: FoodSectionProps) {
-  const suggestion = calculateFoodSuggestion(household.adults, household.children)
-
-  function applySuggestion() {
-    onChange({ monthlyAmount: suggestion })
-  }
-
+export function FoodSection({ data, onChange }: FoodSectionProps) {
   return (
-    <div className="space-y-6">
-      <div className="space-y-4">
-        <div className="space-y-3">
-          <div className="space-y-2">
-            <Label htmlFor="food-monthly">Monthly Food & Groceries (AED)</Label>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-              <NumberInput
-                id="food-monthly"
-                value={data.monthlyAmount}
-                onValueChange={(value) => onChange({ monthlyAmount: value })}
-                className="flex-1"
-              />
-              <Button
-                type="button"
-                variant="outline"
-                onClick={applySuggestion}
-                className="flex items-center justify-center gap-2 whitespace-nowrap"
-              >
-                <RefreshCw className="h-4 w-4" />
-                <span className="hidden sm:inline">Auto-suggest</span>
-                <span className="sm:hidden">Suggest</span>
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-muted/50 rounded-lg border p-3 sm:p-4">
-          <div className="text-sm">
-            <div className="text-foreground font-medium">Suggested amount for your household:</div>
-            <div className="mt-1 text-base font-bold">AED {formatNumber(suggestion)}/month</div>
-            <div className="text-muted-foreground mt-2 text-xs">
-              Based on {household.adults} adult
-              {household.adults !== 1 ? 's' : ''}
-              {household.children > 0 ? ` and ${household.children} child${household.children !== 1 ? 'ren' : ''}` : ''}
-            </div>
-          </div>
-        </div>
-      </div>
+    <div className="space-y-2">
+      <Label htmlFor="food-monthly">Monthly Food & Groceries (AED)</Label>
+      <NumberInput
+        id="food-monthly"
+        aria-describedby="food-monthly-hint"
+        value={data.monthlyAmount}
+        onValueChange={(value) => onChange({ monthlyAmount: value })}
+      />
+      <p id="food-monthly-hint" className="text-muted-foreground text-xs">
+        Enter what you expect to spend on groceries and eating out
+      </p>
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { Plus, X } from 'lucide-react'
 import type { HouseholdData } from '../lib/budget-calculator'
+import { MAX_CHILDREN } from '../lib/budget-share'
 import { InfoTip } from './info-tip'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
@@ -27,8 +28,8 @@ export function HouseholdSection({ data, onChange }: HouseholdSectionProps) {
       children: Math.max(0, data.children - 1),
       childrenAges: newAges,
     })
-    // The pressed button goes away with its row
-    document.getElementById('add-child')?.focus()
+    // The pressed button goes away with its row, and the add button is still disabled at the limit
+    document.getElementById(data.children >= MAX_CHILDREN ? 'children' : 'add-child')?.focus()
   }
 
   function updateChildAge(index: number, age: number) {
@@ -71,6 +72,7 @@ export function HouseholdSection({ data, onChange }: HouseholdSectionProps) {
             <NumberInput
               id="children"
               integer
+              max={MAX_CHILDREN}
               value={data.children}
               onValueChange={(count) => {
                 const currentAges = data.childrenAges.slice(0, count)
@@ -87,6 +89,7 @@ export function HouseholdSection({ data, onChange }: HouseholdSectionProps) {
               variant="outline"
               size="sm"
               aria-label="Add a child"
+              disabled={data.children >= MAX_CHILDREN}
               onClick={addChild}
             >
               <Plus className="h-4 w-4" aria-hidden="true" />

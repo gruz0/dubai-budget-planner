@@ -15,7 +15,8 @@ export function InfoTip({ label, children }: InfoTipProps) {
         <button
           type="button"
           aria-label={label}
-          className="text-muted-foreground hover:text-foreground inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full"
+          // The margin keeps the 24px target from making its row taller than a label without a hint
+          className="-my-1.25 text-muted-foreground hover:text-foreground inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full"
         >
           <Info className="size-4" aria-hidden="true" />
         </button>

@@ -1,11 +1,10 @@
 import { Calendar, DollarSign, Home, Zap } from 'lucide-react'
+import { FEES_CHECKED, PRICES_CHECKED } from '../lib/budget-calculator'
 
 export function AssumptionsSection() {
   return (
     <div className="space-y-4">
-      <p className="text-muted-foreground text-sm">
-        Our calculations are based on these market assumptions (prices from February 2026, fees from December 2026)
-      </p>
+      <p className="text-muted-foreground text-sm">Our calculations are based on these market assumptions.</p>
 
       <div className="grid gap-3">
         <div className="flex items-start gap-2">
@@ -13,7 +12,7 @@ export function AssumptionsSection() {
           <div>
             <p className="font-medium">Data Currency:</p>
             <p className="text-muted-foreground">
-              February 2026 market rates. Ejari, DEWA, district cooling and broker fees checked in December 2026
+              {PRICES_CHECKED} market rates. Ejari, DEWA, district cooling and broker fees checked in {FEES_CHECKED}
             </p>
           </div>
         </div>

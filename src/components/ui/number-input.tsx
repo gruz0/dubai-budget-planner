@@ -29,6 +29,7 @@ export function NumberInput({
     <Input
       {...props}
       type="number"
+      inputMode={integer ? 'numeric' : 'decimal'}
       min={min}
       max={Number.isFinite(max) ? max : undefined}
       step={step}

@@ -23,14 +23,14 @@ export function QuickStartTemplatesDialog({ onTemplateSelect }: QuickStartTempla
       <DialogTrigger asChild>
         <Button variant="outline" className="cursor-pointer">
           <Users className="h-4 w-4" />
-          Templates
+          Starting points
         </Button>
       </DialogTrigger>
       <DialogContent aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Users className="h-5 w-5" />
-            Templates
+            Starting points
           </DialogTitle>
         </DialogHeader>
         <div>

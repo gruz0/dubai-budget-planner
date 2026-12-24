@@ -56,12 +56,12 @@ export function MonthlyBudgetWidget({ budgetData, results, preferences }: Monthl
           <div className="space-y-1.5">
             <div className="flex justify-between font-bold">
               <span>Monthly income:</span>
-              <span className="text-green-700 dark:text-green-400">{formatCurrency(monthlyIncomeAED)}</span>
+              <span>{formatCurrency(monthlyIncomeAED)}</span>
             </div>
 
             <div className="flex justify-between font-bold">
               <span>Monthly expenses:</span>
-              <span className="text-red-700 dark:text-red-400">{formatCurrency(results.monthly.total)}</span>
+              <span>{formatCurrency(results.monthly.total)}</span>
             </div>
 
             {(results.monthly.sponsorPay ?? 0) > 0 && (

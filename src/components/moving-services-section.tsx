@@ -15,27 +15,22 @@ export function MovingServicesSection({ data, onChange }: MovingServicesSectionP
         services you might need.
       </p>
 
-      <div className="space-y-3">
-        <Label htmlFor="moving-amount">Moving Services Cost</Label>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <span className="text-sm font-medium sm:min-w-[3rem]">AED</span>
-          <NumberInput
-            id="moving-amount"
-            step="100"
-            value={data.amount}
-            onValueChange={(amount) => onChange({ amount })}
-            className="flex-1"
-          />
-        </div>
-        <div className="bg-muted/50 rounded-lg border p-3">
-          <p className="text-muted-foreground text-xs">
-            <strong>Typical range:</strong> AED 800–3,000 depending on apartment size and distance
-          </p>
-          <div className="text-muted-foreground mt-2 space-y-1 text-xs">
-            <div>• Studio/1BR: AED 800–1,500</div>
-            <div>• 2–3BR: AED 1,500–2,500</div>
-            <div>• 4BR+: AED 2,500–4,000+</div>
-          </div>
+      <div className="space-y-2">
+        <Label htmlFor="moving-amount">Moving Services Cost (AED)</Label>
+        <NumberInput
+          id="moving-amount"
+          aria-describedby="moving-ranges"
+          step="100"
+          value={data.amount}
+          onValueChange={(amount) => onChange({ amount })}
+        />
+        <div id="moving-ranges" className="text-muted-foreground text-xs">
+          <p>Typical ranges, depending on apartment size and distance:</p>
+          <ul className="mt-1 list-disc space-y-1 pl-4">
+            <li>Studio/1BR: AED 800–1,500</li>
+            <li>2–3BR: AED 1,500–2,500</li>
+            <li>4BR+: AED 2,500–4,000+</li>
+          </ul>
         </div>
       </div>
     </div>

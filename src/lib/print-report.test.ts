@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calculateBudget } from './budget-calculator'
+import { calculateBudget, FIGURES_CHECKED } from './budget-calculator'
 import { initialBudgetData } from './initial-budget-data'
 import { generatePrintHTML } from './print-report'
 import { APP_HOST } from './site'
@@ -16,6 +16,10 @@ describe('generatePrintHTML', () => {
   it('credits the app and stays free of external resources', () => {
     expect(html).toContain(APP_HOST)
     expect(html).not.toMatch(/<(script|link|img)[^>]+(src|href)=/)
+  })
+
+  it('says when the figures were checked', () => {
+    expect(html).toContain(FIGURES_CHECKED)
   })
 
   it('follows the display currency', () => {

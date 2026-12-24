@@ -13,7 +13,7 @@ interface CollapsibleHeaderProps {
 export function CollapsibleHeader({ expanded, onToggle, level: Heading = 'h2', children }: CollapsibleHeaderProps) {
   return (
     <CardHeader className="px-4">
-      <CardTitle className="text-base lg:text-lg">
+      <CardTitle className={Heading === 'h2' ? 'text-base lg:text-lg' : 'text-sm lg:text-base'}>
         <Heading>
           <button
             type="button"
