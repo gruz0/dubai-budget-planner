@@ -28,7 +28,16 @@ function withDefaults(saved: Record<string, unknown>): BudgetData {
   if ((budgetData.rent.ejari?.type as string) === 'offline') {
     budgetData.rent = { ...budgetData.rent, ejari: { type: 'centres' } }
   }
+  budgetData.utilities = { ...budgetData.utilities, districtCooling: withActivationFee(saved.utilities) }
   return budgetData
+}
+
+// Older saves have one cooling amount and no activation fee.
+// A budget that already counts that amount keeps its total, so its fee starts at 0
+function withActivationFee(utilities: unknown): BudgetData['utilities']['districtCooling'] {
+  const defaults = initialBudgetData.utilities.districtCooling
+  const saved = isRecord(utilities) && isRecord(utilities.districtCooling) ? utilities.districtCooling : {}
+  return { ...defaults, ...(saved.enabled === true && { activationFee: 0 }), ...saved }
 }
 
 export function parseSavedBudget(raw: string | null): SavedBudget | null {

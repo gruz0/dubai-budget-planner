@@ -53,4 +53,30 @@ describe('generatePrintHTML', () => {
     expect(html).not.toContain('Gas deposit:')
     expect(generatePrintHTML(withGas, calculateBudget(withGas))).toContain('Gas deposit:')
   })
+
+  it('lists the refundable deposits with their claim dates, and leaves the cooling fee out of them', () => {
+    const { rent, utilities } = initialBudgetData
+    const withCooling = {
+      ...initialBudgetData,
+      rent: { ...rent, rentStartDate: '2027-01-01' },
+      utilities: { ...utilities, districtCooling: { ...utilities.districtCooling, enabled: true } },
+    }
+    const report = generatePrintHTML(withCooling, calculateBudget(withCooling))
+    const deposits = report.slice(report.indexOf('<h2>Refundable Deposits</h2>'))
+
+    expect(report).toContain('Cooling activation:')
+    expect(deposits).toContain('<strong>District Cooling Deposit</strong>, claim from Dec 18, 2027')
+    expect(deposits).toContain('AED 8,000')
+  })
+
+  it('leaves the refundable deposits out when there are none', () => {
+    const { rent, utilities } = initialBudgetData
+    const none = {
+      ...initialBudgetData,
+      rent: { ...rent, securityDeposit: { type: 'fixed' as const, value: 0 } },
+      utilities: { ...utilities, dewa: { ...utilities.dewa, enabled: false } },
+    }
+
+    expect(generatePrintHTML(none, calculateBudget(none))).not.toContain('Refundable Deposits')
+  })
 })

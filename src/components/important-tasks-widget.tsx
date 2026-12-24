@@ -14,6 +14,7 @@ import {
 import { useCallback, useMemo, useState } from 'react'
 import type { BudgetData, BudgetResults, PreferencesData } from '../lib/budget-calculator'
 import { formatMoney } from '../lib/format'
+import { depositClaimDate, getRefundableDeposits, type RefundableDeposit } from '../lib/refundable-deposits'
 import { formatDate } from '../lib/utils'
 import { CollapsibleHeader } from './collapsible-header'
 import { Button } from './ui/button'
@@ -24,13 +25,6 @@ interface ImportantTasksWidgetProps {
   budgetData: BudgetData
   preferences: PreferencesData
   rentStartDate: string
-}
-
-interface RefundableDeposit {
-  name: string
-  amount: number
-  description: string
-  enabled: boolean
 }
 
 interface ImportantTask {
@@ -56,61 +50,6 @@ export function ImportantTasksWidget({ results, budgetData, preferences, rentSta
   const [showAllTasks, setShowAllTasks] = useState(false)
 
   const formatCurrency = useCallback((amount: number) => formatMoney(amount, preferences), [preferences])
-
-  // Generate refundable deposits data
-  const generateRefundableDeposits = useCallback((): RefundableDeposit[] => {
-    const deposits: RefundableDeposit[] = []
-
-    // Apartment Security Deposit
-    if (results.upfront.securityDeposit > 0) {
-      deposits.push({
-        name: 'Apartment Security Deposit',
-        amount: results.upfront.securityDeposit,
-        description: 'Refundable upon lease termination with proper condition',
-        enabled: true,
-      })
-    }
-
-    // DEWA Security Deposit
-    if (results.upfront.dewaDeposit > 0) {
-      deposits.push({
-        name: 'DEWA Security Deposit',
-        amount: results.upfront.dewaDeposit,
-        description: 'Refundable when closing DEWA account',
-        enabled: budgetData.utilities.dewa.enabled,
-      })
-    }
-
-    // District Cooling Security Deposit
-    if (results.upfront.coolingDeposit > 0) {
-      deposits.push({
-        name: 'District Cooling Deposit',
-        amount: results.upfront.coolingDeposit,
-        description: 'Refundable when disconnecting cooling service',
-        enabled: budgetData.utilities.districtCooling.enabled,
-      })
-    }
-
-    // Gas Security Deposit
-    if (results.upfront.gasDeposit > 0) {
-      deposits.push({
-        name: 'Gas Security Deposit',
-        amount: results.upfront.gasDeposit,
-        description: 'Refundable when disconnecting gas service',
-        enabled: budgetData.utilities.gas.enabled,
-      })
-    }
-
-    return deposits.filter((deposit) => deposit.enabled)
-  }, [
-    results.upfront.securityDeposit,
-    results.upfront.dewaDeposit,
-    budgetData.utilities.dewa.enabled,
-    results.upfront.coolingDeposit,
-    budgetData.utilities.districtCooling.enabled,
-    results.upfront.gasDeposit,
-    budgetData.utilities.gas.enabled,
-  ])
 
   // Check if a date is in the past
   const isDateInPast = useCallback((dateString: string): boolean => {
@@ -194,48 +133,45 @@ export function ImportantTasksWidget({ results, budgetData, preferences, rentSta
 
       // DEWA clearance certificate (1 week before move-out) - Around 12 Oct 2026
       if (budgetData.utilities.dewa.enabled) {
-        const dewaDate = new Date(leaseEndDate)
-        dewaDate.setDate(leaseEndDate.getDate() - 7)
+        const dewaDate = depositClaimDate('dewa', rentStartDate)
         tasks.push({
           title: 'DEWA Clearance Certificate',
           description:
             'Request 1 week before move-out. Disconnection generates final bill within ~24 working hours; clearance after settlement.',
-          date: dewaDate.toISOString().split('T')[0],
+          date: dewaDate,
           type: 'clearance_certificate',
           priority: 'medium',
-          completed: isDateInPast(dewaDate.toISOString().split('T')[0]),
+          completed: isDateInPast(dewaDate),
         })
       }
 
       // District cooling clearance (1-2 weeks before move-out) - Around 5-12 Oct 2026
       if (budgetData.utilities.districtCooling.enabled) {
-        const coolingDate = new Date(leaseEndDate)
-        coolingDate.setDate(leaseEndDate.getDate() - 14)
+        const coolingDate = depositClaimDate('cooling', rentStartDate)
         tasks.push({
           title: 'District Cooling Clearance',
           description: 'Request 1–2 weeks before move-out. Some providers need extra notice, check building policy.',
-          date: coolingDate.toISOString().split('T')[0],
+          date: coolingDate,
           type: 'district_cooling_clearance',
           priority: 'medium',
-          completed: isDateInPast(coolingDate.toISOString().split('T')[0]),
+          completed: isDateInPast(coolingDate),
         })
       }
 
       if (budgetData.utilities.gas.enabled) {
-        const gasDate = new Date(leaseEndDate)
-        gasDate.setDate(leaseEndDate.getDate() - 14)
+        const gasDate = depositClaimDate('gas', rentStartDate)
         tasks.push({
           title: 'Gas Service Clearance',
           description: 'Request gas service clearance certificate for deposit refund.',
-          date: gasDate.toISOString().split('T')[0],
+          date: gasDate,
           type: 'clearance_certificate',
           priority: 'medium',
-          completed: isDateInPast(gasDate.toISOString().split('T')[0]),
+          completed: isDateInPast(gasDate),
         })
       }
 
       // Deposit return request (on/after handover) - From 19 Oct 2026 onwards
-      const totalDeposits = deposits.find((deposit) => deposit.name === 'Apartment Security Deposit')?.amount ?? 0
+      const totalDeposits = deposits.find((deposit) => deposit.id === 'landlord')?.amount ?? 0
 
       if (totalDeposits > 0) {
         tasks.push({
@@ -271,7 +207,10 @@ export function ImportantTasksWidget({ results, budgetData, preferences, rentSta
     ],
   )
 
-  const refundableDeposits = useMemo(() => generateRefundableDeposits(), [generateRefundableDeposits])
+  const refundableDeposits = useMemo(
+    () => getRefundableDeposits(results.upfront, rentStartDate),
+    [results.upfront, rentStartDate],
+  )
 
   const importantTasks = useMemo(
     () => generateImportantTasks(refundableDeposits),

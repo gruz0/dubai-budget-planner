@@ -13,7 +13,7 @@ export function AssumptionsSection() {
           <div>
             <p className="font-medium">Data Currency:</p>
             <p className="text-muted-foreground">
-              February 2026 market rates. Ejari, DEWA and broker fees checked in December 2026
+              February 2026 market rates. Ejari, DEWA, district cooling and broker fees checked in December 2026
             </p>
           </div>
         </div>
@@ -35,7 +35,9 @@ export function AssumptionsSection() {
           <div>
             <p className="font-medium">Utilities & Services:</p>
             <p className="text-muted-foreground">
-              DEWA tariffs and connection fees, district cooling rates, telecom packages, and municipal fees as of 2026
+              DEWA tariffs and connection fees, district cooling rates, telecom packages, and municipal fees as of 2026.
+              The cooling deposit is 8 months of the capacity charge, as Emicool and AquaCool publish it, for 4 tons at
+              AED 750 per ton a year. The activation fee is their AED 200 plus VAT. Other providers may differ
             </p>
           </div>
         </div>

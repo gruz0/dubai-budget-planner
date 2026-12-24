@@ -134,8 +134,9 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
               </label>
             </CardTitle>
             <InfoTip label="About district cooling">
-              District cooling is a centralized AC system used in many modern Dubai developments. Major providers
-              include Empower. Only required if your building uses this system instead of individual AC units.
+              District cooling is a centralized AC system used in many modern Dubai developments. Providers include
+              Empower, Emicool and AquaCool. Only required if your building uses this system instead of individual AC
+              units.
             </InfoTip>
           </div>
         </CardHeader>
@@ -144,9 +145,9 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <div className="flex items-center gap-1">
-                  <Label htmlFor="cooling-deposit">Connection Charge (AED)</Label>
-                  <InfoTip label="About the cooling connection charge">
-                    One-time charge, generally non-refundable
+                  <Label htmlFor="cooling-deposit">Security Deposit (AED)</Label>
+                  <InfoTip label="About the cooling deposit" icon={Shield}>
+                    Refundable upon moving out, less the final bill
                   </InfoTip>
                 </div>
                 <Input
@@ -162,7 +163,32 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
                     })
                   }
                 />
-                <p className="text-muted-foreground text-xs">Varies by building/provider (typically AED 1,000–3,000)</p>
+                <p className="text-muted-foreground text-xs">
+                  Emicool and AquaCool ask for 8 months of the capacity charge, about AED 500 per ton
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center gap-1">
+                  <Label htmlFor="cooling-activation">Activation Fee (AED)</Label>
+                  <InfoTip label="About the cooling activation fee">One-time charge, not refundable</InfoTip>
+                </div>
+                <Input
+                  id="cooling-activation"
+                  type="number"
+                  value={data.districtCooling.activationFee || ''}
+                  onChange={(e) =>
+                    onChange({
+                      districtCooling: {
+                        ...data.districtCooling,
+                        activationFee: Number(e.target.value),
+                      },
+                    })
+                  }
+                />
+                <p className="text-muted-foreground text-xs">
+                  AED 200 + VAT at Emicool and AquaCool. Ask your provider, as others may differ
+                </p>
               </div>
 
               <div className="space-y-2">

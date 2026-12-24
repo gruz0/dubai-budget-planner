@@ -578,7 +578,11 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
               preferences={budgetData.preferences}
               rentStartDate={budgetData.rent.rentStartDate}
             />
-            <RefundableDepositsWidget results={results} budgetData={budgetData} preferences={budgetData.preferences} />
+            <RefundableDepositsWidget
+              results={results}
+              preferences={budgetData.preferences}
+              rentStartDate={budgetData.rent.rentStartDate}
+            />
           </div>
 
           <div className={`${COLUMN} grid grid-cols-1 gap-6 md:grid-cols-2`}>

@@ -56,6 +56,7 @@ export function YearlyCalendar({ budgetData, results, rentStartDate }: YearlyCal
             results.upfront.dewaDeposit +
             results.upfront.dewaConnection +
             results.upfront.coolingDeposit +
+            results.upfront.coolingActivation +
             results.upfront.gasDeposit +
             results.upfront.ejari +
             results.upfront.appliances +
@@ -118,6 +119,7 @@ export function YearlyCalendar({ budgetData, results, rentStartDate }: YearlyCal
     results.upfront.dewaDeposit,
     results.upfront.dewaConnection,
     results.upfront.coolingDeposit,
+    results.upfront.coolingActivation,
     results.upfront.gasDeposit,
     results.upfront.ejari,
     results.upfront.appliances,

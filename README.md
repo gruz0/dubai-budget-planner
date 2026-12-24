@@ -27,7 +27,7 @@ It answers two questions:
 - Savings amount, savings rate and rent as a share of a salary entered in AED or USD
 - Employer sponsorship, switched on in Preferences: split rent cheques, broker fee, deposits and relocation costs between you and a sponsor
 - Yearly calendar that places every rent cheque and one-time cost in the month it falls due
-- Refundable deposits summary and move-out reminders dated from the lease start
+- Refundable deposits with the date and steps to claim each one, and move-out reminders dated from the lease start
 - Four starting points (solo professional, couple, family of four, young family) that can be linked directly with `?template=<id>`
 - Printable report that saves as a PDF from the browser's print dialog
 - Your budget is kept in the browser between visits, with **Start over** to clear it

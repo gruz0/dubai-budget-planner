@@ -173,9 +173,17 @@ export function UpfrontPaymentsWidget({
             )}
             {shouldShowValue(results.upfront.coolingDeposit) && (
               <div className="flex items-center justify-between gap-2">
-                {renderLabel('District cooling', 'Central AC system connection charge (non-refundable)')}
+                {renderLabel('District cooling deposit', 'Refundable deposit held by the cooling provider')}
                 <span className="shrink-0 font-medium whitespace-nowrap">
                   {formatCurrency(results.upfront.coolingDeposit)}
+                </span>
+              </div>
+            )}
+            {shouldShowValue(results.upfront.coolingActivation) && (
+              <div className="flex items-center justify-between gap-2">
+                {renderLabel('Cooling activation', 'One-time fee for opening the cooling account. Not refundable.')}
+                <span className="shrink-0 font-medium whitespace-nowrap">
+                  {formatCurrency(results.upfront.coolingActivation)}
                 </span>
               </div>
             )}

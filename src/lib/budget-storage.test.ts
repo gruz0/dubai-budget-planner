@@ -43,6 +43,29 @@ describe('parseSavedBudget', () => {
     expect(restored?.budgetData.rent.annualRent).toBe(90000)
   })
 
+  it('keeps the total of a save with cooling on, made before the activation fee existed', () => {
+    const { activationFee: _, ...cooling } = initialBudgetData.utilities.districtCooling
+    const restore = (enabled: boolean) => {
+      const utilities = { ...initialBudgetData.utilities, districtCooling: { ...cooling, enabled, deposit: 1500 } }
+      return parseSavedBudget(JSON.stringify({ budgetData: { ...initialBudgetData, utilities } }))?.budgetData
+    }
+
+    expect(restore(true)?.utilities.districtCooling).toEqual({
+      ...cooling,
+      enabled: true,
+      deposit: 1500,
+      activationFee: 0,
+    })
+    expect(restore(false)?.utilities.districtCooling.activationFee).toBe(210)
+  })
+
+  it('keeps a saved activation fee', () => {
+    const districtCooling = { ...initialBudgetData.utilities.districtCooling, enabled: true, activationFee: 350 }
+    const budgetData = { ...initialBudgetData, utilities: { ...initialBudgetData.utilities, districtCooling } }
+
+    expect(parseSavedBudget(JSON.stringify({ budgetData }))?.budgetData).toEqual(budgetData)
+  })
+
   it('does not send the calculation event again for a budget unlocked by an older release', () => {
     const raw = JSON.stringify({ budgetData: initialBudgetData, hasUnlockedSections: true })
 
