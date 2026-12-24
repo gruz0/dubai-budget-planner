@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { BUDGET_TEMPLATES, type BudgetData, calculateBudget } from './budget-calculator'
+import { BUDGET_TEMPLATES, type BudgetData, calculateBudget, fillFromTemplate } from './budget-calculator'
 import {
   createBudgetFile,
   createShareLink,
@@ -35,15 +35,12 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe('sharing a budget', () => {
   it.each(BUDGET_TEMPLATES)('gives the same totals for $id', async (template) => {
-    const budget = { ...initialBudgetData, ...template.data }
-    const items = budget.appliances.items
-    const totalAmount = items.reduce((sum, item) => sum + (item.enabled ? item.price : 0), 0)
-    const original = { ...budget, appliances: { items, totalAmount } }
+    const original = fillFromTemplate(initialBudgetData, template)
     const shared = await share(original)
 
     expect(shared && calculateBudget(shared)).toEqual(calculateBudget(original))
     expect(shared?.appliances.items.map(({ id, enabled, price }) => ({ id, enabled, price }))).toEqual(
-      items.map(({ id, enabled, price }) => ({ id, enabled, price })),
+      original.appliances.items.map(({ id, enabled, price }) => ({ id, enabled, price })),
     )
     expect(shared?.household).toEqual(original.household)
     expect(shared?.transport).toEqual(original.transport)
@@ -62,6 +59,16 @@ describe('sharing a budget', () => {
     }
 
     expect(await share(budget)).toEqual(budget)
+  })
+
+  it.each(['economy', 'sedan', 'suv', 'luxury'])('keeps the %s car category', async (category) => {
+    const { transport } = initialBudgetData
+    const budget = {
+      ...initialBudgetData,
+      transport: { ...transport, carRental: { ...transport.carRental, category } },
+    }
+
+    expect((await share(budget))?.transport.carRental.category).toBe(category)
   })
 
   it('leaves the income out unless asked, without putting a default in its place', async () => {

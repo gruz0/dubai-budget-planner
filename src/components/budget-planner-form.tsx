@@ -22,6 +22,7 @@ import {
   type BudgetTemplate,
   calculateBudget,
   FIGURES_CHECKED,
+  fillFromTemplate,
   type SponsorshipConfig,
 } from '../lib/budget-calculator'
 import { decodeBudget, readBudgetFile, takeSharedCode } from '../lib/budget-share'
@@ -171,40 +172,7 @@ export function BudgetPlannerForm({ sharedCode, themeToggle }: BudgetPlannerForm
   }
 
   function applyTemplate(template: BudgetTemplate) {
-    // Merge template data with current data, auto-enabling relevant sections
-    setBudgetData((prev) => {
-      const newData: BudgetData = {
-        ...prev,
-        ...template.data,
-        preferences: {
-          ...prev.preferences,
-          visibleSections: {
-            ...prev.preferences.visibleSections,
-            household:
-              prev.preferences.visibleSections.household ||
-              (template.data.household?.children ?? 0) > 0 ||
-              (template.data.household?.adults ?? 0) > 1,
-            food: prev.preferences.visibleSections.food || (template.data.food?.monthlyAmount ?? 0) > 0,
-            extras:
-              prev.preferences.visibleSections.extras ||
-              !!(template.data.extras?.mobilePhone || template.data.extras?.gym || template.data.extras?.streaming),
-            moving: prev.preferences.visibleSections.moving || !!template.data.movingServices,
-          },
-        },
-      }
-
-      // Calculate appliances total based on enabled items from the template
-      if (newData.appliances?.items) {
-        const totalAmount = newData.appliances.items
-          .filter((item) => item.enabled)
-          .reduce((sum, item) => sum + item.price, 0)
-
-        newData.appliances.totalAmount = totalAmount
-      }
-
-      return newData
-    })
-
+    setBudgetData((prev) => fillFromTemplate(prev, template))
     setOpenSections(DEFAULT_OPEN_SECTIONS)
     setShowQuickStart(false)
   }

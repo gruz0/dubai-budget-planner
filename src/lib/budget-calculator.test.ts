@@ -5,8 +5,10 @@ import {
   calculateBudget,
   compareCheques,
   defaultRentStartDate,
+  fillFromTemplate,
   getPublicTransportCost,
   getSavingsLevel,
+  HIGH_RENT_SHARE,
 } from './budget-calculator'
 import { initialBudgetData } from './initial-budget-data'
 
@@ -254,6 +256,35 @@ describe('budget templates', () => {
     const ids = BUDGET_TEMPLATES.map((template) => template.id)
 
     expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it.each(BUDGET_TEMPLATES)('$id does not open with the high rent warning', (template) => {
+    const { rentShare } = calculateBudget(fillFromTemplate(initialBudgetData, template))
+
+    expect(rentShare).toBeLessThanOrEqual(HIGH_RENT_SHARE)
+  })
+
+  it.each(BUDGET_TEMPLATES)('$id sets the DEWA bill and keeps the other utilities', (template) => {
+    const utilities: BudgetData['utilities'] = {
+      dewa: { enabled: true, deposit: 4000, monthlyUsage: 1 },
+      districtCooling: { enabled: true, deposit: 1500, activationFee: 100, monthlyAmount: 350 },
+      internet: { enabled: true, provider: 'virgin', monthlyAmount: 175 },
+      gas: { enabled: true, deposit: 500, monthlyAmount: 45 },
+    }
+
+    expect(fillFromTemplate(budget({ utilities }), template).utilities).toEqual({
+      ...utilities,
+      dewa: { ...utilities.dewa, monthlyUsage: template.dewaMonthlyUsage },
+    })
+  })
+
+  it('adds up only the appliances that are switched on', () => {
+    const solo = BUDGET_TEMPLATES[0]
+    const { items, totalAmount } = fillFromTemplate(initialBudgetData, solo).appliances
+    const enabled = items.filter((item) => item.enabled)
+
+    expect(enabled.length).toBeGreaterThan(0)
+    expect(totalAmount).toBe(enabled.reduce((sum, item) => sum + item.price, 0))
   })
 })
 

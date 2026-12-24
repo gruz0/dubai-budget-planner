@@ -127,7 +127,7 @@ const readBudget = object<BudgetData>({
   transport: object({
     type: oneOf<BudgetData['transport']['type']>('none', 'car', 'public', 'both'),
     carRental: object({
-      category: oneOf<string>('economy', 'sedan', 'suv'),
+      category: oneOf<string>('economy', 'sedan', 'suv', 'luxury'),
       monthlyAmount: amount,
       salikCrossings: amount,
       fuelKmPerMonth: amount,
