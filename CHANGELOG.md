@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/gruz0/dubai-budget-planner/compare/v1.4.0...v1.4.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* update Dubai fees and correct the cheque count tooltip ([#14](https://github.com/gruz0/dubai-budget-planner/issues/14)) ([4c35e1d](https://github.com/gruz0/dubai-budget-planner/commit/4c35e1db1bc0401104f66867925e9c8bd2921107))
+
 ## [1.4.0](https://github.com/gruz0/dubai-budget-planner/compare/v1.3.0...v1.4.0) (2026-12-20)
 
 
