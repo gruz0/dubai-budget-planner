@@ -11,7 +11,7 @@ export function StartOverButton({ onConfirm }: { onConfirm: () => void }) {
       <DialogTrigger asChild>
         <Button variant="outline" className="cursor-pointer">
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
-          <span className="sr-only md:not-sr-only">Start over</span>
+          Start over
         </Button>
       </DialogTrigger>
       <DialogContent>

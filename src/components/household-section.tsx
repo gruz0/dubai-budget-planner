@@ -4,8 +4,8 @@ import { InfoTip } from './info-tip'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
 import { Checkbox } from './ui/checkbox'
-import { Input } from './ui/input'
 import { Label } from './ui/label'
+import { NumberInput } from './ui/number-input'
 
 interface HouseholdSectionProps {
   data: HouseholdData
@@ -27,6 +27,8 @@ export function HouseholdSection({ data, onChange }: HouseholdSectionProps) {
       children: Math.max(0, data.children - 1),
       childrenAges: newAges,
     })
+    // The pressed button goes away with its row
+    document.getElementById('add-child')?.focus()
   }
 
   function updateChildAge(index: number, age: number) {
@@ -54,25 +56,23 @@ export function HouseholdSection({ data, onChange }: HouseholdSectionProps) {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="adults">Number of Adults</Label>
-          <Input
+          <NumberInput
             id="adults"
-            type="number"
-            min="1"
-            value={data.adults || ''}
-            onChange={(e) => onChange({ adults: Number(e.target.value) })}
+            integer
+            min={1}
+            value={data.adults}
+            onValueChange={(value) => onChange({ adults: value })}
           />
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="children">Number of Children</Label>
           <div className="flex items-center space-x-2">
-            <Input
+            <NumberInput
               id="children"
-              type="number"
-              min="0"
-              value={data.children || ''}
-              onChange={(e) => {
-                const count = Number(e.target.value)
+              integer
+              value={data.children}
+              onValueChange={(count) => {
                 const currentAges = data.childrenAges.slice(0, count)
                 while (currentAges.length < count) {
                   currentAges.push(5)
@@ -81,7 +81,14 @@ export function HouseholdSection({ data, onChange }: HouseholdSectionProps) {
               }}
               className="flex-1"
             />
-            <Button type="button" variant="outline" size="sm" aria-label="Add a child" onClick={addChild}>
+            <Button
+              id="add-child"
+              type="button"
+              variant="outline"
+              size="sm"
+              aria-label="Add a child"
+              onClick={addChild}
+            >
               <Plus className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>
@@ -110,14 +117,13 @@ export function HouseholdSection({ data, onChange }: HouseholdSectionProps) {
                     <Label htmlFor={`child-age-${index}`} className="text-sm">
                       Age
                     </Label>
-                    <Input
+                    <NumberInput
                       id={`child-age-${index}`}
                       aria-label={`Age of child ${index + 1}`}
-                      type="number"
-                      min="0"
-                      max="18"
-                      value={age || ''}
-                      onChange={(e) => updateChildAge(index, Number(e.target.value))}
+                      integer
+                      max={18}
+                      value={age}
+                      onValueChange={(value) => updateChildAge(index, value)}
                       className="w-20"
                     />
                   </div>

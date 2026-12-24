@@ -1,5 +1,6 @@
 import { type BudgetData, type BudgetResults, getSavingsLevel } from './budget-calculator'
 import { formatMoney } from './format'
+import { getRefundableDeposits } from './refundable-deposits'
 import { APP_HOST } from './site'
 import { formatDate } from './utils'
 
@@ -19,6 +20,8 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
   )
   const monthOneNote =
     (results.upfront.sponsorPay ?? 0) > 0 ? 'Up-front plus first bills, your share' : 'Up-front plus first bills'
+
+  const deposits = getRefundableDeposits(results.upfront, budgetData.rent.rentStartDate)
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -100,6 +103,16 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
                             <span>District cooling deposit:</span>
                             <span>${money(results.upfront.coolingDeposit)}</span>
                         </div>
+                        ${
+                          results.upfront.coolingActivation > 0
+                            ? `
+                        <div class="breakdown-item">
+                            <span>Cooling activation:</span>
+                            <span>${money(results.upfront.coolingActivation)}</span>
+                        </div>
+                        `
+                            : ''
+                        }
                         ${
                           results.upfront.gasDeposit > 0
                             ? `
@@ -230,6 +243,37 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
                 </div>
             </div>
         </div>
+
+        ${
+          deposits.length > 0
+            ? `
+        <!-- Refundable Deposits -->
+        <div class="breakdown-card deposits">
+            <h2>Refundable Deposits</h2>
+            <p class="deposits-note">Already counted in the up-front costs. You get them back after moving out, less any deductions.${budgetData.rent.rentStartDate ? ' Dates assume a one-year lease.' : ''}</p>
+            <div class="breakdown-list">
+                ${deposits
+                  .map(
+                    (deposit) => `
+                <div class="deposit">
+                    <div class="breakdown-item">
+                        <span><strong>${deposit.name}</strong>${deposit.claimFrom ? `, claim from ${formatDate(deposit.claimFrom)}` : ''}</span>
+                        <span>${money(deposit.amount)}</span>
+                    </div>
+                    <ol>${deposit.steps.map((step) => `<li>${step}</li>`).join('')}</ol>
+                </div>
+                `,
+                  )
+                  .join('')}
+                <div class="breakdown-total">
+                    <span>Total refundable:</span>
+                    <span>${money(deposits.reduce((sum, { amount }) => sum + amount, 0))}</span>
+                </div>
+            </div>
+        </div>
+        `
+            : ''
+        }
 
         <!-- Footer -->
         <div class="footer">
@@ -445,6 +489,27 @@ function getInlineStyles(): string {
         margin-top: 8px;
     }
 
+    .deposits {
+        margin-bottom: 25px;
+    }
+
+    .deposits-note, .deposit ol {
+        color: #6b7280;
+        font-size: 0.8rem;
+    }
+
+    .deposits-note {
+        margin-bottom: 8px;
+    }
+
+    .deposit {
+        break-inside: avoid;
+    }
+
+    .deposit ol {
+        padding: 2px 0 6px 20px;
+    }
+
     .input-summary {
         background: white;
         border: 1px solid #e5e7eb;
@@ -622,6 +687,10 @@ function getInlineStyles(): string {
             padding: 8px 0 4px;
         }
 
+        .deposits {
+            margin-bottom: 10px;
+        }
+
         .input-summary {
             display: none;
         }
@@ -629,6 +698,7 @@ function getInlineStyles(): string {
         .footer {
             padding: 15px 0;
             font-size: 0.7rem;
+            break-before: avoid;
         }
 
         .footer p {

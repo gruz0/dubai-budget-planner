@@ -186,7 +186,10 @@ export const initialBudgetData: BudgetData = {
     },
     districtCooling: {
       enabled: false,
+      // Eight months of the capacity charge, for 4 tons at AED 750 per ton a year
+      // https://www.emicool.com/faq and https://aquacool.me/faqs/ (checked December 2026)
       deposit: 2000,
+      activationFee: 210, // AED 200 + VAT at Emicool and AquaCool
       monthlyAmount: 400,
     },
     internet: {

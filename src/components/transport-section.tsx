@@ -2,8 +2,8 @@ import { getPublicTransportCost, type TransportData } from '../lib/budget-calcul
 import { formatNumber } from '../lib/format'
 import { InfoTip } from './info-tip'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
-import { Input } from './ui/input'
 import { Label } from './ui/label'
+import { NumberInput } from './ui/number-input'
 import { RadioGroup, RadioGroupItem } from './ui/radio-group'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
 
@@ -124,15 +124,14 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div className="space-y-2">
                 <Label htmlFor="car-monthly">Monthly Rental (AED)</Label>
-                <Input
+                <NumberInput
                   id="car-monthly"
-                  type="number"
-                  value={data.carRental.monthlyAmount || ''}
-                  onChange={(e) =>
+                  value={data.carRental.monthlyAmount}
+                  onValueChange={(value) =>
                     onChange({
                       carRental: {
                         ...data.carRental,
-                        monthlyAmount: Number(e.target.value),
+                        monthlyAmount: value,
                       },
                     })
                   }
@@ -141,16 +140,15 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
 
               <div className="space-y-2">
                 <Label htmlFor="salik-crossings">Salik Crossings/Month</Label>
-                <Input
+                <NumberInput
                   id="salik-crossings"
-                  type="number"
-                  placeholder="20"
-                  value={data.carRental.salikCrossings || ''}
-                  onChange={(e) =>
+                  integer
+                  value={data.carRental.salikCrossings}
+                  onValueChange={(value) =>
                     onChange({
                       carRental: {
                         ...data.carRental,
-                        salikCrossings: Number(e.target.value),
+                        salikCrossings: value,
                       },
                     })
                   }
@@ -160,16 +158,14 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
 
               <div className="space-y-2">
                 <Label htmlFor="fuel-km">Driving Distance (km/month)</Label>
-                <Input
+                <NumberInput
                   id="fuel-km"
-                  type="number"
-                  placeholder="1,500"
-                  value={data.carRental.fuelKmPerMonth || ''}
-                  onChange={(e) =>
+                  value={data.carRental.fuelKmPerMonth}
+                  onValueChange={(value) =>
                     onChange({
                       carRental: {
                         ...data.carRental,
-                        fuelKmPerMonth: Number(e.target.value),
+                        fuelKmPerMonth: value,
                       },
                     })
                   }
@@ -178,8 +174,8 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
               </div>
             </div>
 
-            <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 dark:border-blue-800 dark:bg-blue-950">
-              <p className="text-sm text-blue-800 dark:text-blue-200">
+            <div className="border-info-border bg-info rounded-lg border p-3">
+              <p className="text-info-foreground text-sm">
                 <strong>Estimated additional costs:</strong> Fuel: AED {formatNumber(fuelCost)}/month, Salik: AED{' '}
                 {formatNumber(salikCost)}/month
               </p>
@@ -227,15 +223,14 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
 
               <div className="space-y-2">
                 <Label htmlFor="transport-monthly">Monthly Cost (AED)</Label>
-                <Input
+                <NumberInput
                   id="transport-monthly"
-                  type="number"
-                  value={data.publicTransport.monthlyAmount || ''}
-                  onChange={(e) =>
+                  value={data.publicTransport.monthlyAmount}
+                  onValueChange={(value) =>
                     onChange({
                       publicTransport: {
                         ...data.publicTransport,
-                        monthlyAmount: Number(e.target.value),
+                        monthlyAmount: value,
                       },
                     })
                   }

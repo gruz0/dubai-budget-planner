@@ -54,49 +54,6 @@ export function MonthlyBudgetWidget({ budgetData, results, preferences }: Monthl
       {expanded && (
         <CardContent className="space-y-3 px-4 pb-2 text-sm tabular-nums">
           <div className="space-y-1.5">
-            <div className="flex justify-between">
-              <span>Monthly rent</span>
-              <span className="font-medium">{formatCurrency(results.monthly.rent)}</span>
-            </div>
-            {shouldShowValue(results.monthly.housingFee) && (
-              <div className="flex justify-between">
-                <span>Housing fee (5% of rent)</span>
-                <span className="font-medium">{formatCurrency(results.monthly.housingFee)}</span>
-              </div>
-            )}
-            {shouldShowValue(results.monthly.utilities) && (
-              <div className="flex justify-between">
-                <span>Utilities & services</span>
-                <span className="font-medium">{formatCurrency(results.monthly.utilities)}</span>
-              </div>
-            )}
-            {shouldShowValue(results.monthly.transport) && (
-              <div className="flex justify-between">
-                <span>Transport</span>
-                <span className="font-medium">{formatCurrency(results.monthly.transport)}</span>
-              </div>
-            )}
-            {shouldShowValue(results.monthly.food) && (
-              <div className="flex justify-between">
-                <span>Food & groceries</span>
-                <span className="font-medium">{formatCurrency(results.monthly.food)}</span>
-              </div>
-            )}
-            {shouldShowValue(results.monthly.schooling) && (
-              <div className="flex justify-between">
-                <span>Schooling</span>
-                <span className="font-medium">{formatCurrency(results.monthly.schooling)}</span>
-              </div>
-            )}
-            {shouldShowValue(results.monthly.extras) && (
-              <div className="flex justify-between">
-                <span>Extra expenses</span>
-                <span className="font-medium">{formatCurrency(results.monthly.extras)}</span>
-              </div>
-            )}
-          </div>
-          <Separator />
-          <div className="space-y-1.5">
             <div className="flex justify-between font-bold">
               <span>Monthly income:</span>
               <span className="text-green-700 dark:text-green-400">{formatCurrency(monthlyIncomeAED)}</span>
@@ -109,20 +66,22 @@ export function MonthlyBudgetWidget({ budgetData, results, preferences }: Monthl
 
             {(results.monthly.sponsorPay ?? 0) > 0 && (
               // Savings are counted on your share only, so show what the sponsor takes off the expenses
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-2">
                 <span>Paid by sponsor:</span>
-                <span className="font-medium">{formatCurrency(results.monthly.sponsorPay ?? 0)}</span>
+                <span className="shrink-0 font-medium whitespace-nowrap">
+                  {formatCurrency(results.monthly.sponsorPay ?? 0)}
+                </span>
               </div>
             )}
 
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-2">
               <span>Monthly savings:</span>
               <span className={`font-medium ${savings.color}`}>{formatCurrency(results.savings.monthlyAmount)}</span>
             </div>
             {monthlyIncomeAED > 0 && (
               <>
                 <div>
-                  <div className="flex justify-between">
+                  <div className="flex justify-between gap-2">
                     <span>Savings rate:</span>
                     <span className={`font-medium ${savings.color}`}>{results.savings.savingsRate.toFixed(1)}%</span>
                   </div>
@@ -130,7 +89,7 @@ export function MonthlyBudgetWidget({ budgetData, results, preferences }: Monthl
                 </div>
                 {results.rentShare !== null && (
                   <div>
-                    <div className="flex justify-between">
+                    <div className="flex justify-between gap-2">
                       <span>Rent share of income:</span>
                       <span className="font-medium">{results.rentShare.toFixed(1)}%</span>
                     </div>
@@ -142,6 +101,57 @@ export function MonthlyBudgetWidget({ budgetData, results, preferences }: Monthl
                   </div>
                 )}
               </>
+            )}
+          </div>
+          <Separator />
+          <div className="space-y-1.5">
+            <div className="flex justify-between gap-2">
+              <span>Monthly rent</span>
+              <span className="shrink-0 font-medium whitespace-nowrap">{formatCurrency(results.monthly.rent)}</span>
+            </div>
+            {shouldShowValue(results.monthly.housingFee) && (
+              <div className="flex justify-between gap-2">
+                <span>Housing fee (5% of rent)</span>
+                <span className="shrink-0 font-medium whitespace-nowrap">
+                  {formatCurrency(results.monthly.housingFee)}
+                </span>
+              </div>
+            )}
+            {shouldShowValue(results.monthly.utilities) && (
+              <div className="flex justify-between gap-2">
+                <span>Utilities & services</span>
+                <span className="shrink-0 font-medium whitespace-nowrap">
+                  {formatCurrency(results.monthly.utilities)}
+                </span>
+              </div>
+            )}
+            {shouldShowValue(results.monthly.transport) && (
+              <div className="flex justify-between gap-2">
+                <span>Transport</span>
+                <span className="shrink-0 font-medium whitespace-nowrap">
+                  {formatCurrency(results.monthly.transport)}
+                </span>
+              </div>
+            )}
+            {shouldShowValue(results.monthly.food) && (
+              <div className="flex justify-between gap-2">
+                <span>Food & groceries</span>
+                <span className="shrink-0 font-medium whitespace-nowrap">{formatCurrency(results.monthly.food)}</span>
+              </div>
+            )}
+            {shouldShowValue(results.monthly.schooling) && (
+              <div className="flex justify-between gap-2">
+                <span>Schooling</span>
+                <span className="shrink-0 font-medium whitespace-nowrap">
+                  {formatCurrency(results.monthly.schooling)}
+                </span>
+              </div>
+            )}
+            {shouldShowValue(results.monthly.extras) && (
+              <div className="flex justify-between gap-2">
+                <span>Extra expenses</span>
+                <span className="shrink-0 font-medium whitespace-nowrap">{formatCurrency(results.monthly.extras)}</span>
+              </div>
             )}
           </div>
         </CardContent>

@@ -1,5 +1,6 @@
-import { ChevronDown, ChevronUp } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { cn } from '../lib/utils'
 import { CardHeader, CardTitle } from './ui/card'
 
 interface CollapsibleHeaderProps {
@@ -10,8 +11,6 @@ interface CollapsibleHeaderProps {
 }
 
 export function CollapsibleHeader({ expanded, onToggle, level: Heading = 'h2', children }: CollapsibleHeaderProps) {
-  const Chevron = expanded ? ChevronUp : ChevronDown
-
   return (
     <CardHeader className="px-4">
       <CardTitle className="text-base lg:text-lg">
@@ -23,7 +22,13 @@ export function CollapsibleHeader({ expanded, onToggle, level: Heading = 'h2', c
             className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-sm text-left"
           >
             <span className="flex items-center gap-2">{children}</span>
-            <Chevron className="text-muted-foreground h-5 w-5 shrink-0" aria-hidden="true" />
+            <ChevronDown
+              className={cn(
+                'text-muted-foreground h-5 w-5 shrink-0 motion-safe:transition-transform motion-safe:duration-200',
+                expanded && 'rotate-180',
+              )}
+              aria-hidden="true"
+            />
           </button>
         </Heading>
       </CardTitle>

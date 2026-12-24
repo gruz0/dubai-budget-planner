@@ -4,8 +4,8 @@ import { InfoTip } from './info-tip'
 import { SplitButton } from './split-button'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import { Checkbox } from './ui/checkbox'
-import { Input } from './ui/input'
 import { Label } from './ui/label'
+import { NumberInput } from './ui/number-input'
 
 interface RelocationServicesSectionProps {
   data: RelocationServicesData
@@ -80,33 +80,28 @@ export function RelocationServicesSection({
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="adults-count">Adults</Label>
-                <Input
+                <NumberInput
                   id="adults-count"
-                  type="number"
-                  min="0"
-                  value={data.planeTickets.adults || ''}
-                  onChange={(e) =>
+                  integer
+                  value={data.planeTickets.adults}
+                  onValueChange={(value) =>
                     updateSubsection('planeTickets', {
-                      adults: parseInt(e.target.value, 10) || 0,
+                      adults: value,
                     })
                   }
-                  placeholder="2"
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="adult-cost">Cost per Adult (AED)</Label>
-                <Input
+                <NumberInput
                   id="adult-cost"
-                  type="number"
-                  min="0"
                   step="100"
-                  value={data.planeTickets.adultCost || ''}
-                  onChange={(e) =>
+                  value={data.planeTickets.adultCost}
+                  onValueChange={(value) =>
                     updateSubsection('planeTickets', {
-                      adultCost: parseFloat(e.target.value) || 0,
+                      adultCost: value,
                     })
                   }
-                  placeholder="2,500"
                 />
                 <p className="text-muted-foreground text-xs">Typical range: AED 1,500–3,000 per adult</p>
               </div>
@@ -115,33 +110,28 @@ export function RelocationServicesSection({
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="children-count">Children</Label>
-                <Input
+                <NumberInput
                   id="children-count"
-                  type="number"
-                  min="0"
-                  value={data.planeTickets.children || ''}
-                  onChange={(e) =>
+                  integer
+                  value={data.planeTickets.children}
+                  onValueChange={(value) =>
                     updateSubsection('planeTickets', {
-                      children: parseInt(e.target.value, 10) || 0,
+                      children: value,
                     })
                   }
-                  placeholder="0"
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="children-cost">Cost per Child (AED)</Label>
-                <Input
+                <NumberInput
                   id="children-cost"
-                  type="number"
-                  min="0"
                   step="100"
-                  value={data.planeTickets.childrenCost || ''}
-                  onChange={(e) =>
+                  value={data.planeTickets.childrenCost}
+                  onValueChange={(value) =>
                     updateSubsection('planeTickets', {
-                      childrenCost: parseFloat(e.target.value) || 0,
+                      childrenCost: value,
                     })
                   }
-                  placeholder="2,000"
                 />
                 <p className="text-muted-foreground text-xs">Usually 10–20% less than adult tickets</p>
               </div>
@@ -174,34 +164,29 @@ export function RelocationServicesSection({
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="nights">Number of Nights</Label>
-                <Input
+                <NumberInput
                   id="nights"
-                  type="number"
-                  min="0"
-                  value={data.temporaryStay.nights || ''}
-                  onChange={(e) =>
+                  integer
+                  value={data.temporaryStay.nights}
+                  onValueChange={(value) =>
                     updateSubsection('temporaryStay', {
-                      nights: parseInt(e.target.value, 10) || 0,
+                      nights: value,
                     })
                   }
-                  placeholder="7"
                 />
                 <p className="text-muted-foreground text-xs">Usually 3–14 nights while house hunting</p>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="cost-per-night">Cost per Night (AED)</Label>
-                <Input
+                <NumberInput
                   id="cost-per-night"
-                  type="number"
-                  min="0"
                   step="50"
-                  value={data.temporaryStay.costPerNight || ''}
-                  onChange={(e) =>
+                  value={data.temporaryStay.costPerNight}
+                  onValueChange={(value) =>
                     updateSubsection('temporaryStay', {
-                      costPerNight: parseFloat(e.target.value) || 0,
+                      costPerNight: value,
                     })
                   }
-                  placeholder="400"
                 />
                 <p className="text-muted-foreground text-xs">Typical range: AED 200–600/night</p>
               </div>
@@ -234,34 +219,29 @@ export function RelocationServicesSection({
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="trips">Number of Trips</Label>
-                <Input
+                <NumberInput
                   id="trips"
-                  type="number"
-                  min="0"
-                  value={data.airportTransfer.trips || ''}
-                  onChange={(e) =>
+                  integer
+                  value={data.airportTransfer.trips}
+                  onValueChange={(value) =>
                     updateSubsection('airportTransfer', {
-                      trips: parseInt(e.target.value, 10) || 0,
+                      trips: value,
                     })
                   }
-                  placeholder="2"
                 />
                 <p className="text-muted-foreground text-xs">Usually 2 trips (arrival + departure)</p>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="cost-per-trip">Cost per Trip (AED)</Label>
-                <Input
+                <NumberInput
                   id="cost-per-trip"
-                  type="number"
-                  min="0"
                   step="10"
-                  value={data.airportTransfer.costPerTrip || ''}
-                  onChange={(e) =>
+                  value={data.airportTransfer.costPerTrip}
+                  onValueChange={(value) =>
                     updateSubsection('airportTransfer', {
-                      costPerTrip: parseFloat(e.target.value) || 0,
+                      costPerTrip: value,
                     })
                   }
-                  placeholder="100"
                 />
                 <p className="text-muted-foreground text-xs">Typical range: AED 50–150 per trip</p>
               </div>
@@ -295,33 +275,28 @@ export function RelocationServicesSection({
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="visa-adults">Adults</Label>
-                <Input
+                <NumberInput
                   id="visa-adults"
-                  type="number"
-                  min="0"
-                  value={data.visaMedicals.adults || ''}
-                  onChange={(e) =>
+                  integer
+                  value={data.visaMedicals.adults}
+                  onValueChange={(value) =>
                     updateSubsection('visaMedicals', {
-                      adults: parseInt(e.target.value, 10) || 0,
+                      adults: value,
                     })
                   }
-                  placeholder="2"
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="visa-adult-cost">Cost per Adult (AED)</Label>
-                <Input
+                <NumberInput
                   id="visa-adult-cost"
-                  type="number"
-                  min="0"
                   step="100"
-                  value={data.visaMedicals.adultCost || ''}
-                  onChange={(e) =>
+                  value={data.visaMedicals.adultCost}
+                  onValueChange={(value) =>
                     updateSubsection('visaMedicals', {
-                      adultCost: parseFloat(e.target.value) || 0,
+                      adultCost: value,
                     })
                   }
-                  placeholder="4,500"
                 />
                 <p className="text-muted-foreground text-xs">Typical range: AED 3,000–6,000 per adult</p>
               </div>
@@ -330,33 +305,28 @@ export function RelocationServicesSection({
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="visa-children">Children</Label>
-                <Input
+                <NumberInput
                   id="visa-children"
-                  type="number"
-                  min="0"
-                  value={data.visaMedicals.children || ''}
-                  onChange={(e) =>
+                  integer
+                  value={data.visaMedicals.children}
+                  onValueChange={(value) =>
                     updateSubsection('visaMedicals', {
-                      children: parseInt(e.target.value, 10) || 0,
+                      children: value,
                     })
                   }
-                  placeholder="0"
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="visa-children-cost">Cost per Child (AED)</Label>
-                <Input
+                <NumberInput
                   id="visa-children-cost"
-                  type="number"
-                  min="0"
                   step="100"
-                  value={data.visaMedicals.childrenCost || ''}
-                  onChange={(e) =>
+                  value={data.visaMedicals.childrenCost}
+                  onValueChange={(value) =>
                     updateSubsection('visaMedicals', {
-                      childrenCost: parseFloat(e.target.value) || 0,
+                      childrenCost: value,
                     })
                   }
-                  placeholder="3,000"
                 />
                 <p className="text-muted-foreground text-xs">Usually lower than adult fees</p>
               </div>
@@ -390,33 +360,28 @@ export function RelocationServicesSection({
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="pets-count">Number of Pets</Label>
-                <Input
+                <NumberInput
                   id="pets-count"
-                  type="number"
-                  min="0"
-                  value={data.pets.count || ''}
-                  onChange={(e) =>
+                  integer
+                  value={data.pets.count}
+                  onValueChange={(value) =>
                     updateSubsection('pets', {
-                      count: parseInt(e.target.value, 10) || 0,
+                      count: value,
                     })
                   }
-                  placeholder="1"
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="pets-cost">Cost per Pet (AED)</Label>
-                <Input
+                <NumberInput
                   id="pets-cost"
-                  type="number"
-                  min="0"
                   step="500"
-                  value={data.pets.costPerPet || ''}
-                  onChange={(e) =>
+                  value={data.pets.costPerPet}
+                  onValueChange={(value) =>
                     updateSubsection('pets', {
-                      costPerPet: parseFloat(e.target.value) || 0,
+                      costPerPet: value,
                     })
                   }
-                  placeholder="10,000"
                 />
                 <p className="text-muted-foreground text-xs">Typical range: AED 5,000–15,000 per pet</p>
               </div>
@@ -426,7 +391,7 @@ export function RelocationServicesSection({
       </Card>
 
       {sponsorship?.enabled && onSponsorshipChange && totalRelocationCosts > 0 && (
-        <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900">
+        <div className="border-info-border bg-info rounded-lg border p-4">
           <div className="flex flex-col items-center justify-between gap-2 md:flex-row">
             <div>
               <p className="text-sm font-medium">Split total relocation costs?</p>

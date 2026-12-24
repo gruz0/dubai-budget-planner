@@ -38,7 +38,7 @@ export function PreferencesDialog({
       <DialogTrigger asChild>
         <Button variant="outline" className="cursor-pointer">
           <Settings2 className="h-4 w-4" />
-          <span className="sr-only md:not-sr-only">Preferences</span>
+          Preferences
         </Button>
       </DialogTrigger>
       <DialogContent aria-describedby={undefined}>

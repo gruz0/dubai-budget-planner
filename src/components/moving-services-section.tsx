@@ -1,6 +1,6 @@
 import type { MovingServicesData } from '../lib/budget-calculator'
-import { Input } from './ui/input'
 import { Label } from './ui/label'
+import { NumberInput } from './ui/number-input'
 
 interface MovingServicesSectionProps {
   data: MovingServicesData
@@ -19,18 +19,12 @@ export function MovingServicesSection({ data, onChange }: MovingServicesSectionP
         <Label htmlFor="moving-amount">Moving Services Cost</Label>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <span className="text-sm font-medium sm:min-w-[3rem]">AED</span>
-          <Input
+          <NumberInput
             id="moving-amount"
-            type="number"
-            min="0"
             step="100"
-            value={data.amount || ''}
-            onChange={(e) => {
-              const amount = parseFloat(e.target.value) || 0
-              onChange({ amount })
-            }}
+            value={data.amount}
+            onValueChange={(amount) => onChange({ amount })}
             className="flex-1"
-            placeholder="1,500"
           />
         </div>
         <div className="bg-muted/50 rounded-lg border p-3">

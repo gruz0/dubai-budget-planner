@@ -38,7 +38,10 @@ export interface UtilitiesData {
   }
   districtCooling: {
     enabled: boolean
+    /** Refundable */
     deposit: number
+    /** One-time and not refundable */
+    activationFee: number
     monthlyAmount: number
   }
   internet: {
@@ -197,6 +200,7 @@ export interface BudgetResults {
     dewaDeposit: number
     dewaConnection: number
     coolingDeposit: number
+    coolingActivation: number
     gasDeposit: number
     ejari: number
     securityDeposit: number
@@ -1053,6 +1057,9 @@ export function calculateBudget(data: BudgetData): BudgetResults {
   const dewaDeposit = data.utilities.dewa.enabled ? Math.round(data.utilities.dewa.deposit) : 0
   const dewaConnection = data.utilities.dewa.enabled ? calculateDewaConnection(data.utilities.dewa.deposit) : 0
   const coolingDeposit = data.utilities.districtCooling.enabled ? Math.round(data.utilities.districtCooling.deposit) : 0
+  const coolingActivation = data.utilities.districtCooling.enabled
+    ? Math.round(data.utilities.districtCooling.activationFee)
+    : 0
   const gasDeposit = data.utilities.gas.enabled ? Math.round(data.utilities.gas.deposit) : 0
   const ejari = Math.round(ASSUMPTIONS.ejari[data.rent.ejari.type])
   const securityDeposit = Math.round(
@@ -1118,6 +1125,7 @@ export function calculateBudget(data: BudgetData): BudgetResults {
     dewaDeposit +
     dewaConnection +
     coolingDeposit +
+    coolingActivation +
     gasDeposit +
     ejari +
     securityDeposit +
@@ -1133,6 +1141,7 @@ export function calculateBudget(data: BudgetData): BudgetResults {
       relocationSplit.youPay +
       dewaConnection +
       coolingDeposit +
+      coolingActivation +
       gasDeposit +
       ejari +
       appliances +
@@ -1240,6 +1249,7 @@ export function calculateBudget(data: BudgetData): BudgetResults {
       dewaDeposit,
       dewaConnection,
       coolingDeposit,
+      coolingActivation,
       gasDeposit,
       ejari,
       securityDeposit,

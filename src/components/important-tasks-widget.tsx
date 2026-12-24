@@ -14,6 +14,7 @@ import {
 import { useCallback, useMemo, useState } from 'react'
 import type { BudgetData, BudgetResults, PreferencesData } from '../lib/budget-calculator'
 import { formatMoney } from '../lib/format'
+import { depositClaimDate, getRefundableDeposits, type RefundableDeposit } from '../lib/refundable-deposits'
 import { formatDate } from '../lib/utils'
 import { CollapsibleHeader } from './collapsible-header'
 import { Button } from './ui/button'
@@ -24,13 +25,6 @@ interface ImportantTasksWidgetProps {
   budgetData: BudgetData
   preferences: PreferencesData
   rentStartDate: string
-}
-
-interface RefundableDeposit {
-  name: string
-  amount: number
-  description: string
-  enabled: boolean
 }
 
 interface ImportantTask {
@@ -56,61 +50,6 @@ export function ImportantTasksWidget({ results, budgetData, preferences, rentSta
   const [showAllTasks, setShowAllTasks] = useState(false)
 
   const formatCurrency = useCallback((amount: number) => formatMoney(amount, preferences), [preferences])
-
-  // Generate refundable deposits data
-  const generateRefundableDeposits = useCallback((): RefundableDeposit[] => {
-    const deposits: RefundableDeposit[] = []
-
-    // Apartment Security Deposit
-    if (results.upfront.securityDeposit > 0) {
-      deposits.push({
-        name: 'Apartment Security Deposit',
-        amount: results.upfront.securityDeposit,
-        description: 'Refundable upon lease termination with proper condition',
-        enabled: true,
-      })
-    }
-
-    // DEWA Security Deposit
-    if (results.upfront.dewaDeposit > 0) {
-      deposits.push({
-        name: 'DEWA Security Deposit',
-        amount: results.upfront.dewaDeposit,
-        description: 'Refundable when closing DEWA account',
-        enabled: budgetData.utilities.dewa.enabled,
-      })
-    }
-
-    // District Cooling Security Deposit
-    if (results.upfront.coolingDeposit > 0) {
-      deposits.push({
-        name: 'District Cooling Deposit',
-        amount: results.upfront.coolingDeposit,
-        description: 'Refundable when disconnecting cooling service',
-        enabled: budgetData.utilities.districtCooling.enabled,
-      })
-    }
-
-    // Gas Security Deposit
-    if (results.upfront.gasDeposit > 0) {
-      deposits.push({
-        name: 'Gas Security Deposit',
-        amount: results.upfront.gasDeposit,
-        description: 'Refundable when disconnecting gas service',
-        enabled: budgetData.utilities.gas.enabled,
-      })
-    }
-
-    return deposits.filter((deposit) => deposit.enabled)
-  }, [
-    results.upfront.securityDeposit,
-    results.upfront.dewaDeposit,
-    budgetData.utilities.dewa.enabled,
-    results.upfront.coolingDeposit,
-    budgetData.utilities.districtCooling.enabled,
-    results.upfront.gasDeposit,
-    budgetData.utilities.gas.enabled,
-  ])
 
   // Check if a date is in the past
   const isDateInPast = useCallback((dateString: string): boolean => {
@@ -194,48 +133,45 @@ export function ImportantTasksWidget({ results, budgetData, preferences, rentSta
 
       // DEWA clearance certificate (1 week before move-out) - Around 12 Oct 2026
       if (budgetData.utilities.dewa.enabled) {
-        const dewaDate = new Date(leaseEndDate)
-        dewaDate.setDate(leaseEndDate.getDate() - 7)
+        const dewaDate = depositClaimDate('dewa', rentStartDate)
         tasks.push({
           title: 'DEWA Clearance Certificate',
           description:
             'Request 1 week before move-out. Disconnection generates final bill within ~24 working hours; clearance after settlement.',
-          date: dewaDate.toISOString().split('T')[0],
+          date: dewaDate,
           type: 'clearance_certificate',
           priority: 'medium',
-          completed: isDateInPast(dewaDate.toISOString().split('T')[0]),
+          completed: isDateInPast(dewaDate),
         })
       }
 
       // District cooling clearance (1-2 weeks before move-out) - Around 5-12 Oct 2026
       if (budgetData.utilities.districtCooling.enabled) {
-        const coolingDate = new Date(leaseEndDate)
-        coolingDate.setDate(leaseEndDate.getDate() - 14)
+        const coolingDate = depositClaimDate('cooling', rentStartDate)
         tasks.push({
           title: 'District Cooling Clearance',
           description: 'Request 1–2 weeks before move-out. Some providers need extra notice, check building policy.',
-          date: coolingDate.toISOString().split('T')[0],
+          date: coolingDate,
           type: 'district_cooling_clearance',
           priority: 'medium',
-          completed: isDateInPast(coolingDate.toISOString().split('T')[0]),
+          completed: isDateInPast(coolingDate),
         })
       }
 
       if (budgetData.utilities.gas.enabled) {
-        const gasDate = new Date(leaseEndDate)
-        gasDate.setDate(leaseEndDate.getDate() - 14)
+        const gasDate = depositClaimDate('gas', rentStartDate)
         tasks.push({
           title: 'Gas Service Clearance',
           description: 'Request gas service clearance certificate for deposit refund.',
-          date: gasDate.toISOString().split('T')[0],
+          date: gasDate,
           type: 'clearance_certificate',
           priority: 'medium',
-          completed: isDateInPast(gasDate.toISOString().split('T')[0]),
+          completed: isDateInPast(gasDate),
         })
       }
 
       // Deposit return request (on/after handover) - From 19 Oct 2026 onwards
-      const totalDeposits = deposits.find((deposit) => deposit.name === 'Apartment Security Deposit')?.amount ?? 0
+      const totalDeposits = deposits.find((deposit) => deposit.id === 'landlord')?.amount ?? 0
 
       if (totalDeposits > 0) {
         tasks.push({
@@ -271,7 +207,10 @@ export function ImportantTasksWidget({ results, budgetData, preferences, rentSta
     ],
   )
 
-  const refundableDeposits = useMemo(() => generateRefundableDeposits(), [generateRefundableDeposits])
+  const refundableDeposits = useMemo(
+    () => getRefundableDeposits(results.upfront, rentStartDate),
+    [results.upfront, rentStartDate],
+  )
 
   const importantTasks = useMemo(
     () => generateImportantTasks(refundableDeposits),
@@ -305,25 +244,25 @@ export function ImportantTasksWidget({ results, budgetData, preferences, rentSta
 
                   switch (task.type) {
                     case 'moving_out':
-                      return <Home className="h-4 w-4 text-red-600" />
+                      return <Home className="h-4 w-4 text-red-600 dark:text-red-400" />
                     case 'internet_disconnection':
-                      return <Wifi className="h-4 w-4 text-orange-600" />
+                      return <Wifi className="h-4 w-4 text-orange-600 dark:text-orange-400" />
                     case 'lease_decision':
-                      return <AlertTriangle className="h-4 w-4 text-yellow-600" />
+                      return <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-400" />
                     case 'deposit_return':
-                      return <Shield className="h-4 w-4 text-blue-600" />
+                      return <Shield className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                     case 'clearance_certificate':
-                      return <FileText className="h-4 w-4 text-purple-600" />
+                      return <FileText className="h-4 w-4 text-purple-600 dark:text-purple-400" />
                     case 'cleaning_repairs':
-                      return <Sparkles className="h-4 w-4 text-cyan-600" />
+                      return <Sparkles className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
                     case 'final_inspection':
-                      return <ClipboardCheck className="h-4 w-4 text-indigo-600" />
+                      return <ClipboardCheck className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                     case 'key_return':
-                      return <Key className="h-4 w-4 text-amber-600" />
+                      return <Key className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                     case 'district_cooling_clearance':
-                      return <Snowflake className="h-4 w-4 text-sky-600" />
+                      return <Snowflake className="h-4 w-4 text-sky-600 dark:text-sky-400" />
                     default:
-                      return <Clock className="h-4 w-4 text-gray-600" />
+                      return <Clock className="text-muted-foreground h-4 w-4" />
                   }
                 }
 

@@ -4,8 +4,8 @@ import { formatNumber } from '../lib/format'
 import { CollapsibleHeader } from './collapsible-header'
 import { Card, CardContent } from './ui/card'
 import { Checkbox } from './ui/checkbox'
-import { Input } from './ui/input'
 import { Label } from './ui/label'
+import { NumberInput } from './ui/number-input'
 
 interface AppliancesSectionProps {
   data: AppliancesData
@@ -113,12 +113,11 @@ export function AppliancesSection({ data, onChange }: AppliancesSectionProps) {
                         <Label htmlFor={`price-${appliance.id}`} className="text-sm">
                           AED
                         </Label>
-                        <Input
+                        <NumberInput
                           id={`price-${appliance.id}`}
-                          type="number"
                           aria-label={`Price of ${appliance.name} in AED`}
-                          value={appliance.price || ''}
-                          onChange={(e) => updateAppliance(appliance.id, { price: Number(e.target.value) })}
+                          value={appliance.price}
+                          onValueChange={(value) => updateAppliance(appliance.id, { price: value })}
                           className="w-24 text-right"
                           disabled={!appliance.enabled}
                         />

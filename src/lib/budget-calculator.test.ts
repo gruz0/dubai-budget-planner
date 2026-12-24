@@ -81,12 +81,14 @@ describe('calculateBudget', () => {
   it('counts only enabled utilities', () => {
     const utilities = {
       ...initialBudgetData.utilities,
-      districtCooling: { enabled: true, deposit: 2000, monthlyAmount: 400 },
+      districtCooling: { enabled: true, deposit: 2000, activationFee: 210, monthlyAmount: 400 },
       gas: { enabled: true, deposit: 750, monthlyAmount: 30 },
     }
     const { upfront, monthly } = calculateBudget(budget({ utilities }))
 
     expect(upfront.coolingDeposit).toBe(2000)
+    expect(upfront.coolingActivation).toBe(210)
+    expect(upfront.total).toBe(30533 + 2000 + 210 + 750)
     expect(upfront.gasDeposit).toBe(750)
     expect(monthly.utilities).toBe(1030)
   })
@@ -117,6 +119,16 @@ describe('calculateBudget', () => {
     expect(upfront.youPay).toBe(upfront.total - 25200)
     expect(monthly.sponsorPay).toBe(3334)
     expect(monthly.youPay).toBe(monthly.total - 3334)
+  })
+
+  it('leaves the cooling activation fee with you when a sponsor pays', () => {
+    const { utilities } = initialBudgetData
+    const cooling = { ...utilities, districtCooling: { ...utilities.districtCooling, enabled: true } }
+    const { upfront } = calculateBudget(
+      budget({ utilities: cooling, sponsorship: { enabled: true, rentChequesFromSponsor: 1 } }),
+    )
+
+    expect(upfront.youPay).toBe(upfront.total - 20000)
   })
 
   it('caps percentages at 100 and sponsor cheques at the cheque count', () => {

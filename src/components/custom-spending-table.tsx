@@ -5,6 +5,7 @@ import { formatNumber } from '../lib/format'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Label } from './ui/label'
+import { NumberInput } from './ui/number-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table'
 
@@ -97,6 +98,8 @@ export function CustomSpendingTable({ items, onChange }: CustomSpendingTableProp
 
   function removeItem(id: string) {
     onChange(items.filter((item) => item.id !== id))
+    // The pressed button goes away with its row
+    document.getElementById('category-select')?.focus()
   }
 
   function updateItemAmount(id: string, amount: number) {
@@ -199,17 +202,16 @@ export function CustomSpendingTable({ items, onChange }: CustomSpendingTableProp
                   <TableCell className="font-medium break-words">
                     {item.category}
                     {item.isCustom && (
-                      <span className="ml-2 inline-block rounded bg-blue-100 px-2 py-1 text-xs text-blue-700 dark:bg-blue-900 dark:text-blue-300">
+                      <span className="bg-info text-info-foreground ml-2 inline-block rounded px-2 py-1 text-xs">
                         Custom
                       </span>
                     )}
                   </TableCell>
                   <TableCell>
-                    <Input
-                      type="number"
+                    <NumberInput
                       aria-label={`Monthly amount for ${item.category}`}
-                      value={item.monthlyAmount || ''}
-                      onChange={(e) => updateItemAmount(item.id, Number(e.target.value))}
+                      value={item.monthlyAmount}
+                      onValueChange={(value) => updateItemAmount(item.id, value)}
                       className="w-20 sm:w-24"
                     />
                   </TableCell>
@@ -233,10 +235,10 @@ export function CustomSpendingTable({ items, onChange }: CustomSpendingTableProp
 
       {/* Summary */}
       {items.length > 0 && (
-        <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 dark:border-blue-800 dark:bg-blue-950">
+        <div className="border-info-border bg-info rounded-lg border p-3">
           <div className="flex items-center justify-between text-sm">
-            <span className="font-medium text-blue-900 dark:text-blue-100">Total Custom Spending:</span>
-            <span className="font-semibold text-blue-900 dark:text-blue-100">
+            <span className="text-info-foreground font-medium">Total custom spending:</span>
+            <span className="text-info-foreground font-semibold">
               AED {formatNumber(items.reduce((total, item) => total + item.monthlyAmount, 0))}
               /month
             </span>

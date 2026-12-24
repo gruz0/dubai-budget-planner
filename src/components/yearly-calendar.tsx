@@ -56,6 +56,7 @@ export function YearlyCalendar({ budgetData, results, rentStartDate }: YearlyCal
             results.upfront.dewaDeposit +
             results.upfront.dewaConnection +
             results.upfront.coolingDeposit +
+            results.upfront.coolingActivation +
             results.upfront.gasDeposit +
             results.upfront.ejari +
             results.upfront.appliances +
@@ -118,6 +119,7 @@ export function YearlyCalendar({ budgetData, results, rentStartDate }: YearlyCal
     results.upfront.dewaDeposit,
     results.upfront.dewaConnection,
     results.upfront.coolingDeposit,
+    results.upfront.coolingActivation,
     results.upfront.gasDeposit,
     results.upfront.ejari,
     results.upfront.appliances,
@@ -145,22 +147,22 @@ export function YearlyCalendar({ budgetData, results, rentStartDate }: YearlyCal
   const rows: { key: ExpenseKey; label: string; shown: boolean; className?: string }[] = [
     {
       key: 'rentCheque',
-      label: 'Rent Cheques',
+      label: 'Rent cheques',
       shown: true,
       className: 'font-medium text-blue-700 dark:text-blue-400',
     },
-    { key: 'housingFee', label: 'Housing Fee', shown: results.monthly.housingFee > 0 },
+    { key: 'housingFee', label: 'Housing fee', shown: results.monthly.housingFee > 0 },
     { key: 'dewa', label: 'DEWA', shown: budgetData.utilities.dewa.enabled },
-    { key: 'districtCooling', label: 'District Cooling', shown: budgetData.utilities.districtCooling.enabled },
+    { key: 'districtCooling', label: 'District cooling', shown: budgetData.utilities.districtCooling.enabled },
     { key: 'internet', label: 'Internet', shown: budgetData.utilities.internet.enabled },
     { key: 'gas', label: 'Gas', shown: budgetData.utilities.gas.enabled },
     { key: 'transport', label: 'Transport', shown: results.monthly.transport > 0 },
-    { key: 'food', label: 'Food & Groceries', shown: results.monthly.food > 0 },
+    { key: 'food', label: 'Food & groceries', shown: results.monthly.food > 0 },
     { key: 'schooling', label: 'Schooling', shown: results.monthly.schooling > 0 },
-    { key: 'extras', label: 'Extra Expenses', shown: results.monthly.extras > 0 },
+    { key: 'extras', label: 'Extra expenses', shown: results.monthly.extras > 0 },
     {
       key: 'oneTimeExpenses',
-      label: 'One-time Expenses',
+      label: 'One-time expenses',
       shown: true,
       className: 'font-medium text-orange-700 dark:text-orange-400',
     },
@@ -216,7 +218,7 @@ export function YearlyCalendar({ budgetData, results, rentStartDate }: YearlyCal
           </details>
         ))}
         <div className="flex justify-between gap-2 p-3 font-bold">
-          <span>Year Total</span>
+          <span>Year total</span>
           <span>{formatCurrency(yearTotal('total'))}</span>
         </div>
       </div>
@@ -225,21 +227,21 @@ export function YearlyCalendar({ budgetData, results, rentStartDate }: YearlyCal
         <Table regionLabel="Yearly calendar table" className="[&_td]:px-1.5 [&_th]:px-1.5">
           <TableHeader>
             <TableRow>
-              <TableHead className="min-w-36">Expense Category</TableHead>
+              <TableHead className="bg-background sticky left-0 min-w-36">Expense category</TableHead>
               {yearlyExpenses.map((month) => (
                 <TableHead key={month.monthIndex} className="min-w-20 text-right whitespace-nowrap">
                   <span className="text-sm font-medium">{month.month}</span>
                 </TableHead>
               ))}
               <TableHead className="bg-background sticky right-0 min-w-28 text-right">
-                <span className="text-sm font-bold">Year Total</span>
+                <span className="text-sm font-bold">Year total</span>
               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {shownRows.map((row) => (
               <TableRow key={row.key}>
-                <th scope="row" className="p-2 text-left font-normal">
+                <th scope="row" className="bg-background sticky left-0 p-2 text-left font-normal">
                   {row.label}
                 </th>
                 {yearlyExpenses.map((month) => (
@@ -253,16 +255,16 @@ export function YearlyCalendar({ budgetData, results, rentStartDate }: YearlyCal
               </TableRow>
             ))}
 
-            <TableRow className="border-t-2 bg-gray-50 dark:bg-gray-900">
-              <th scope="row" className="p-2 text-left font-medium">
-                Monthly Total
+            <TableRow className="bg-muted border-t-2">
+              <th scope="row" className="bg-muted sticky left-0 p-2 text-left font-medium">
+                Monthly total
               </th>
               {yearlyExpenses.map((month) => (
                 <TableCell key={month.monthIndex} className="text-right text-nowrap">
                   {total(month)}
                 </TableCell>
               ))}
-              <TableCell className="sticky right-0 bg-gray-50 text-right font-bold text-nowrap dark:bg-gray-900">
+              <TableCell className="bg-muted sticky right-0 text-right font-bold text-nowrap">
                 {formatCurrency(yearTotal('total'))}
               </TableCell>
             </TableRow>

@@ -2,8 +2,8 @@ import { RefreshCw } from 'lucide-react'
 import { calculateFoodSuggestion, type FoodData, type HouseholdData } from '../lib/budget-calculator'
 import { formatNumber } from '../lib/format'
 import { Button } from './ui/button'
-import { Input } from './ui/input'
 import { Label } from './ui/label'
+import { NumberInput } from './ui/number-input'
 
 interface FoodSectionProps {
   data: FoodData
@@ -25,12 +25,10 @@ export function FoodSection({ data, household, onChange }: FoodSectionProps) {
           <div className="space-y-2">
             <Label htmlFor="food-monthly">Monthly Food & Groceries (AED)</Label>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-              <Input
+              <NumberInput
                 id="food-monthly"
-                type="number"
-                placeholder="2,000"
-                value={data.monthlyAmount || ''}
-                onChange={(e) => onChange({ monthlyAmount: Number(e.target.value) })}
+                value={data.monthlyAmount}
+                onValueChange={(value) => onChange({ monthlyAmount: value })}
                 className="flex-1"
               />
               <Button

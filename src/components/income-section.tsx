@@ -1,7 +1,7 @@
 import type { IncomeData } from '../lib/budget-calculator'
 import { Card } from './ui/card'
-import { Input } from './ui/input'
 import { Label } from './ui/label'
+import { NumberInput } from './ui/number-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
 
 interface IncomeSectionProps {
@@ -15,12 +15,10 @@ export function IncomeSection({ data, onChange }: IncomeSectionProps) {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="monthly-income">Monthly Total Salary</Label>
-          <Input
+          <NumberInput
             id="monthly-income"
-            type="number"
-            placeholder="15,000"
-            value={data.monthlyAmount || ''}
-            onChange={(e) => onChange({ monthlyAmount: Number(e.target.value) })}
+            value={data.monthlyAmount}
+            onValueChange={(value) => onChange({ monthlyAmount: value })}
           />
         </div>
 
@@ -39,18 +37,16 @@ export function IncomeSection({ data, onChange }: IncomeSectionProps) {
       </div>
 
       {data.currency === 'USD' && (
-        <Card className="border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-950/20">
+        <Card className="border-info-border bg-info p-4">
           <div className="space-y-2">
             <Label htmlFor="exchange-rate">USD to AED Exchange Rate</Label>
-            <Input
+            <NumberInput
               id="exchange-rate"
-              type="number"
               step="0.01"
-              placeholder="3.67"
-              value={data.exchangeRate || ''}
-              onChange={(e) => onChange({ exchangeRate: Number(e.target.value) })}
+              value={data.exchangeRate}
+              onValueChange={(value) => onChange({ exchangeRate: value })}
             />
-            <p className="text-muted-foreground text-sm">
+            <p className="text-info-foreground text-sm">
               Current rate is approximately 3.67. This affects all calculations as they are done in AED.
             </p>
           </div>
