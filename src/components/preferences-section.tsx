@@ -87,10 +87,10 @@ export function PreferencesSection({ data, onChange, sponsored, onSponsoredChang
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <div className="space-y-1">
-            <Label htmlFor="ignore-empty" className="text-sm font-medium md:text-base">
-              Clean Display
+            <Label htmlFor="ignore-empty" className="cursor-pointer text-sm font-medium md:text-base">
+              Only show items with a cost
             </Label>
-            <p className="text-muted-foreground text-sm">Hide items with zero or empty values.</p>
+            <p className="text-muted-foreground text-sm">Leaves out every line that is zero.</p>
           </div>
           <Switch id="ignore-empty" checked={data.ignoreEmptyValues} onCheckedChange={handleIgnoreEmptyChange} />
         </div>

@@ -106,7 +106,7 @@ export function RelocationServicesSection({
                       adultCost: parseFloat(e.target.value) || 0,
                     })
                   }
-                  placeholder="2500"
+                  placeholder="2,500"
                 />
                 <p className="text-muted-foreground text-xs">Typical range: AED 1,500–3,000 per adult</p>
               </div>
@@ -141,9 +141,9 @@ export function RelocationServicesSection({
                       childrenCost: parseFloat(e.target.value) || 0,
                     })
                   }
-                  placeholder="2000"
+                  placeholder="2,000"
                 />
-                <p className="text-muted-foreground text-xs">Usually 10-20% less than adult tickets</p>
+                <p className="text-muted-foreground text-xs">Usually 10–20% less than adult tickets</p>
               </div>
             </div>
           </CardContent>
@@ -186,7 +186,7 @@ export function RelocationServicesSection({
                   }
                   placeholder="7"
                 />
-                <p className="text-muted-foreground text-xs">Usually 3-14 nights while house hunting</p>
+                <p className="text-muted-foreground text-xs">Usually 3–14 nights while house hunting</p>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="cost-per-night">Cost per Night (AED)</Label>
@@ -321,7 +321,7 @@ export function RelocationServicesSection({
                       adultCost: parseFloat(e.target.value) || 0,
                     })
                   }
-                  placeholder="4500"
+                  placeholder="4,500"
                 />
                 <p className="text-muted-foreground text-xs">Typical range: AED 3,000–6,000 per adult</p>
               </div>
@@ -356,7 +356,7 @@ export function RelocationServicesSection({
                       childrenCost: parseFloat(e.target.value) || 0,
                     })
                   }
-                  placeholder="3000"
+                  placeholder="3,000"
                 />
                 <p className="text-muted-foreground text-xs">Usually lower than adult fees</p>
               </div>
@@ -416,7 +416,7 @@ export function RelocationServicesSection({
                       costPerPet: parseFloat(e.target.value) || 0,
                     })
                   }
-                  placeholder="10000"
+                  placeholder="10,000"
                 />
                 <p className="text-muted-foreground text-xs">Typical range: AED 5,000–15,000 per pet</p>
               </div>

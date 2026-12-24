@@ -5,7 +5,7 @@ import { CardHeader, CardTitle } from './ui/card'
 interface CollapsibleHeaderProps {
   expanded: boolean
   onToggle: () => void
-  level?: 'h2' | 'h4'
+  level?: 'h2' | 'h3'
   children: ReactNode
 }
 

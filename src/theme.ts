@@ -21,6 +21,16 @@ function resolveTheme(theme: Theme): 'light' | 'dark' {
   return window.matchMedia(systemDark).matches ? 'dark' : 'light'
 }
 
+// Color transitions would otherwise all run at once when the theme flips
+function withoutTransitions(change: () => void) {
+  const style = document.createElement('style')
+  style.textContent = '*,*::before,*::after{transition:none !important}'
+  document.head.append(style)
+  change()
+  void document.body.offsetHeight // Commits the new colors while the override applies
+  requestAnimationFrame(() => requestAnimationFrame(() => style.remove()))
+}
+
 export function useTheme() {
   const [theme, setThemeState] = useState<Theme>(readStoredTheme)
   const [resolvedTheme, setResolvedTheme] = useState(() => resolveTheme(theme))
@@ -28,7 +38,7 @@ export function useTheme() {
   useEffect(() => {
     function apply() {
       const resolved = resolveTheme(theme)
-      document.documentElement.classList.toggle('dark', resolved === 'dark')
+      withoutTransitions(() => document.documentElement.classList.toggle('dark', resolved === 'dark'))
       setResolvedTheme(resolved)
     }
 

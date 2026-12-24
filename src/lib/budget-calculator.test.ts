@@ -6,6 +6,7 @@ import {
   calculateFoodSuggestion,
   defaultRentStartDate,
   getPublicTransportCost,
+  getSavingsLevel,
 } from './budget-calculator'
 import { initialBudgetData } from './initial-budget-data'
 
@@ -37,9 +38,10 @@ describe('calculateBudget', () => {
 
     expect(monthly.rent).toBe(6667)
     expect(monthly.utilities).toBe(600)
-    expect(monthly.total).toBe(7267)
-    expect(savings.monthlyAmount).toBe(7733)
-    expect(savings.savingsRate).toBeCloseTo(51.55, 2)
+    expect(monthly.housingFee).toBe(333)
+    expect(monthly.total).toBe(7600)
+    expect(savings.monthlyAmount).toBe(7400)
+    expect(savings.savingsRate).toBeCloseTo(49.33, 2)
   })
 
   it('sizes the first rent payment by the number of cheques', () => {
@@ -94,7 +96,7 @@ describe('calculateBudget', () => {
       budget({ income: { monthlyAmount: 5000, currency: 'USD', exchangeRate: 3.67 } }),
     )
 
-    expect(savings.monthlyAmount).toBe(Math.round(5000 * 3.67 - 7267))
+    expect(savings.monthlyAmount).toBe(Math.round(5000 * 3.67 - 7600))
   })
 
   it('splits costs with a sponsor without changing the totals', () => {
@@ -133,10 +135,53 @@ describe('calculateBudget', () => {
     expect(upfront.sponsorPay).toBe(20000 + 2000)
   })
 
+  it('leaves the housing fee out when it is turned off', () => {
+    const { monthly } = calculateBudget(budget({ rent: { ...initialBudgetData.rent, housingFee: false } }))
+
+    expect(monthly.housingFee).toBe(0)
+    expect(monthly.total).toBe(7267)
+  })
+
+  it('counts the first cheque once in the month-one cash', () => {
+    const { upfront, monthly, monthOneCash } = calculateBudget(budget())
+
+    expect(monthOneCash).toBe(30533 + 333 + 600)
+    expect(monthOneCash).toBe(upfront.total + monthly.total - monthly.rent)
+  })
+
+  it('counts only your own share in the month-one cash and the rent share', () => {
+    const { monthOneCash, rentShare } = calculateBudget(
+      budget({ sponsorship: { enabled: true, rentChequesFromSponsor: 2 } }),
+    )
+
+    expect(monthOneCash).toBe(30533 - 20000 + 933)
+    expect(rentShare).toBeCloseTo((3333 / 15000) * 100, 2)
+  })
+
+  it('gives rent as a share of income, or null without an income', () => {
+    const noIncome = budget({ income: { monthlyAmount: 0, currency: 'AED', exchangeRate: 3.67 } })
+
+    expect(calculateBudget(budget()).rentShare).toBeCloseTo(44.45, 2)
+    expect(calculateBudget(noIncome).rentShare).toBeNull()
+  })
+
   it('reports a zero savings rate when there is no income', () => {
     const { savings } = calculateBudget(budget({ income: { monthlyAmount: 0, currency: 'AED', exchangeRate: 3.67 } }))
 
     expect(savings.savingsRate).toBe(0)
+  })
+})
+
+describe('getSavingsLevel', () => {
+  it.each([
+    [-1, -0.1, 'negative'],
+    [0, 0, 'low'],
+    [999, 9.99, 'low'],
+    [1000, 10, 'moderate'],
+    [1999, 19.99, 'moderate'],
+    [2000, 20, 'good'],
+  ])('rates savings of %d (%d%%) as %s', (monthlyAmount, savingsRate, level) => {
+    expect(getSavingsLevel({ monthlyAmount, savingsRate })).toBe(level)
   })
 })
 

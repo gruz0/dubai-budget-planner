@@ -1,4 +1,4 @@
-import type { BudgetData, BudgetResults } from './budget-calculator'
+import { type BudgetData, type BudgetResults, getSavingsLevel } from './budget-calculator'
 import { formatMoney } from './format'
 import { APP_HOST } from './site'
 import { formatDate } from './utils'
@@ -17,6 +17,8 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
       ? budgetData.income.monthlyAmount * budgetData.income.exchangeRate
       : budgetData.income.monthlyAmount,
   )
+  const monthOneNote =
+    (results.upfront.sponsorPay ?? 0) > 0 ? 'Up-front plus first bills, your share' : 'Up-front plus first bills'
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -29,7 +31,7 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
     </style>
 </head>
 <body>
-    <div class="container">
+    <main class="container">
         <!-- Header -->
         <div class="header">
             <h1>Dubai Move-in Budget Report</h1>
@@ -45,17 +47,24 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
 
         <!-- Summary Cards -->
         <div class="summary-grid">
+            <div class="summary-card month-one">
+                <h2><span aria-hidden="true">🔑</span> Month-one Cash</h2>
+                <div class="amount">${money(results.monthOneCash)}</div>
+                <div class="sub-amount">${monthOneNote}</div>
+            </div>
             <div class="summary-card upfront">
-                <h3><span aria-hidden="true">💰</span> Up-front Costs</h3>
+                <h2><span aria-hidden="true">💰</span> Up-front Costs</h2>
                 <div class="amount">${money(results.upfront.total)}</div>
             </div>
             <div class="summary-card monthly">
-                <h3><span aria-hidden="true">📅</span> Monthly Budget</h3>
+                <h2><span aria-hidden="true">📅</span> Monthly Budget</h2>
                 <div class="amount">${money(results.monthly.total)}</div>
+                ${results.rentShare === null ? '' : `<div class="sub-amount">Rent is ${results.rentShare.toFixed(1)}% of income</div>`}
             </div>
-            <div class="summary-card savings">
-                <h3><span aria-hidden="true">💎</span> Monthly Savings</h3>
+            <div class="summary-card savings savings-${getSavingsLevel(results.savings)}">
+                <h2><span aria-hidden="true">💎</span> Monthly Savings</h2>
                 <div class="amount">${money(results.savings.monthlyAmount)}</div>
+                ${monthlyIncomeAED > 0 ? `<div class="sub-amount">${results.savings.savingsRate.toFixed(1)}% of income</div>` : ''}
             </div>
         </div>
 
@@ -65,7 +74,7 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
             <div class="breakdown-section">
                 <!-- Up-front Costs -->
                 <div class="breakdown-card">
-                    <h3>Up-front Costs Breakdown</h3>
+                    <h2>Up-front Costs Breakdown</h2>
                     <div class="breakdown-list">
                         <div class="breakdown-item">
                             <span>First rent cheque:</span>
@@ -144,12 +153,22 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
 
                 <!-- Monthly Costs -->
                 <div class="breakdown-card">
-                    <h3>Monthly Costs Breakdown</h3>
+                    <h2>Monthly Costs Breakdown</h2>
                     <div class="breakdown-list">
                         <div class="breakdown-item">
                             <span>Rent:</span>
                             <span>${money(results.monthly.rent)}</span>
                         </div>
+                        ${
+                          results.monthly.housingFee > 0
+                            ? `
+                        <div class="breakdown-item">
+                            <span>Housing fee (5% of rent):</span>
+                            <span>${money(results.monthly.housingFee)}</span>
+                        </div>
+                        `
+                            : ''
+                        }
                         <div class="breakdown-item">
                             <span>Utilities:</span>
                             <span>${money(results.monthly.utilities)}</span>
@@ -173,7 +192,7 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
                             : ''
                         }
                         <div class="breakdown-item">
-                            <span>Extras:</span>
+                            <span>Extra expenses:</span>
                             <span>${money(results.monthly.extras)}</span>
                         </div>
                         <div class="breakdown-total">
@@ -186,10 +205,10 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
 
             <!-- Right Column: Input Summary -->
             <div class="input-summary">
-                <h3>Your Input Summary</h3>
+                <h2>Your Input Summary</h2>
 
                 <div class="input-section">
-                    <h4>Income & Housing</h4>
+                    <h3>Income & Housing</h3>
                     <div class="input-list">
                         <div>Monthly Income: ${budgetData.income.currency} ${budgetData.income.monthlyAmount.toLocaleString()}</div>
                         ${budgetData.income.currency === 'USD' ? `<div>In AED: AED ${monthlyIncomeAED.toLocaleString()}</div>` : ''}
@@ -201,7 +220,7 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
                 </div>
 
                 <div class="input-section">
-                    <h4>Household & Transport</h4>
+                    <h3>Household & Transport</h3>
                     <div class="input-list">
                         <div>Adults: ${budgetData.household.adults}</div>
                         <div>Children: ${budgetData.household.children}</div>
@@ -215,10 +234,10 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
         <!-- Footer -->
         <div class="footer">
             <p>Generated by ${APP_HOST} on ${currentDate}. For personal, informational use only.</p>
-            <p class="disclaimer"><span aria-hidden="true">⚠️</span> These are estimates only - not financial advice. Prices and fees change regularly. Always verify with official providers (DEWA, cooling, internet, etc.).</p>
+            <p class="disclaimer"><span aria-hidden="true">⚠️</span> These are estimates only, not financial advice. Prices and fees change regularly. Always verify with official providers (DEWA, cooling, internet, etc.).</p>
             <p style="font-size: 10px; color: #666; margin-top: 4px;">Not affiliated with any UAE government entity. Visit ${APP_HOST} for updates and disclaimers.</p>
         </div>
-    </div>
+    </main>
 
     <script>
         // Auto-focus for immediate printing
@@ -326,7 +345,7 @@ function getInlineStyles(): string {
 
     .summary-grid {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(4, 1fr);
         gap: 15px;
         margin-bottom: 25px;
     }
@@ -340,7 +359,7 @@ function getInlineStyles(): string {
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     }
 
-    .summary-card h3 {
+    .summary-card h2 {
         font-size: 1rem;
         margin-bottom: 10px;
         color: #374151;
@@ -352,9 +371,12 @@ function getInlineStyles(): string {
         margin-bottom: 6px;
     }
 
+    .month-one .amount { color: #b45309; }
     .upfront .amount { color: #2563eb; }
     .monthly .amount { color: #7c3aed; }
     .savings .amount { color: #059669; }
+    .savings-moderate .amount { color: #374151; }
+    .savings-low .amount, .savings-negative .amount { color: #b91c1c; }
 
     .sub-amount {
         color: #6b7280;
@@ -389,7 +411,7 @@ function getInlineStyles(): string {
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     }
 
-    .breakdown-card h3 {
+    .breakdown-card h2 {
         font-size: 1.1rem;
         margin-bottom: 12px;
         color: #374151;
@@ -432,7 +454,7 @@ function getInlineStyles(): string {
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     }
 
-    .input-summary h3 {
+    .input-summary h2 {
         font-size: 1.1rem;
         margin-bottom: 12px;
         color: #374151;
@@ -446,7 +468,7 @@ function getInlineStyles(): string {
         gap: 20px;
     }
 
-    .input-section h4 {
+    .input-section h3 {
         font-size: 1rem;
         color: #4b5563;
         margin-bottom: 8px;
@@ -473,7 +495,7 @@ function getInlineStyles(): string {
         margin-bottom: 20px;
     }
 
-    .warnings h3 {
+    .warnings h2 {
         color: #92400e;
         margin-bottom: 10px;
         font-size: 1rem;
@@ -543,7 +565,7 @@ function getInlineStyles(): string {
         .summary-grid {
             margin-bottom: 20px;
             gap: 12px;
-            grid-template-columns: repeat(3, 1fr) !important;
+            grid-template-columns: repeat(4, 1fr) !important;
         }
 
         .summary-card {
@@ -551,7 +573,7 @@ function getInlineStyles(): string {
             border-radius: 4px;
         }
 
-        .summary-card h3 {
+        .summary-card h2 {
             font-size: 0.9rem;
             margin-bottom: 8px;
         }
@@ -585,7 +607,7 @@ function getInlineStyles(): string {
             break-inside: avoid;
         }
 
-        .breakdown-card h3 {
+        .breakdown-card h2 {
             font-size: 1rem;
             margin-bottom: 10px;
         }

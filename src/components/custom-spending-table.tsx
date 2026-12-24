@@ -1,5 +1,5 @@
 import { Plus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { type FormEvent, useState } from 'react'
 import type { CustomSpendingItem } from '../lib/budget-calculator'
 import { formatNumber } from '../lib/format'
 import { Button } from './ui/button'
@@ -13,11 +13,11 @@ const PREDEFINED_CATEGORIES = [
   {
     value: 'haircut-salon',
     label: 'Haircut/Salon/Barbershop',
-    typical: '100-500 AED',
+    typical: 'AED 100–500',
   },
-  { value: 'house-cleaning', label: 'House Cleaning', typical: '200-400 AED' },
-  { value: 'car-wash', label: 'Car Wash', typical: '80-150 AED' },
-  { value: 'pet-care', label: 'Pet Care', typical: '300-800 AED' },
+  { value: 'house-cleaning', label: 'House Cleaning', typical: 'AED 200–400' },
+  { value: 'car-wash', label: 'Car Wash', typical: 'AED 80–150' },
+  { value: 'pet-care', label: 'Pet Care', typical: 'AED 300–800' },
   {
     value: 'personal-shopping',
     label: 'Personal Shopping',
@@ -26,15 +26,20 @@ const PREDEFINED_CATEGORIES = [
   {
     value: 'weekend-activities',
     label: 'Weekend Activities',
-    typical: '200-1000+ AED',
+    typical: 'AED 200–1,000+',
   },
   {
     value: 'travel-savings',
     label: 'Travel/Vacation Savings',
-    typical: '500-2000 AED',
+    typical: 'AED 500–2,000',
   },
   { value: 'other', label: 'Other (Custom)', typical: 'Variable' },
 ]
+
+// In the order they appear, so a failed submit can focus the first one that needs a value
+const FIELDS = ['category-select', 'custom-name', 'amount'] as const
+type Field = (typeof FIELDS)[number]
+type FieldErrors = Partial<Record<Field, string>>
 
 interface CustomSpendingTableProps {
   items: CustomSpendingItem[]
@@ -45,16 +50,37 @@ export function CustomSpendingTable({ items, onChange }: CustomSpendingTableProp
   const [newItemCategory, setNewItemCategory] = useState('')
   const [newItemAmount, setNewItemAmount] = useState('')
   const [customCategoryName, setCustomCategoryName] = useState('')
+  const [errors, setErrors] = useState<FieldErrors>({})
 
-  function addItem() {
-    if (!newItemCategory || !newItemAmount) return
+  const clearError = (field: Field) => setErrors((prev) => ({ ...prev, [field]: undefined }))
+  const errorProps = (field: Field) =>
+    errors[field] ? { 'aria-invalid': true, 'aria-describedby': `${field}-error` } : {}
+  const errorText = (field: Field) =>
+    errors[field] && (
+      <p id={`${field}-error`} className="text-xs text-red-700 dark:text-red-400">
+        {errors[field]}
+      </p>
+    )
+
+  function addItem(event: FormEvent) {
+    event.preventDefault()
 
     const categoryLabel =
       newItemCategory === 'other'
         ? customCategoryName.trim()
         : PREDEFINED_CATEGORIES.find((cat) => cat.value === newItemCategory)?.label || newItemCategory
 
-    if (newItemCategory === 'other' && !categoryLabel) return
+    const found: FieldErrors = {
+      'category-select': newItemCategory ? undefined : 'Select a category',
+      'custom-name': newItemCategory === 'other' && !categoryLabel ? 'Enter a name for the category' : undefined,
+      amount: Number(newItemAmount) > 0 ? undefined : 'Enter an amount above 0',
+    }
+    setErrors(found)
+    const firstInvalid = FIELDS.find((field) => found[field])
+    if (firstInvalid) {
+      document.getElementById(firstInvalid)?.focus()
+      return
+    }
 
     const newItem: CustomSpendingItem = {
       id: Date.now().toString(),
@@ -82,18 +108,24 @@ export function CustomSpendingTable({ items, onChange }: CustomSpendingTableProp
   return (
     <div className="space-y-4">
       <div className="space-y-3">
-        <h4 className="text-base font-medium">
-          Add additional monthly expenses that aren&apos;t covered in other sections.
-        </h4>
+        <h3 className="text-base font-medium">
+          Add additional monthly expenses that aren’t covered in other sections.
+        </h3>
       </div>
 
       {/* Add New Item Form */}
-      <div className="space-y-4">
+      <form noValidate onSubmit={addItem} className="space-y-4">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="space-y-2">
             <Label htmlFor="category-select">Category</Label>
-            <Select value={newItemCategory} onValueChange={setNewItemCategory}>
-              <SelectTrigger id="category-select">
+            <Select
+              value={newItemCategory}
+              onValueChange={(value) => {
+                setNewItemCategory(value)
+                clearError('category-select')
+              }}
+            >
+              <SelectTrigger id="category-select" {...errorProps('category-select')}>
                 <SelectValue placeholder="Select category" />
               </SelectTrigger>
               <SelectContent>
@@ -104,6 +136,7 @@ export function CustomSpendingTable({ items, onChange }: CustomSpendingTableProp
                 ))}
               </SelectContent>
             </Select>
+            {errorText('category-select')}
             {selectedCategory && <p className="text-muted-foreground text-xs">Typical: {selectedCategory.typical}</p>}
           </div>
 
@@ -114,8 +147,13 @@ export function CustomSpendingTable({ items, onChange }: CustomSpendingTableProp
                 id="custom-name"
                 placeholder="e.g., Massage therapy"
                 value={customCategoryName}
-                onChange={(e) => setCustomCategoryName(e.target.value)}
+                onChange={(e) => {
+                  setCustomCategoryName(e.target.value)
+                  clearError('custom-name')
+                }}
+                {...errorProps('custom-name')}
               />
+              {errorText('custom-name')}
             </div>
           )}
 
@@ -127,22 +165,20 @@ export function CustomSpendingTable({ items, onChange }: CustomSpendingTableProp
                 type="number"
                 placeholder="0"
                 value={newItemAmount}
-                onChange={(e) => setNewItemAmount(e.target.value)}
+                onChange={(e) => {
+                  setNewItemAmount(e.target.value)
+                  clearError('amount')
+                }}
+                {...errorProps('amount')}
               />
-              <Button
-                aria-label="Add expense"
-                onClick={addItem}
-                disabled={
-                  !newItemCategory || !newItemAmount || (newItemCategory === 'other' && !customCategoryName.trim())
-                }
-                size="sm"
-              >
+              <Button aria-label="Add expense" type="submit" size="sm">
                 <Plus className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
+            {errorText('amount')}
           </div>
         </div>
-      </div>
+      </form>
 
       {/* Items Table */}
       {items.length > 0 && (

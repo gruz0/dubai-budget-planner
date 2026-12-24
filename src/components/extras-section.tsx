@@ -30,7 +30,7 @@ export function ExtrasSection({ data, onChange }: ExtrasSectionProps) {
             value={data.mobilePhone || ''}
             onChange={(e) => onChange({ mobilePhone: Number(e.target.value) })}
           />
-          <p className="text-muted-foreground text-xs">Typical: 100-300 AED</p>
+          <p className="text-muted-foreground text-xs">Typical: AED 100–300</p>
         </div>
 
         <div className="space-y-2">
@@ -47,7 +47,7 @@ export function ExtrasSection({ data, onChange }: ExtrasSectionProps) {
             value={data.gym || ''}
             onChange={(e) => onChange({ gym: Number(e.target.value) })}
           />
-          <p className="text-muted-foreground text-xs">Range: 200-800 AED</p>
+          <p className="text-muted-foreground text-xs">Range: AED 200–800</p>
         </div>
 
         <div className="space-y-2">

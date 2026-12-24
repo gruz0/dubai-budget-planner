@@ -1,9 +1,10 @@
 import { Shield } from 'lucide-react'
-import type { RentData, SponsorshipConfig } from '../lib/budget-calculator'
+import { calculateHousingFee, type RentData, type SponsorshipConfig } from '../lib/budget-calculator'
 import { formatNumber } from '../lib/format'
 import { clamp } from '../lib/utils'
 import { InfoTip } from './info-tip'
 import { SplitButton } from './split-button'
+import { Checkbox } from './ui/checkbox'
 import { Input } from './ui/input'
 import { Label } from './ui/label'
 import { RadioGroup, RadioGroupItem } from './ui/radio-group'
@@ -270,6 +271,27 @@ export function RentSection({ data, onChange, sponsorship, onSponsorshipChange }
             <SelectItem value="centres">Trustee centre: AED 220</SelectItem>
           </SelectContent>
         </Select>
+      </div>
+
+      <div className="space-y-1">
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id="housing-fee"
+            aria-describedby="housing-fee-amount"
+            checked={data.housingFee}
+            onCheckedChange={(checked) => onChange({ housingFee: checked === true })}
+          />
+          <Label htmlFor="housing-fee" className="cursor-pointer">
+            Include the housing fee
+          </Label>
+          <InfoTip label="About the housing fee">
+            A Dubai Municipality charge of 5% of the annual rent, spread over twelve DEWA bills. Turn it off if your
+            landlord or employer pays the bills.
+          </InfoTip>
+        </div>
+        <p id="housing-fee-amount" className="text-muted-foreground pl-6 text-xs">
+          5% of annual rent = AED {formatNumber(calculateHousingFee(data.annualRent))}/month, on your DEWA bill
+        </p>
       </div>
     </div>
   )

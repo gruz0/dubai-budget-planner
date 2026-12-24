@@ -37,6 +37,7 @@ import { FoodSection } from './food-section'
 import { HouseholdSection } from './household-section'
 import { ImportantTasksWidget } from './important-tasks-widget'
 import { IncomeSection } from './income-section'
+import { MonthOneCash } from './month-one-cash'
 import { MonthlyBudgetWidget } from './monthly-budget-widget'
 import { MovingServicesSection } from './moving-services-section'
 import { PreferencesDialog } from './preferences-dialog'
@@ -534,7 +535,8 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
 
             {/* Results Panel */}
             <div className="lg:col-span-1">
-              <div className="space-y-4 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:space-y-6 lg:overflow-y-auto">
+              <div className="space-y-4 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto">
+                <MonthOneCash results={results} preferences={budgetData.preferences} />
                 <UpfrontPaymentsWidget
                   splitSummaryId="split-summary-sidebar"
                   results={results}

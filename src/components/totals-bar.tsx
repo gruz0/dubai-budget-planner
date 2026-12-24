@@ -1,6 +1,7 @@
 import { ChevronUp } from 'lucide-react'
 import type { BudgetData, BudgetResults } from '../lib/budget-calculator'
 import { formatMoney } from '../lib/format'
+import { MonthOneCash } from './month-one-cash'
 import { MonthlyBudgetWidget } from './monthly-budget-widget'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog'
 import { UpfrontPaymentsWidget } from './upfront-payments-widget'
@@ -37,6 +38,7 @@ export function TotalsBar({ budgetData, results }: { budgetData: BudgetData; res
         <DialogHeader>
           <DialogTitle>Breakdown</DialogTitle>
         </DialogHeader>
+        <MonthOneCash results={results} preferences={preferences} />
         <UpfrontPaymentsWidget
           splitSummaryId="split-summary-dialog"
           results={results}

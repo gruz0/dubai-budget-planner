@@ -1,4 +1,5 @@
 import { getPublicTransportCost, type TransportData } from '../lib/budget-calculator'
+import { formatNumber } from '../lib/format'
 import { InfoTip } from './info-tip'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import { Input } from './ui/input'
@@ -32,18 +33,18 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
     {
       value: 'economy',
       label: 'Economy (Nissan Sunny, etc.)',
-      cost: '1,400-1,800',
+      cost: '1,400–1,800',
     },
     {
       value: 'sedan',
       label: 'Sedan (Corolla, Altima, etc.)',
-      cost: '1,800-2,800',
+      cost: '1,800–2,800',
     },
-    { value: 'suv', label: 'SUV (Prado, Pajero, etc.)', cost: '2,500-4,000' },
+    { value: 'suv', label: 'SUV (Prado, Pajero, etc.)', cost: '2,500–4,000' },
     {
       value: 'luxury',
       label: 'Luxury (BMW, Mercedes, etc.)',
-      cost: '4,000-6,000+',
+      cost: '4,000–6,000+',
     },
   ]
 
@@ -113,7 +114,7 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
                 <SelectContent>
                   {carCategories.map((category) => (
                     <SelectItem key={category.value} value={category.value}>
-                      {category.label} ({category.cost} AED/month)
+                      {category.label} (AED {category.cost}/month)
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -154,15 +155,15 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
                     })
                   }
                 />
-                <p className="text-muted-foreground text-xs">6 AED per crossing</p>
+                <p className="text-muted-foreground text-xs">AED 6 per crossing</p>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="fuel-km">Driving KM/Month</Label>
+                <Label htmlFor="fuel-km">Driving Distance (km/month)</Label>
                 <Input
                   id="fuel-km"
                   type="number"
-                  placeholder="1500"
+                  placeholder="1,500"
                   value={data.carRental.fuelKmPerMonth || ''}
                   onChange={(e) =>
                     onChange({
@@ -173,14 +174,14 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
                     })
                   }
                 />
-                <p className="text-muted-foreground text-xs">~2.6 AED/L fuel</p>
+                <p className="text-muted-foreground text-xs">Fuel at about AED 2.6 per litre</p>
               </div>
             </div>
 
             <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 dark:border-blue-800 dark:bg-blue-950">
               <p className="text-sm text-blue-800 dark:text-blue-200">
-                <strong>Estimated additional costs:</strong> Fuel: {fuelCost.toFixed(0)} AED/month, Salik: {salikCost}{' '}
-                AED/month
+                <strong>Estimated additional costs:</strong> Fuel: AED {formatNumber(fuelCost)}/month, Salik: AED{' '}
+                {formatNumber(salikCost)}/month
               </p>
             </div>
           </CardContent>
@@ -217,9 +218,9 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="1">1 Zone - 140 AED/month</SelectItem>
-                    <SelectItem value="2">2 Zones - 230 AED/month</SelectItem>
-                    <SelectItem value="3">3 Zones - 350 AED/month</SelectItem>
+                    <SelectItem value="1">1 zone: AED 140/month</SelectItem>
+                    <SelectItem value="2">2 zones: AED 230/month</SelectItem>
+                    <SelectItem value="3">3 zones: AED 350/month</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -251,7 +252,7 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
             <strong>
               <span aria-hidden="true">⚠️</span> Note:
             </strong>{' '}
-            You&apos;ve selected both car and public transport. This is common in Dubai but consider if you need both to
+            You’ve selected both car and public transport. This is common in Dubai but consider if you need both to
             avoid overspending.
           </p>
         </div>

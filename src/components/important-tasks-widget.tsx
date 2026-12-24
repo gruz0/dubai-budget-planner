@@ -148,7 +148,7 @@ export function ImportantTasksWidget({ results, budgetData, preferences, rentSta
       leaseDecisionDate.setMonth(leaseEndDate.getMonth() - 3)
       tasks.push({
         title: 'Lease Renewal Decision',
-        description: "Most contracts require 90 days notice if you don't plan to renew.",
+        description: 'Most contracts require 90 days’ notice if you don’t plan to renew.',
         date: leaseDecisionDate.toISOString().split('T')[0],
         type: 'lease_decision',
         priority: 'high',
@@ -353,7 +353,7 @@ export function ImportantTasksWidget({ results, budgetData, preferences, rentSta
               {hasMoreTasks && !showAllTasks && (
                 <div className="pt-2 text-center">
                   <Button variant="outline" onClick={() => setShowAllTasks(true)}>
-                    Show More ({importantTasks.length - 3} remaining)
+                    Show more ({importantTasks.length - 3} remaining)
                   </Button>
                 </div>
               )}
@@ -361,7 +361,7 @@ export function ImportantTasksWidget({ results, budgetData, preferences, rentSta
               {hasMoreTasks && showAllTasks && (
                 <div className="pt-2 text-center">
                   <Button variant="outline" onClick={() => setShowAllTasks(false)}>
-                    Show Less
+                    Show less
                   </Button>
                 </div>
               )}

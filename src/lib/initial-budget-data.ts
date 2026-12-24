@@ -11,7 +11,7 @@ const DEFAULT_APPLIANCES: ApplianceItem[] = [
     priceRange: {
       min: 1000,
       max: 9000,
-      notes: 'Mid-range models typically AED 1,500-4,000. Price varies by size, brand, and features.',
+      notes: 'Mid-range models typically AED 1,500–4,000. Price varies by size, brand, and features.',
     },
   },
   {
@@ -24,7 +24,7 @@ const DEFAULT_APPLIANCES: ApplianceItem[] = [
     priceRange: {
       min: 500,
       max: 3500,
-      notes: 'Semi-automatic models start from AED 500, automatic models AED 800-3,500.',
+      notes: 'Semi-automatic models start from AED 500, automatic models AED 800–3,500.',
     },
   },
   {
@@ -115,7 +115,7 @@ const DEFAULT_APPLIANCES: ApplianceItem[] = [
     priceRange: {
       min: 800,
       max: 2500,
-      notes: 'Larger capacity units will be more expensive. Installation costs AED 150-2,500 additional.',
+      notes: 'Larger capacity units will be more expensive. Installation costs AED 150–2,500 additional.',
     },
   },
   {
@@ -164,6 +164,7 @@ export const initialBudgetData: BudgetData = {
     ejari: {
       type: 'online',
     },
+    housingFee: true,
     // TODO: Add area and building
     area: '',
     building: '',

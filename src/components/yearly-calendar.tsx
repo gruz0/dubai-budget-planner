@@ -17,6 +17,7 @@ interface MonthlyExpense {
   month: string
   monthIndex: number
   rentCheque: number
+  housingFee: number
   dewa: number
   districtCooling: number
   internet: number
@@ -66,6 +67,7 @@ export function YearlyCalendar({ budgetData, results, rentStartDate }: YearlyCal
         month: monthLabel(rentStartDate, i),
         monthIndex: i,
         rentCheque: isRentChequeMonth ? chequeAmount : 0,
+        housingFee: results.monthly.housingFee,
         dewa: budgetData.utilities.dewa.enabled ? budgetData.utilities.dewa.monthlyUsage : 0,
         districtCooling: budgetData.utilities.districtCooling.enabled
           ? budgetData.utilities.districtCooling.monthlyAmount
@@ -84,6 +86,7 @@ export function YearlyCalendar({ budgetData, results, rentStartDate }: YearlyCal
       // Calculate total
       monthlyExpense.total =
         monthlyExpense.rentCheque +
+        monthlyExpense.housingFee +
         monthlyExpense.dewa +
         monthlyExpense.districtCooling +
         monthlyExpense.internet +
@@ -128,6 +131,7 @@ export function YearlyCalendar({ budgetData, results, rentStartDate }: YearlyCal
     budgetData.utilities.internet.monthlyAmount,
     budgetData.utilities.gas.enabled,
     budgetData.utilities.gas.monthlyAmount,
+    results.monthly.housingFee,
     results.monthly.transport,
     results.monthly.food,
     results.monthly.schooling,
@@ -145,14 +149,15 @@ export function YearlyCalendar({ budgetData, results, rentStartDate }: YearlyCal
       shown: true,
       className: 'font-medium text-blue-700 dark:text-blue-400',
     },
+    { key: 'housingFee', label: 'Housing Fee', shown: results.monthly.housingFee > 0 },
     { key: 'dewa', label: 'DEWA', shown: budgetData.utilities.dewa.enabled },
     { key: 'districtCooling', label: 'District Cooling', shown: budgetData.utilities.districtCooling.enabled },
     { key: 'internet', label: 'Internet', shown: budgetData.utilities.internet.enabled },
     { key: 'gas', label: 'Gas', shown: budgetData.utilities.gas.enabled },
     { key: 'transport', label: 'Transport', shown: results.monthly.transport > 0 },
     { key: 'food', label: 'Food & Groceries', shown: results.monthly.food > 0 },
-    { key: 'schooling', label: 'Education', shown: results.monthly.schooling > 0 },
-    { key: 'extras', label: 'Entertainment & Misc', shown: results.monthly.extras > 0 },
+    { key: 'schooling', label: 'Schooling', shown: results.monthly.schooling > 0 },
+    { key: 'extras', label: 'Extra Expenses', shown: results.monthly.extras > 0 },
     {
       key: 'oneTimeExpenses',
       label: 'One-time Expenses',
@@ -234,7 +239,9 @@ export function YearlyCalendar({ budgetData, results, rentStartDate }: YearlyCal
           <TableBody>
             {shownRows.map((row) => (
               <TableRow key={row.key}>
-                <TableCell>{row.label}</TableCell>
+                <th scope="row" className="p-2 text-left font-normal">
+                  {row.label}
+                </th>
                 {yearlyExpenses.map((month) => (
                   <TableCell key={month.monthIndex} className="text-right text-nowrap">
                     {cell(month[row.key], row.className)}
@@ -247,7 +254,9 @@ export function YearlyCalendar({ budgetData, results, rentStartDate }: YearlyCal
             ))}
 
             <TableRow className="border-t-2 bg-gray-50 dark:bg-gray-900">
-              <TableCell className="font-medium">Monthly Total</TableCell>
+              <th scope="row" className="p-2 text-left font-medium">
+                Monthly Total
+              </th>
               {yearlyExpenses.map((month) => (
                 <TableCell key={month.monthIndex} className="text-right text-nowrap">
                   {total(month)}

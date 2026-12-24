@@ -77,7 +77,7 @@ export function AppliancesSection({ data, onChange }: AppliancesSectionProps) {
       {Object.entries(groupedAppliances).map(([category, appliances]) => (
         <Card key={category} className="gap-2 pt-4 pb-2">
           <CollapsibleHeader
-            level="h4"
+            level="h3"
             expanded={expandedCategories[category as keyof typeof expandedCategories]}
             onToggle={() => toggleCategory(category as keyof typeof expandedCategories)}
           >

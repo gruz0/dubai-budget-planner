@@ -30,17 +30,17 @@ export function MovingServicesSection({ data, onChange }: MovingServicesSectionP
               onChange({ amount })
             }}
             className="flex-1"
-            placeholder="1500"
+            placeholder="1,500"
           />
         </div>
         <div className="bg-muted/50 rounded-lg border p-3">
           <p className="text-muted-foreground text-xs">
-            <strong>Typical range:</strong> AED 800 - 3,000 depending on apartment size and distance
+            <strong>Typical range:</strong> AED 800–3,000 depending on apartment size and distance
           </p>
           <div className="text-muted-foreground mt-2 space-y-1 text-xs">
-            <div>• Studio/1BR: 800-1,500 AED</div>
-            <div>• 2-3BR: 1,500-2,500 AED</div>
-            <div>• 4BR+: 2,500-4,000+ AED</div>
+            <div>• Studio/1BR: AED 800–1,500</div>
+            <div>• 2–3BR: AED 1,500–2,500</div>
+            <div>• 4BR+: AED 2,500–4,000+</div>
           </div>
         </div>
       </div>

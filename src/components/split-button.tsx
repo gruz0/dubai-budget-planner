@@ -93,7 +93,7 @@ export function SplitButton({ amount, currentRule, onChange, label = 'expense', 
       <PopoverContent className="w-80" align="end" aria-label={`Split ${label}`}>
         <div className="space-y-4">
           <div className="space-y-2">
-            <h4 className="leading-none font-medium">Split {label}</h4>
+            <h3 className="leading-none font-medium">Split {label}</h3>
             <p className="text-muted-foreground text-sm">
               Total: {currency} {formatNumber(amount)}
             </p>
