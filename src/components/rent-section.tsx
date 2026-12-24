@@ -106,7 +106,7 @@ export function RentSection({ data, onChange, sponsorship, onSponsorshipChange }
               <ul className="text-muted-foreground list-disc space-y-1 pl-4">
                 <li>Most landlords require cheques in advance</li>
                 <li>Fully refundable upon lease completion</li>
-                <li>Fewer cheques typically mean higher rent</li>
+                <li>Fewer cheques typically mean lower rent</li>
                 <li>Used to cover potential damages or unpaid rent</li>
               </ul>
             </InfoTip>
