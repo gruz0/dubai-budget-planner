@@ -29,6 +29,21 @@ describe('generatePrintHTML', () => {
     expect(report).toContain('USD 49')
   })
 
+  it('includes the housing fee and the month-one cash', () => {
+    const noFee = { ...initialBudgetData, rent: { ...initialBudgetData.rent, housingFee: false } }
+
+    expect(html).toContain('Housing fee (5% of rent):')
+    expect(html).toContain('AED 31,466')
+    expect(generatePrintHTML(noFee, calculateBudget(noFee))).not.toContain('Housing fee')
+  })
+
+  it('does not show an overspent budget as healthy savings', () => {
+    const overspent = { ...initialBudgetData, income: { ...initialBudgetData.income, monthlyAmount: 1000 } }
+
+    expect(html).toContain('summary-card savings savings-good')
+    expect(generatePrintHTML(overspent, calculateBudget(overspent))).toContain('summary-card savings savings-negative')
+  })
+
   it('shows optional lines only when they have a cost', () => {
     const withGas = {
       ...initialBudgetData,

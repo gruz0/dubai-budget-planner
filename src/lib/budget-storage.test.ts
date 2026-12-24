@@ -28,6 +28,13 @@ describe('parseSavedBudget', () => {
     expect(restored?.calculationTracked).toBe(false)
   })
 
+  it('turns the housing fee on for a save made before it existed', () => {
+    const { housingFee: _, ...rent } = initialBudgetData.rent
+    const restored = parseSavedBudget(JSON.stringify({ budgetData: { ...initialBudgetData, rent } }))
+
+    expect(restored?.budgetData.rent.housingFee).toBe(true)
+  })
+
   it('moves a saved typing centre choice to the trustee centre', () => {
     const rent = { ...initialBudgetData.rent, annualRent: 90000, ejari: { type: 'offline' } }
     const restored = parseSavedBudget(JSON.stringify({ budgetData: { ...initialBudgetData, rent } }))

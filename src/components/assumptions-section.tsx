@@ -24,7 +24,8 @@ export function AssumptionsSection() {
             <p className="font-medium">Housing & Real Estate:</p>
             <p className="text-muted-foreground">
               Based on the Dubai rental market, Ejari fees from the Dubai Land Department (AED 177.75 online, AED 220 at
-              a trustee centre), and a typical 5% broker commission plus 5% VAT
+              a trustee centre), a typical 5% broker commission plus 5% VAT, and the Dubai Municipality housing fee of
+              5% of annual rent, billed monthly through DEWA
             </p>
           </div>
         </div>
@@ -44,8 +45,8 @@ export function AssumptionsSection() {
           <div>
             <p className="font-medium">Cost Ranges:</p>
             <p className="text-muted-foreground">
-              Typical ranges for Dubai market - actual costs may vary significantly based on lifestyle, area, and
-              choices
+              Typical ranges for Dubai market. Actual costs may vary significantly based on lifestyle, area, and
+              choices. The rent and savings notes (rent above 40% of income, savings of 10% and 20%) are rules of thumb
             </p>
           </div>
         </div>

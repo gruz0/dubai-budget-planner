@@ -17,9 +17,9 @@ interface UtilitiesSectionProps {
 
 // Internet provider pricing constants
 const INTERNET_PROVIDERS = {
-  du: { min: 270, max: 350, label: 'du (270-350 AED/month)' },
-  etisalat: { min: 280, max: 380, label: 'Etisalat (280-380 AED/month)' },
-  virgin: { min: 250, max: 320, label: 'Virgin Mobile (250-320 AED/month)' },
+  du: { min: 270, max: 350, label: 'du (AED 270–350/month)' },
+  etisalat: { min: 280, max: 380, label: 'Etisalat (AED 280–380/month)' },
+  virgin: { min: 250, max: 320, label: 'Virgin Mobile (AED 250–320/month)' },
 } as const
 
 export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipChange }: UtilitiesSectionProps) {
@@ -44,8 +44,8 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
               </label>
             </CardTitle>
             <InfoTip label="About DEWA">
-              DEWA is Dubai&apos;s sole provider of electricity and water. All residents must register for DEWA
-              connection to activate utilities in their new home.
+              DEWA is Dubai’s sole provider of electricity and water. All residents must register for DEWA connection to
+              activate utilities in their new home.
             </InfoTip>
           </div>
         </CardHeader>
@@ -87,7 +87,9 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
                     })
                   }
                 />
-                <p className="text-muted-foreground text-xs">Typical: 400-800 AED/month (varies by usage)</p>
+                <p className="text-muted-foreground text-xs">
+                  Typical: AED 400–800/month (varies by usage). Excludes the housing fee, set under Rent & Cheques.
+                </p>
               </div>
             </div>
 
@@ -160,7 +162,7 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
                     })
                   }
                 />
-                <p className="text-muted-foreground text-xs">Varies by building/provider (typically AED 1,000-3,000)</p>
+                <p className="text-muted-foreground text-xs">Varies by building/provider (typically AED 1,000–3,000)</p>
               </div>
 
               <div className="space-y-2">
@@ -318,7 +320,7 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
                 <Input
                   id="gas-monthly"
                   type="number"
-                  placeholder="50-150"
+                  placeholder="30"
                   value={data.gas.monthlyAmount || ''}
                   onChange={(e) =>
                     onChange({

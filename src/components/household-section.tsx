@@ -43,9 +43,9 @@ export function HouseholdSection({ data, onChange }: HouseholdSectionProps) {
   }
 
   function getSchoolCostRange(age: number) {
-    if (age <= 4) return '1,500-3,000 AED/month'
-    if (age <= 11) return '2,000-4,500 AED/month'
-    if (age <= 17) return '3,000-6,000 AED/month'
+    if (age <= 4) return 'AED 1,500–3,000/month'
+    if (age <= 11) return 'AED 2,000–4,500/month'
+    if (age <= 17) return 'AED 3,000–6,000/month'
     return 'N/A'
   }
 

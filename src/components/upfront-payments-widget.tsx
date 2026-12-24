@@ -115,7 +115,7 @@ export function UpfrontPaymentsWidget({
         Up-front Payments
       </CollapsibleHeader>
       {expanded && (
-        <CardContent className="space-y-4 px-4 pb-2 text-sm tabular-nums">
+        <CardContent className="space-y-3 px-4 pb-2 text-sm tabular-nums">
           {sponsorshipEnabled && sponsorCoversSomething && (
             <div className="mb-3 flex items-center space-x-2 rounded-lg border border-blue-200 bg-blue-50 p-2 dark:border-blue-800 dark:bg-blue-900">
               <Checkbox
@@ -128,7 +128,7 @@ export function UpfrontPaymentsWidget({
               </Label>
             </div>
           )}
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             {renderLineItem(
               'First rent payment',
               results.upfront.rentFirstCheque,
@@ -150,7 +150,7 @@ export function UpfrontPaymentsWidget({
                 results.upfront.brokerFee,
                 brokerSplit.youPay,
                 brokerSplit.sponsorPay,
-                "Agent's fee, typically 5% of annual rent, including 5% VAT on the commission",
+                'Agent’s fee, typically 5% of annual rent, including 5% VAT on the commission',
               )}
             {shouldShowValue(results.upfront.dewaDeposit) &&
               renderLineItem(

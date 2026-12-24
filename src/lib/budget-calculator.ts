@@ -19,6 +19,7 @@ export interface RentData {
   ejari: {
     type: 'online' | 'centres'
   }
+  housingFee: boolean
   area: string
   building: string
 }
@@ -208,6 +209,7 @@ export interface BudgetResults {
   }
   monthly: {
     rent: number
+    housingFee: number
     utilities: number
     schooling: number
     transport: number
@@ -221,12 +223,18 @@ export interface BudgetResults {
     monthlyAmount: number
     savingsRate: number
   }
+  /** The visitor's own cash out in the first month: up-front costs plus that month's bills */
+  monthOneCash: number
+  /** The visitor's own rent as a percentage of income; null without an income */
+  rentShare: number | null
 }
 
 // Constants based on 2026 Dubai documentation
 const ASSUMPTIONS = {
   // Charged on the broker's commission, not on residential rent or deposits
   vatRate: 0.05,
+  // Dubai Municipality charge on the annual rent, collected in monthly parts on the DEWA bill
+  housingFeeRate: 0.05,
   dewa: {
     depositFlat: 2000,
     depositVilla: 4000,
@@ -308,6 +316,7 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
         ejari: {
           type: 'online',
         },
+        housingFee: true,
         area: '',
         building: '',
       },
@@ -352,7 +361,7 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
               min: 1000,
               max: 9000,
               notes:
-                'Mid-range models typically AED 1,500-4,000. Price varies by size, brand, and features (side-by-side, smart features).',
+                'Mid-range models typically AED 1,500–4,000. Price varies by size, brand, and features (side-by-side, smart features).',
             },
           },
           {
@@ -365,7 +374,7 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
             priceRange: {
               min: 500,
               max: 3500,
-              notes: 'Semi-automatic models start from AED 500, automatic models AED 800-3,500.',
+              notes: 'Semi-automatic models start from AED 500, automatic models AED 800–3,500.',
             },
           },
           {
@@ -434,6 +443,7 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
         ejari: {
           type: 'online',
         },
+        housingFee: true,
         area: '',
         building: '',
       },
@@ -478,7 +488,7 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
               min: 1000,
               max: 9000,
               notes:
-                'Mid-range models typically AED 1,500-4,000. Price varies by size, brand, and features (side-by-side, smart features).',
+                'Mid-range models typically AED 1,500–4,000. Price varies by size, brand, and features (side-by-side, smart features).',
             },
           },
           {
@@ -491,7 +501,7 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
             priceRange: {
               min: 500,
               max: 3500,
-              notes: 'Semi-automatic models start from AED 500, automatic models AED 800-3,500.',
+              notes: 'Semi-automatic models start from AED 500, automatic models AED 800–3,500.',
             },
           },
           {
@@ -612,6 +622,7 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
         ejari: {
           type: 'online',
         },
+        housingFee: true,
         area: '',
         building: '',
       },
@@ -669,7 +680,7 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
               min: 1000,
               max: 9000,
               notes:
-                'Mid-range models typically AED 1,500-4,000. Price varies by size, brand, and features (side-by-side, smart features).',
+                'Mid-range models typically AED 1,500–4,000. Price varies by size, brand, and features (side-by-side, smart features).',
             },
           },
           {
@@ -682,7 +693,7 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
             priceRange: {
               min: 500,
               max: 3500,
-              notes: 'Semi-automatic models start from AED 500, automatic models AED 800-3,500.',
+              notes: 'Semi-automatic models start from AED 500, automatic models AED 800–3,500.',
             },
           },
           {
@@ -773,7 +784,7 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
             priceRange: {
               min: 800,
               max: 2500,
-              notes: 'Larger capacity units will be more expensive. Installation costs AED 150-2,500 additional.',
+              notes: 'Larger capacity units will be more expensive. Installation costs AED 150–2,500 additional.',
             },
           },
           {
@@ -816,6 +827,7 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
         ejari: {
           type: 'online',
         },
+        housingFee: true,
         area: '',
         building: '',
       },
@@ -873,7 +885,7 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
               min: 1000,
               max: 9000,
               notes:
-                'Mid-range models typically AED 1,500-4,000. Price varies by size, brand, and features (side-by-side, smart features).',
+                'Mid-range models typically AED 1,500–4,000. Price varies by size, brand, and features (side-by-side, smart features).',
             },
           },
           {
@@ -886,7 +898,7 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
             priceRange: {
               min: 500,
               max: 3500,
-              notes: 'Semi-automatic models start from AED 500, automatic models AED 800-3,500.',
+              notes: 'Semi-automatic models start from AED 500, automatic models AED 800–3,500.',
             },
           },
           {
@@ -1015,6 +1027,11 @@ export function calculateBrokerFee(broker: BrokerData, annualRent: number): numb
   )
 }
 
+/** The housing fee for one month, whether or not the budget includes it. */
+export function calculateHousingFee(annualRent: number): number {
+  return Math.round((annualRent * ASSUMPTIONS.housingFeeRate) / 12)
+}
+
 /** One-time DEWA activation and admin fees. The deposit tells a villa from a flat. */
 function calculateDewaConnection(deposit: number): number {
   const { depositVilla, activationSmall, activationLarge, registrationFee, knowledgeFee, innovationFee } =
@@ -1141,6 +1158,8 @@ export function calculateBudget(data: BudgetData): BudgetResults {
   const monthlyRentSponsorPay = Math.round(monthlyRent * rentSponsorPortion)
   const monthlyRentYouPay = monthlyRent - monthlyRentSponsorPay
 
+  const monthlyHousingFee = data.rent.housingFee ? calculateHousingFee(data.rent.annualRent) : 0
+
   // Utilities
   let monthlyUtilities = 0
   if (data.utilities.dewa.enabled) {
@@ -1197,12 +1216,11 @@ export function calculateBudget(data: BudgetData): BudgetResults {
 
   // No sponsorship tracking for mobile phone in simplified version
 
-  const monthlyTotal =
-    monthlyRent + monthlyUtilities + monthlySchooling + monthlyTransport + monthlyFood + monthlyExtras
+  const monthlyBills =
+    monthlyHousingFee + monthlyUtilities + monthlySchooling + monthlyTransport + monthlyFood + monthlyExtras
+  const monthlyTotal = monthlyRent + monthlyBills
 
-  const monthlyYouPay = sponsorshipEnabled
-    ? monthlyRentYouPay + monthlyUtilities + monthlySchooling + monthlyTransport + monthlyFood + monthlyExtras
-    : monthlyTotal
+  const monthlyYouPay = sponsorshipEnabled ? monthlyRentYouPay + monthlyBills : monthlyTotal
 
   const monthlySponsorPay = sponsorshipEnabled ? monthlyRentSponsorPay : 0
 
@@ -1210,6 +1228,10 @@ export function calculateBudget(data: BudgetData): BudgetResults {
   const effectiveMonthlyTotal = sponsorshipEnabled ? monthlyYouPay : monthlyTotal
   const monthlySavings = monthlyIncomeAED - effectiveMonthlyTotal
   const savingsRate = monthlyIncomeAED > 0 ? (monthlySavings / monthlyIncomeAED) * 100 : 0
+
+  // The first cheque is already in the up-front costs, so the first month adds only the bills
+  const monthOneCash = Math.round(upfrontYouPay + monthlyBills)
+  const rentShare = monthlyIncomeAED > 0 ? (monthlyRentYouPay / monthlyIncomeAED) * 100 : null
 
   return {
     upfront: {
@@ -1230,6 +1252,7 @@ export function calculateBudget(data: BudgetData): BudgetResults {
     },
     monthly: {
       rent: monthlyRent,
+      housingFee: monthlyHousingFee,
       utilities: monthlyUtilities,
       schooling: monthlySchooling,
       transport: monthlyTransport,
@@ -1243,7 +1266,20 @@ export function calculateBudget(data: BudgetData): BudgetResults {
       monthlyAmount: Math.round(monthlySavings),
       savingsRate,
     },
+    monthOneCash,
+    rentShare,
   }
+}
+
+/** Rule of thumb, not an official limit: above this share of income the rent gets a note. */
+export const HIGH_RENT_SHARE = 40
+
+export type SavingsLevel = 'negative' | 'low' | 'moderate' | 'good'
+
+export function getSavingsLevel({ monthlyAmount, savingsRate }: BudgetResults['savings']): SavingsLevel {
+  if (monthlyAmount < 0) return 'negative'
+  if (savingsRate < 10) return 'low'
+  return savingsRate < 20 ? 'moderate' : 'good'
 }
 
 // Helper functions for form defaults
