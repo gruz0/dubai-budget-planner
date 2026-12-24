@@ -2,6 +2,7 @@ import { Check, Copy, Download, Share2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { BudgetData } from '../lib/budget-calculator'
 import { createBudgetFile, createShareLink } from '../lib/budget-share'
+import { downloadFile, today } from '../lib/utils'
 import { OpenFileButton } from './open-file-button'
 import { Button } from './ui/button'
 import { Checkbox } from './ui/checkbox'
@@ -47,7 +48,11 @@ export function ShareDialog({ budgetData, onOpenFile }: ShareDialogProps) {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => downloadBudget(budgetData)} className="cursor-pointer">
+            <Button
+              variant="outline"
+              onClick={() => downloadFile(createBudgetFile(budgetData), `dubai-budget-${today()}.json`)}
+              className="cursor-pointer"
+            >
               <Download className="h-4 w-4" aria-hidden="true" />
               Download file
             </Button>
@@ -65,16 +70,6 @@ export function ShareDialog({ budgetData, onOpenFile }: ShareDialogProps) {
       </DialogContent>
     </Dialog>
   )
-}
-
-function downloadBudget(budgetData: BudgetData) {
-  const url = URL.createObjectURL(createBudgetFile(budgetData))
-  const anchor = document.createElement('a')
-  anchor.href = url
-  // The Swedish locale writes dates as YYYY-MM-DD, in the visitor's own time zone
-  anchor.download = `dubai-budget-${new Date().toLocaleDateString('sv-SE')}.json`
-  anchor.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 type CopyState = 'idle' | 'copied' | 'failed'

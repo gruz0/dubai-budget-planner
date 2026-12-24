@@ -43,9 +43,13 @@ function DialogContent({
           'bg-background fixed top-[50%] left-[50%] z-50 flex max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] flex-col overflow-hidden rounded-lg border shadow-lg sm:max-w-lg',
           className,
         )}
+        // Radix goes from the last control back to the first without scrolling to it
+        onKeyUp={(event) => {
+          if (event.key === 'Tab') (event.target as Element).scrollIntoView({ block: 'nearest' })
+        }}
         {...props}
       >
-        <div className="grid min-h-0 gap-4 overflow-y-auto overscroll-contain p-6">{children}</div>
+        <div className="tall:scroll-pt-36 grid min-h-0 gap-4 overflow-y-auto overscroll-contain p-6">{children}</div>
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
@@ -65,7 +69,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot="dialog-header"
       className={cn(
-        'bg-background sticky -top-6 z-10 -mx-6 -mt-6 flex flex-col gap-2 px-6 pt-6 pb-2 text-center sm:text-left',
+        'bg-background tall:sticky -top-6 z-10 -mx-6 -mt-6 flex flex-col gap-2 px-6 pt-6 pb-2 text-center sm:text-left',
         className,
       )}
       {...props}

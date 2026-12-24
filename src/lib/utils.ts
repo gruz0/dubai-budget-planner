@@ -30,3 +30,34 @@ export function monthLabel(date: string, offset: number) {
   const month = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + offset, 1))
   return new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(month)
 }
+
+/** Moves a YYYY-MM-DD date by whole days, the same in every time zone. */
+export function addDays(date: string, days: number) {
+  const result = new Date(date)
+  result.setUTCDate(result.getUTCDate() + days)
+  return result.toISOString().slice(0, 10)
+}
+
+/** Moves a YYYY-MM-DD date by whole months. A day the month does not have becomes its last day. */
+export function addMonths(date: string, months: number) {
+  const result = new Date(date)
+  const day = result.getUTCDate()
+  result.setUTCMonth(result.getUTCMonth() + months, 1)
+  const lastDay = new Date(Date.UTC(result.getUTCFullYear(), result.getUTCMonth() + 1, 0)).getUTCDate()
+  result.setUTCDate(Math.min(day, lastDay))
+  return result.toISOString().slice(0, 10)
+}
+
+/** Today as YYYY-MM-DD in the visitor's own time zone; the Swedish locale writes dates that way. */
+export function today() {
+  return new Date().toLocaleDateString('sv-SE')
+}
+
+export function downloadFile(file: Blob, name: string) {
+  const url = URL.createObjectURL(file)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = name
+  anchor.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}

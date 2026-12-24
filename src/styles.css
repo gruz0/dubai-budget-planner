@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* Room for sticky parts; a phone on its side or a page at high zoom needs the height for content */
+@custom-variant tall (@media (min-height: 30rem));
 
 :root {
   color-scheme: light;
