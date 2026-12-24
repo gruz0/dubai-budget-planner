@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.5.0](https://github.com/gruz0/dubai-budget-planner/compare/v1.4.1...v1.5.0) (2026-12-24)
+
+
+### Features
+
+* add the housing fee, month-one cash and rent share ([#16](https://github.com/gruz0/dubai-budget-planner/issues/16)) ([48e109b](https://github.com/gruz0/dubai-budget-planner/commit/48e109b3ffff1a816deb5593912f0a4e7e406fc4))
+* compare cheque options side by side ([#20](https://github.com/gruz0/dubai-budget-planner/issues/20)) ([971b26e](https://github.com/gruz0/dubai-budget-planner/commit/971b26ebceb28df873d04cb9353079d005a11ee3))
+* share a budget by link or file ([#19](https://github.com/gruz0/dubai-budget-planner/issues/19)) ([ba40769](https://github.com/gruz0/dubai-budget-planner/commit/ba40769ede365ec3d1b25b2d52ad76d5e086c88b))
+* show how to claim refundable deposits and fix number fields ([#18](https://github.com/gruz0/dubai-budget-planner/issues/18)) ([58895fd](https://github.com/gruz0/dubai-budget-planner/commit/58895fd1b9cae3532395b488cd42cf9d1b2da2cd))
+
 ## [1.4.1](https://github.com/gruz0/dubai-budget-planner/compare/v1.4.0...v1.4.1) (2026-12-24)
 
 
