@@ -48,7 +48,6 @@ import { RefundableDepositsWidget } from './refundable-deposits-widget'
 import { RelocationServicesSection } from './relocation-services-section'
 import { RentSection } from './rent-section'
 import { ReplaceBudgetDialog } from './replace-budget-dialog'
-import { ReportBugButton } from './report-bug-button'
 import { ShareDialog } from './share-dialog'
 import { StartOverButton } from './start-over-button'
 import { TotalsBar } from './totals-bar'
@@ -322,7 +321,6 @@ export function BudgetPlannerForm({ sharedCode, themeToggle }: BudgetPlannerForm
         <div className={`${COLUMN} mb-4 flex flex-wrap items-center justify-end gap-2`}>
           <DownloadPdfButton budgetData={budgetData} />
           <ShareDialog budgetData={budgetData} onOpenFile={openFile} />
-          <ReportBugButton />
           <QuickStartTemplatesDialog onTemplateSelect={replaceWithTemplate} />
           <PreferencesDialog
             data={budgetData.preferences}

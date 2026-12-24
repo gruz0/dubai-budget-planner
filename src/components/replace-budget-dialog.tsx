@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { Button } from './ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog'
 
@@ -8,9 +9,23 @@ interface ReplaceBudgetDialogProps {
 }
 
 export function ReplaceBudgetDialog({ open, onKeep, onReplace }: ReplaceBudgetDialogProps) {
+  const focusedBefore = useRef<Element | null>(null)
+
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onKeep()}>
-      <DialogContent>
+      <DialogContent
+        onOpenAutoFocus={() => {
+          focusedBefore.current = document.activeElement
+        }}
+        // No button opens this dialog, so there is no trigger that would get the focus back
+        onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          const before = focusedBefore.current
+          const target =
+            before?.isConnected && before !== document.body ? before : document.getElementById('income-trigger')
+          if (target instanceof HTMLElement) target.focus()
+        }}
+      >
         <DialogHeader>
           <DialogTitle>Replace your budget?</DialogTitle>
           <DialogDescription>

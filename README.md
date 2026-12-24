@@ -30,7 +30,7 @@ It answers two questions:
 - Refundable deposits with the date and steps to claim each one, and move-out reminders dated from the lease start
 - Four starting points (solo professional, couple, family of four, young family) that can be linked directly with `?template=<id>`
 - Printable report that saves as a PDF from the browser's print dialog
-- **Share** makes a link that opens a copy of your budget, with your income left out unless you include it
+- **Share or save** makes a link that opens a copy of your budget, with your income left out unless you include it
 - The whole budget downloads as a file and opens again on another device
 - Your budget is kept in the browser between visits, with **Start over** to clear it
 - AED or USD display, a light, dark or system theme, and a mobile layout that keeps both totals on screen

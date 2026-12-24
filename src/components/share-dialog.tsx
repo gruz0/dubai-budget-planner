@@ -22,14 +22,14 @@ export function ShareDialog({ budgetData, onOpenFile }: ShareDialogProps) {
       <DialogTrigger asChild>
         <Button variant="outline" className="cursor-pointer">
           <Share2 className="h-4 w-4" aria-hidden="true" />
-          Share
+          Share or save
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Share or save your budget</DialogTitle>
           <DialogDescription>
-            Both hold a copy of your figures as they are now. Changes made to the copy do not reach your budget.
+            A link or a file is a copy. Changes made to it do not reach your budget.
           </DialogDescription>
         </DialogHeader>
         <section className="space-y-3">
@@ -123,7 +123,7 @@ function ShareLink({ budgetData }: { budgetData: BudgetData }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-2">
         <Checkbox
           id="share-income"
           className="mt-0.5"
