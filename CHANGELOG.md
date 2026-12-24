@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.6.0](https://github.com/gruz0/dubai-budget-planner/compare/v1.5.0...v1.6.0) (2026-12-24)
+
+
+### Features
+
+* add the yearly calendar to the PDF report ([#25](https://github.com/gruz0/dubai-budget-planner/issues/25)) ([954a5dd](https://github.com/gruz0/dubai-budget-planner/commit/954a5dd97e03ae92fa94f5c58f502c28ce93426f))
+* export reminders to a calendar ([#26](https://github.com/gruz0/dubai-budget-planner/issues/26)) ([2b70270](https://github.com/gruz0/dubai-budget-planner/commit/2b70270112a987238e939a3874b2b05d6dddb8ff))
+* update prices to December 2026 and count nursery fees once ([#23](https://github.com/gruz0/dubai-budget-planner/issues/23)) ([2cb93f1](https://github.com/gruz0/dubai-budget-planner/commit/2cb93f118ff33ee6b4901f764520c2f9493a965d))
+
+
+### Bug Fixes
+
+* correct the starting-point figures and keep the luxury car when sharing ([#24](https://github.com/gruz0/dubai-budget-planner/issues/24)) ([39c78b1](https://github.com/gruz0/dubai-budget-planner/commit/39c78b1d60e138f83dbd3be28528273a0fbf236e))
+* remove the food suggestion and correct interface issues ([#21](https://github.com/gruz0/dubai-budget-planner/issues/21)) ([2c6ae99](https://github.com/gruz0/dubai-budget-planner/commit/2c6ae9994f0ef2afd78e368da505ad1f474b30b6))
+
 ## [1.5.0](https://github.com/gruz0/dubai-budget-planner/compare/v1.4.1...v1.5.0) (2026-12-24)
 
 
