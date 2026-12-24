@@ -28,7 +28,8 @@ It answers two questions:
 - Cheque comparison: the up-front total and the cash needed in month one for 1, 2, 3, 4, 6 and 12 cheques, side by side
 - Employer sponsorship, switched on in Preferences: split rent cheques, broker fee, deposits and relocation costs between you and a sponsor
 - Yearly calendar that places every rent cheque and one-time cost in the month it falls due
-- Refundable deposits with the date and steps to claim each one, and move-out reminders dated from the lease start
+- Refundable deposits with the date and steps to claim each one, and reminders for rent cheques and moving out, dated from the lease start
+- **Add to calendar** saves those reminders as a file for Google Calendar, Apple Calendar or Outlook, with dates you can correct and without any amounts
 - Four starting points (solo professional, couple, family of four, young family) that can be linked directly with `?template=<id>`
 - Printable report, with the yearly calendar, that saves as a PDF from the browser's print dialog
 - **Share or save** makes a link that opens a copy of your budget, with your income left out unless you include it

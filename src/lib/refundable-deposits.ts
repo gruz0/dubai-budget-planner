@@ -1,4 +1,5 @@
 import type { BudgetResults } from './budget-calculator'
+import { addDays } from './utils'
 
 export type DepositId = 'landlord' | 'dewa' | 'cooling' | 'gas'
 
@@ -62,12 +63,16 @@ const DEPOSITS: Record<DepositId, Pick<RefundableDeposit, 'name' | 'description'
   },
 }
 
-/** The day to start claiming a deposit, for a one-year lease from a YYYY-MM-DD date. */
-export function depositClaimDate(id: DepositId, rentStartDate: string): string {
+/** The day a one-year lease from a YYYY-MM-DD date ends. */
+export function leaseEndDate(rentStartDate: string): string {
   const date = new Date(rentStartDate)
   date.setUTCFullYear(date.getUTCFullYear() + 1)
-  date.setUTCDate(date.getUTCDate() - LEAD_DAYS[id])
   return date.toISOString().slice(0, 10)
+}
+
+/** The day to start claiming a deposit, for a lease that ends on a YYYY-MM-DD date. */
+export function depositClaimDate(id: DepositId, leaseEnd: string): string {
+  return addDays(leaseEnd, -LEAD_DAYS[id])
 }
 
 /** The deposits in this budget that come back after moving out. */
@@ -87,7 +92,7 @@ export function getRefundableDeposits(
     .map(([id, amount]) => ({
       id,
       amount,
-      claimFrom: rentStartDate ? depositClaimDate(id, rentStartDate) : null,
+      claimFrom: rentStartDate ? depositClaimDate(id, leaseEndDate(rentStartDate)) : null,
       ...DEPOSITS[id],
     }))
 }
