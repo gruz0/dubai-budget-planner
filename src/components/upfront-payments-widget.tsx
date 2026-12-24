@@ -150,7 +150,7 @@ export function UpfrontPaymentsWidget({
                 results.upfront.brokerFee,
                 brokerSplit.youPay,
                 brokerSplit.sponsorPay,
-                "Agent's fee, typically 2–5% of annual rent",
+                "Agent's fee, typically 5% of annual rent, including 5% VAT on the commission",
               )}
             {shouldShowValue(results.upfront.dewaDeposit) &&
               renderLineItem(
@@ -158,8 +158,19 @@ export function UpfrontPaymentsWidget({
                 results.upfront.dewaDeposit,
                 dewaSplit.youPay,
                 dewaSplit.sponsorPay,
-                'Refundable Dubai Electricity & Water Authority deposit. Activation fees (AED 100–300) are not included.',
+                'Refundable Dubai Electricity & Water Authority deposit',
               )}
+            {shouldShowValue(results.upfront.dewaConnection) && (
+              <div className="flex items-center justify-between gap-2">
+                {renderLabel(
+                  'DEWA connection',
+                  'One-time activation and admin fees, about AED 155 for a flat and AED 330 for a villa. Not refundable.',
+                )}
+                <span className="shrink-0 font-medium whitespace-nowrap">
+                  {formatCurrency(results.upfront.dewaConnection)}
+                </span>
+              </div>
+            )}
             {shouldShowValue(results.upfront.coolingDeposit) && (
               <div className="flex items-center justify-between gap-2">
                 {renderLabel('District cooling', 'Central AC system connection charge (non-refundable)')}
@@ -179,7 +190,7 @@ export function UpfrontPaymentsWidget({
             <div className="flex items-center justify-between gap-2">
               {renderLabel(
                 'Ejari registration',
-                'Mandatory tenancy contract registration with Dubai authorities. Online: AED 120, trustee centres: AED 215, typing centres: about AED 290.',
+                'Mandatory tenancy contract registration with Dubai authorities. Online: AED 177.75, trustee centres: AED 220.',
               )}
               <span className="shrink-0 font-medium whitespace-nowrap">{formatCurrency(results.upfront.ejari)}</span>
             </div>

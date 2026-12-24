@@ -4,7 +4,7 @@ export function AssumptionsSection() {
   return (
     <div className="space-y-4">
       <p className="text-muted-foreground text-sm">
-        Our calculations are based on these market assumptions (February 2026)
+        Our calculations are based on these market assumptions (prices from February 2026, fees from December 2026)
       </p>
 
       <div className="grid gap-3">
@@ -12,7 +12,9 @@ export function AssumptionsSection() {
           <Calendar className="text-muted-foreground mt-1 h-4 w-4 flex-shrink-0" />
           <div>
             <p className="font-medium">Data Currency:</p>
-            <p className="text-muted-foreground">February 2026 market rates and fee structures</p>
+            <p className="text-muted-foreground">
+              February 2026 market rates. Ejari, DEWA and broker fees checked in December 2026
+            </p>
           </div>
         </div>
 
@@ -21,7 +23,8 @@ export function AssumptionsSection() {
           <div>
             <p className="font-medium">Housing & Real Estate:</p>
             <p className="text-muted-foreground">
-              Based on current Dubai rental market, RERA fee structures, and typical broker commissions (2-5%)
+              Based on the Dubai rental market, Ejari fees from the Dubai Land Department (AED 177.75 online, AED 220 at
+              a trustee centre), and a typical 5% broker commission plus 5% VAT
             </p>
           </div>
         </div>
@@ -31,7 +34,7 @@ export function AssumptionsSection() {
           <div>
             <p className="font-medium">Utilities & Services:</p>
             <p className="text-muted-foreground">
-              DEWA tariffs, district cooling rates, telecom packages, and municipal fees as of 2026
+              DEWA tariffs and connection fees, district cooling rates, telecom packages, and municipal fees as of 2026
             </p>
           </div>
         </div>

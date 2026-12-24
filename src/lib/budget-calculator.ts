@@ -17,7 +17,7 @@ export interface RentData {
     value: number
   }
   ejari: {
-    type: 'online' | 'centres' | 'offline'
+    type: 'online' | 'centres'
   }
   area: string
   building: string
@@ -194,6 +194,7 @@ export interface BudgetResults {
     rentFirstCheque: number
     brokerFee: number
     dewaDeposit: number
+    dewaConnection: number
     coolingDeposit: number
     gasDeposit: number
     ejari: number
@@ -224,22 +225,24 @@ export interface BudgetResults {
 
 // Constants based on 2026 Dubai documentation
 const ASSUMPTIONS = {
+  // Charged on the broker's commission, not on residential rent or deposits
+  vatRate: 0.05,
   dewa: {
     depositFlat: 2000,
     depositVilla: 4000,
-    activationSmall: 100,
+    // Small meters are typical for flats, large ones for villas
+    activationSmall: 125,
     activationLarge: 300,
     registrationFee: 10,
     knowledgeFee: 10,
     innovationFee: 10,
   },
   ejari: {
-    // Dubai REST App/Website - Most cost-effective option
-    online: 120, // AED 100 + 10 knowledge + 10 innovation
-    // Real Estate Services Trustee Centers - In-person service
-    centres: 215, // AED 120 + 95 service partner fees (no VAT on govt fees)
-    // Typing Centers/Service Providers - Convenience option
-    offline: 290, // AED 220-320 typical range for typing centers
+    // https://dubailand.gov.ae/en/eservices/register-renew-tenancy-contract/ (checked December 2026)
+    // Dubai REST app or website
+    online: 177.75, // AED 100 + 10 knowledge + 10 innovation + 55 service partner fee + 2.75 VAT
+    // Real estate services trustee centres, in person
+    centres: 220, // AED 100 + 10 knowledge + 10 innovation + 95 service partner fee + VAT
   },
   gas: {
     deposit: 750,
@@ -1003,6 +1006,23 @@ function applySplitRule(amount: number, rule: SplitRule | undefined): { youPay: 
   return { youPay, sponsorPay }
 }
 
+/** What the tenant pays the broker. VAT is added to a percentage; a fixed amount is taken as the final price. */
+export function calculateBrokerFee(broker: BrokerData, annualRent: number): number {
+  return Math.round(
+    broker.type === 'percentage'
+      ? annualRent * (clamp(broker.percentage, 0, 100) / 100) * (1 + ASSUMPTIONS.vatRate)
+      : broker.fixedAmount,
+  )
+}
+
+/** One-time DEWA activation and admin fees. The deposit tells a villa from a flat. */
+function calculateDewaConnection(deposit: number): number {
+  const { depositVilla, activationSmall, activationLarge, registrationFee, knowledgeFee, innovationFee } =
+    ASSUMPTIONS.dewa
+  const activation = deposit >= depositVilla ? activationLarge : activationSmall
+  return activation + registrationFee + knowledgeFee + innovationFee
+}
+
 export function calculateBudget(data: BudgetData): BudgetResults {
   // Convert income to AED if needed
   const monthlyIncomeAED =
@@ -1012,12 +1032,9 @@ export function calculateBudget(data: BudgetData): BudgetResults {
 
   // Calculate upfront costs
   const rentFirstCheque = Math.round(data.rent.annualRent / data.rent.numberOfCheques)
-  const brokerFee = Math.round(
-    data.broker.type === 'percentage'
-      ? data.rent.annualRent * (clamp(data.broker.percentage, 0, 100) / 100)
-      : data.broker.fixedAmount,
-  )
+  const brokerFee = calculateBrokerFee(data.broker, data.rent.annualRent)
   const dewaDeposit = data.utilities.dewa.enabled ? Math.round(data.utilities.dewa.deposit) : 0
+  const dewaConnection = data.utilities.dewa.enabled ? calculateDewaConnection(data.utilities.dewa.deposit) : 0
   const coolingDeposit = data.utilities.districtCooling.enabled ? Math.round(data.utilities.districtCooling.deposit) : 0
   const gasDeposit = data.utilities.gas.enabled ? Math.round(data.utilities.gas.deposit) : 0
   const ejari = Math.round(ASSUMPTIONS.ejari[data.rent.ejari.type])
@@ -1082,6 +1099,7 @@ export function calculateBudget(data: BudgetData): BudgetResults {
     rentFirstCheque +
     brokerFee +
     dewaDeposit +
+    dewaConnection +
     coolingDeposit +
     gasDeposit +
     ejari +
@@ -1096,6 +1114,7 @@ export function calculateBudget(data: BudgetData): BudgetResults {
       securitySplit.youPay +
       dewaSplit.youPay +
       relocationSplit.youPay +
+      dewaConnection +
       coolingDeposit +
       gasDeposit +
       ejari +
@@ -1197,6 +1216,7 @@ export function calculateBudget(data: BudgetData): BudgetResults {
       rentFirstCheque,
       brokerFee,
       dewaDeposit,
+      dewaConnection,
       coolingDeposit,
       gasDeposit,
       ejari,

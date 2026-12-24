@@ -25,8 +25,8 @@ describe('generatePrintHTML', () => {
     }
     const report = generatePrintHTML(inDollars, calculateBudget(inDollars))
 
-    expect(html).toContain('AED 120')
-    expect(report).toContain('USD 33')
+    expect(html).toContain('AED 178')
+    expect(report).toContain('USD 49')
   })
 
   it('shows optional lines only when they have a cost', () => {

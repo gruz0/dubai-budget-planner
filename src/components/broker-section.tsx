@@ -1,4 +1,4 @@
-import type { BrokerData, SponsorshipConfig } from '../lib/budget-calculator'
+import { type BrokerData, calculateBrokerFee, type SponsorshipConfig } from '../lib/budget-calculator'
 import { formatNumber } from '../lib/format'
 import { clamp } from '../lib/utils'
 import { InfoTip } from './info-tip'
@@ -16,7 +16,7 @@ interface BrokerSectionProps {
 }
 
 export function BrokerSection({ data, annualRent, onChange, sponsorship, onSponsorshipChange }: BrokerSectionProps) {
-  const calculatedFee = Math.round(data.type === 'percentage' ? annualRent * (data.percentage / 100) : data.fixedAmount)
+  const calculatedFee = calculateBrokerFee(data, annualRent)
 
   return (
     <div className="space-y-6">
@@ -25,8 +25,8 @@ export function BrokerSection({ data, annualRent, onChange, sponsorship, onSpons
           <span id="broker-label">Commission Type</span>
           <InfoTip label="About broker commission">
             <ul className="text-muted-foreground list-disc space-y-1 pl-4">
-              <li>Typical range: 2–5% of annual rent</li>
-              <li>Some areas have fixed rates</li>
+              <li>Typically 5% of annual rent, plus 5% VAT on the commission</li>
+              <li>Some brokers have a minimum, often AED 5,000</li>
               <li>Payable upon lease signing</li>
               <li>Some properties are commission-free</li>
             </ul>
@@ -60,7 +60,7 @@ export function BrokerSection({ data, annualRent, onChange, sponsorship, onSpons
                     className="w-24"
                   />
                   <span className="text-muted-foreground text-sm">%</span>
-                  <span className="text-sm font-medium">= AED {formatNumber(calculatedFee)}</span>
+                  <span className="text-sm font-medium">= AED {formatNumber(calculatedFee)} incl. VAT</span>
                 </div>
               </div>
             )}
@@ -74,7 +74,7 @@ export function BrokerSection({ data, annualRent, onChange, sponsorship, onSpons
 
             {data.type === 'fixed' && (
               <div className="ml-6 space-y-2">
-                <Label htmlFor="broker-fixed-input">Broker Commission (AED)</Label>
+                <Label htmlFor="broker-fixed-input">Broker Commission (AED, incl. VAT)</Label>
                 <Input
                   id="broker-fixed-input"
                   type="number"
