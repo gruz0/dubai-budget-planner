@@ -1,10 +1,10 @@
 import { Toaster } from 'sonner'
 import { BudgetPlannerForm } from './components/budget-planner-form'
 import { ThemeToggle } from './components/theme-toggle'
-import { AUTHOR_URL, REPOSITORY_URL, SAY42_URL } from './lib/site'
+import { AUTHOR_URL, REPORT_BUG_URL, REPOSITORY_URL, SAY42_URL } from './lib/site'
 import { useTheme } from './theme'
 
-export default function App() {
+export default function App({ sharedCode }: { sharedCode: string | null }) {
   const { theme, resolvedTheme, setTheme } = useTheme()
 
   return (
@@ -22,7 +22,7 @@ export default function App() {
             </p>
           </div>
 
-          <BudgetPlannerForm themeToggle={<ThemeToggle theme={theme} onChange={setTheme} />} />
+          <BudgetPlannerForm sharedCode={sharedCode} themeToggle={<ThemeToggle theme={theme} onChange={setTheme} />} />
         </div>
       </main>
 
@@ -35,6 +35,15 @@ export default function App() {
           ·{' '}
           <a href={REPOSITORY_URL} className="text-foreground underline underline-offset-2">
             Source on GitHub
+          </a>{' '}
+          ·{' '}
+          <a
+            href={REPORT_BUG_URL}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="text-foreground underline underline-offset-2"
+          >
+            Report a bug
           </a>
         </p>
         <p className="mt-2">
@@ -49,7 +58,7 @@ export default function App() {
         </p>
       </footer>
 
-      <Toaster theme={resolvedTheme} position="top-center" />
+      <Toaster theme={resolvedTheme} position="top-center" style={{ fontFamily: 'inherit' }} />
     </div>
   )
 }

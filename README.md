@@ -30,6 +30,8 @@ It answers two questions:
 - Refundable deposits with the date and steps to claim each one, and move-out reminders dated from the lease start
 - Four starting points (solo professional, couple, family of four, young family) that can be linked directly with `?template=<id>`
 - Printable report that saves as a PDF from the browser's print dialog
+- **Share or save** makes a link that opens a copy of your budget, with your income left out unless you include it
+- The whole budget downloads as a file and opens again on another device
 - Your budget is kept in the browser between visits, with **Start over** to clear it
 - AED or USD display, a light, dark or system theme, and a mobile layout that keeps both totals on screen
 
@@ -46,6 +48,8 @@ It answers two questions:
 Everything is calculated in the browser. The planner has no backend, no account and no database, and the figures you enter are never sent anywhere. The PDF report is generated locally too.
 
 So that a reload does not wipe your work, the budget is saved in your browser's local storage on your own device. **Start over** deletes it.
+
+A shared link holds the figures themselves, in the part of the address after `#`. Browsers do not send that part to the server, and the planner removes it from the address bar and keeps it out of analytics. Anyone who has the link can read the figures in it, so send it only to people you want to see them. Your income is included only when you tick the box.
 
 The app uses cookie-free Umami analytics on its production host for page visits and two fixed actions. These events carry no budget figures.
 

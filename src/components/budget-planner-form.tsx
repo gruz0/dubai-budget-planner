@@ -13,7 +13,7 @@ import {
   UtensilsCrossed,
   Zap,
 } from 'lucide-react'
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { trackEvent } from '../analytics'
 import {
@@ -23,6 +23,7 @@ import {
   calculateBudget,
   type SponsorshipConfig,
 } from '../lib/budget-calculator'
+import { decodeBudget, readBudgetFile, takeSharedCode } from '../lib/budget-share'
 import { clearSavedBudget, DEFAULT_OPEN_SECTIONS, loadSavedBudget, saveBudget } from '../lib/budget-storage'
 import { formatMoney, formatNumber } from '../lib/format'
 import { initialBudgetData } from '../lib/initial-budget-data'
@@ -40,12 +41,14 @@ import { IncomeSection } from './income-section'
 import { MonthOneCash } from './month-one-cash'
 import { MonthlyBudgetWidget } from './monthly-budget-widget'
 import { MovingServicesSection } from './moving-services-section'
+import { OpenFileButton } from './open-file-button'
 import { PreferencesDialog } from './preferences-dialog'
 import { QuickStartTemplatesDialog } from './quick-start-templates-dialog'
 import { RefundableDepositsWidget } from './refundable-deposits-widget'
 import { RelocationServicesSection } from './relocation-services-section'
 import { RentSection } from './rent-section'
-import { ReportBugButton } from './report-bug-button'
+import { ReplaceBudgetDialog } from './replace-budget-dialog'
+import { ShareDialog } from './share-dialog'
 import { StartOverButton } from './start-over-button'
 import { TotalsBar } from './totals-bar'
 import { TransportSection } from './transport-section'
@@ -82,18 +85,27 @@ function SectionHeader({ icon: Icon, title, hint, iconColor = 'text-muted-foregr
 // Keeps single-column blocks readable; only the yearly calendar uses the full page width
 const COLUMN = 'mx-auto w-full max-w-[75rem]'
 const TEMPLATE_TOAST = 'template-applied'
+const INCOMING_TOAST = 'incoming-budget'
 
 function templateIdFromUrl() {
   return new URLSearchParams(window.location.search).get('template')
 }
 
-export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
+interface BudgetPlannerFormProps {
+  /** The budget from a shared link the page was opened with */
+  sharedCode: string | null
+  themeToggle: ReactNode
+}
+
+export function BudgetPlannerForm({ sharedCode, themeToggle }: BudgetPlannerFormProps) {
   // A ?template= link starts from that template, not from the visitor's saved budget
   const [saved] = useState(() => (templateIdFromUrl() ? null : loadSavedBudget()))
   const [budgetData, setBudgetData] = useState<BudgetData>(saved?.budgetData ?? initialBudgetData)
   const [openSections, setOpenSections] = useState<string[]>(saved?.openSections ?? DEFAULT_OPEN_SECTIONS)
   const [calculationTracked, setCalculationTracked] = useState(saved?.calculationTracked ?? false)
   const [showQuickStart, setShowQuickStart] = useState(!saved)
+  // A budget from outside that waits for permission to replace the one on screen
+  const [incomingBudget, setIncomingBudget] = useState<BudgetData | null>(null)
 
   // Keep the budget across reloads; nothing is stored until the visitor leaves the starting screen
   useEffect(() => {
@@ -227,12 +239,88 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
     applyTemplate(template)
   }, [])
 
+  function openBudget(budget: BudgetData) {
+    toast.dismiss(TEMPLATE_TOAST)
+    setBudgetData(budget)
+    setOpenSections(DEFAULT_OPEN_SECTIONS)
+    setShowQuickStart(false)
+    setIncomingBudget(null)
+    toast.success('Budget opened', {
+      id: INCOMING_TOAST,
+      description:
+        budget.income.monthlyAmount > 0
+          ? undefined
+          : 'It came without an income. Add yours to see what is left each month.',
+    })
+  }
+
+  function receiveBudget(budget: BudgetData) {
+    toast.dismiss(INCOMING_TOAST)
+    if (showQuickStart) openBudget(budget)
+    else setIncomingBudget(budget)
+  }
+
+  function reportUnreadable(title: string, description: string) {
+    toast.error(title, {
+      id: INCOMING_TOAST,
+      description,
+      duration: Number.POSITIVE_INFINITY,
+      closeButton: true,
+    })
+  }
+
+  async function openSharedCode(code: string) {
+    const budget = await decodeBudget(code)
+    if (budget) receiveSharedBudget(budget)
+    else
+      reportUnreadable(
+        'The shared link did not open',
+        'It is incomplete or damaged. Ask for the link again and copy all of it.',
+      )
+  }
+
+  async function openFile(file: File) {
+    const budget = await readBudgetFile(file)
+    if (!budget) {
+      reportUnreadable('The file did not open', 'Choose a budget file that was downloaded from this planner.')
+      return
+    }
+    if (showQuickStart) focusAfterSwitch.current = 'income-trigger'
+    receiveBudget(budget)
+  }
+
+  // Decoding takes a moment, so whether there is a budget to protect is checked when it is done
+  const receiveSharedBudget = useEffectEvent(receiveBudget)
+  const handleSharedCode = useEffectEvent(openSharedCode)
+
+  const sharedCodeOpened = useRef(false)
+  useEffect(() => {
+    if (sharedCode && !sharedCodeOpened.current) {
+      sharedCodeOpened.current = true
+      handleSharedCode(sharedCode)
+    }
+
+    // A link pasted into a tab with the planner already open changes the hash without loading the page
+    function handleHashChange() {
+      const code = takeSharedCode()
+      if (code) handleSharedCode(code)
+    }
+    window.addEventListener('hashchange', handleHashChange)
+    return () => window.removeEventListener('hashchange', handleHashChange)
+  }, [sharedCode])
+
   return (
     <div className="w-full space-y-6">
+      <ReplaceBudgetDialog
+        open={incomingBudget !== null}
+        onKeep={() => setIncomingBudget(null)}
+        onReplace={() => incomingBudget && openBudget(incomingBudget)}
+      />
+
       {!showQuickStart && (
         <div className={`${COLUMN} mb-4 flex flex-wrap items-center justify-end gap-2`}>
           <DownloadPdfButton budgetData={budgetData} />
-          <ReportBugButton />
+          <ShareDialog budgetData={budgetData} onOpenFile={openFile} />
           <QuickStartTemplatesDialog onTemplateSelect={replaceWithTemplate} />
           <PreferencesDialog
             data={budgetData.preferences}
@@ -301,6 +389,11 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
               >
                 Or start from scratch
               </button>
+            </div>
+            <div className="text-center">
+              <OpenFileButton variant="outline" onFile={openFile}>
+                Open a budget file
+              </OpenFileButton>
             </div>
           </CardContent>
         </Card>
