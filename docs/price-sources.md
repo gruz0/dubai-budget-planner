@@ -25,7 +25,7 @@ Most Dubai prices have no official list, so many sources below are guides or sho
 | School bus | AED 300–800/month, unchanged | One school only: [Dubai Scholars](https://dubaischolars.com/school-transport-in-dubai/) charges AED 6,300–7,900 a year |
 | du and Etisalat home internet | AED 240–450/month | [Dubai Press](https://dubaipress.ae/technology/home-internet-plans-uae/), [Emirae](https://emirae.pro/real-estate/guides/home-internet-dubai/): AED 229–429 before VAT |
 | Mobile plans | From AED 125 (Etisalat, du), AED 191 (Virgin) | [SalarySouq](https://salarysouq.com/internet-and-mobile-uae/), [Virgin Mobile](https://www.virginmobile.ae/) |
-| DEWA bill | AED 300–1,200/month by size | [dataHabibi](https://datahabibi.ae/blog/cost-of-living-dubai) |
+| DEWA bill | AED 300–1,200/month by size. The starting points use 600 (Solo, Couple) and 950 (families, the middle of 700–1,200 for 2 bedrooms) | [dataHabibi](https://datahabibi.ae/blog/cost-of-living-dubai) |
 | Car rental | Economy 1,100–1,800, sedan 1,700–2,400, SUV 2,300–2,900, luxury 4,500–13,000+ | [SelfDrive](https://www.selfdrive.ae/blog/dubai-car-rental-prices-2026-daily-weekly-monthly-cost-breakdown), [Urban Go](https://urbangorentals.com/blog/monthly-car-rental-dubai-cost-2026), [PB Rent a Car](https://pbrentacar.ae/car-rental-dubai-prices) |
 | Gym | AED 200–1,000 typical | [Train With Us](https://trainwithus.ae/best-gyms-in-dubai-prices/), [UltraFit360](https://ultrafit360.com/blog/gym-membership-cost-dubai): median AED 499 |
 | Moving | AED 700–8,000 by size | [TaskRight](https://taskright.ae/blog/moving-company-cost-in-dubai-what-a-move-really-costs-by-home-size), [Bestimate](https://bestimate.ae/blog/movers-and-packers-dubai-cost-guide) for 4 bedrooms |

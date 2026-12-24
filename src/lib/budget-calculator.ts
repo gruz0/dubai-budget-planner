@@ -291,7 +291,9 @@ export interface BudgetTemplate {
   name: string
   description: string
   icon: LucideIcon
-  data: Partial<BudgetData>
+  /** Monthly bill for the home size. Kept out of `data`, where it would replace all of the visitor's utilities */
+  dewaMonthlyUsage: number
+  data: Partial<Omit<BudgetData, 'utilities'>>
 }
 
 export const BUDGET_TEMPLATES: BudgetTemplate[] = [
@@ -300,9 +302,10 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
     name: 'Solo Professional',
     description: 'Single person, unfurnished apartment',
     icon: User,
+    dewaMonthlyUsage: 600,
     data: {
       income: {
-        monthlyAmount: 12000,
+        monthlyAmount: 15000,
         currency: 'AED',
         exchangeRate: 3.67,
       },
@@ -427,6 +430,7 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
     name: 'Couple',
     description: 'Two adults, unfurnished apartment',
     icon: Heart,
+    dewaMonthlyUsage: 600,
     data: {
       income: {
         monthlyAmount: 20000,
@@ -607,6 +611,7 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
     name: 'Family of 4',
     description: 'Two adults, 2 children, furnished apartment',
     icon: Users,
+    dewaMonthlyUsage: 950,
     data: {
       income: {
         monthlyAmount: 30000,
@@ -813,6 +818,7 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
     name: 'Young Family',
     description: 'Two adults, 1 toddler in nursery',
     icon: Baby,
+    dewaMonthlyUsage: 950,
     data: {
       income: {
         monthlyAmount: 25000,
@@ -1002,6 +1008,30 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
     },
   },
 ]
+
+/** Fills the budget with a starting point. Whatever the starting point does not cover stays as it was. */
+export function fillFromTemplate(budget: BudgetData, { data, dewaMonthlyUsage }: BudgetTemplate): BudgetData {
+  const { visibleSections } = budget.preferences
+  const { items } = data.appliances ?? budget.appliances
+
+  return {
+    ...budget,
+    ...data,
+    appliances: { items, totalAmount: items.reduce((sum, item) => sum + (item.enabled ? item.price : 0), 0) },
+    utilities: { ...budget.utilities, dewa: { ...budget.utilities.dewa, monthlyUsage: dewaMonthlyUsage } },
+    preferences: {
+      ...budget.preferences,
+      visibleSections: {
+        ...visibleSections,
+        household:
+          visibleSections.household || (data.household?.children ?? 0) > 0 || (data.household?.adults ?? 0) > 1,
+        food: visibleSections.food || (data.food?.monthlyAmount ?? 0) > 0,
+        extras: visibleSections.extras || !!(data.extras?.mobilePhone || data.extras?.gym || data.extras?.streaming),
+        moving: visibleSections.moving || !!data.movingServices,
+      },
+    },
+  }
+}
 
 // Simplified sponsorship helper function
 function applySplitRule(amount: number, rule: SplitRule | undefined): { youPay: number; sponsorPay: number } {
