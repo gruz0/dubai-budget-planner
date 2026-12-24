@@ -3,10 +3,12 @@ import { isRecord } from './budget-storage'
 import { initialBudgetData } from './initial-budget-data'
 
 const HASH_PREFIX = '#b='
-// Bump when old links can no longer be read by the readers below
+// Bump when old links and files can no longer be read by the readers below
 const VERSION = '1'
 // A real budget takes about 1,200 characters; the limit keeps a crafted link from unpacking into gigabytes
 const MAX_CODE_LENGTH = 40_000
+const FILE_APP = 'dubai-budget-planner'
+const MAX_FILE_SIZE = 100_000
 
 const MAX_AMOUNT = 1_000_000_000
 const MAX_CHILDREN = 20
@@ -216,4 +218,22 @@ export function takeSharedCode(): string | null {
   if (!hash.startsWith(HASH_PREFIX)) return null
   window.history.replaceState(window.history.state, '', `${pathname}${search}`)
   return hash.slice(HASH_PREFIX.length)
+}
+
+// A file is the owner's own copy, so unlike a link it always has the income
+export function createBudgetFile(data: BudgetData): Blob {
+  const content = { app: FILE_APP, version: Number(VERSION), budget: pack(data, true) }
+  return new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' })
+}
+
+export async function readBudgetFile(file: Blob): Promise<BudgetData | null> {
+  if (file.size > MAX_FILE_SIZE) return null
+
+  try {
+    const content: unknown = JSON.parse(await file.text())
+    if (!isRecord(content) || content.app !== FILE_APP || content.version !== Number(VERSION)) return null
+    return unpack(content.budget)
+  } catch {
+    return null
+  }
 }

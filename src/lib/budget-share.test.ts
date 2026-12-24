@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BUDGET_TEMPLATES, type BudgetData, calculateBudget } from './budget-calculator'
-import { createShareLink, decodeBudget, encodeBudget, takeSharedCode } from './budget-share'
+import {
+  createBudgetFile,
+  createShareLink,
+  decodeBudget,
+  encodeBudget,
+  readBudgetFile,
+  takeSharedCode,
+} from './budget-share'
 import { initialBudgetData } from './initial-budget-data'
 import { generatePrintHTML } from './print-report'
 
@@ -130,6 +137,38 @@ describe('opening a link that cannot be trusted', () => {
     ])
     expect(shared.appliances.items.map(({ id, price }) => [id, price])).toEqual([['fridge', 2500]])
     expect(generatePrintHTML(shared, calculateBudget(shared))).not.toContain('<img')
+  })
+})
+
+describe('a budget file', () => {
+  it('restores the budget with its income', async () => {
+    const budget = { ...initialBudgetData, income: { ...initialBudgetData.income, monthlyAmount: 43210 } }
+
+    expect(await readBudgetFile(createBudgetFile(budget))).toEqual(budget)
+  })
+
+  it('rejects files that are not a budget', async () => {
+    const budget = JSON.parse(await createBudgetFile(initialBudgetData).text())
+
+    for (const content of [
+      '',
+      '{not json',
+      '[]',
+      JSON.stringify({ ...budget, app: 'something-else' }),
+      JSON.stringify({ ...budget, version: 2 }),
+      JSON.stringify({ ...budget, budget: null }),
+      JSON.stringify({ ...budget, padding: 'x'.repeat(100_000) }),
+    ]) {
+      expect(await readBudgetFile(new Blob([content]))).toBeNull()
+    }
+  })
+
+  it('checks the fields of an edited file', async () => {
+    const content = JSON.parse(await createBudgetFile(initialBudgetData).text())
+    content.budget.rent.numberOfCheques = 0
+    content.budget.income.currency = '<b>'
+
+    expect(await readBudgetFile(new Blob([JSON.stringify(content)]))).toEqual(initialBudgetData)
   })
 })
 

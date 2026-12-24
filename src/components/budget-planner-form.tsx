@@ -23,7 +23,7 @@ import {
   calculateBudget,
   type SponsorshipConfig,
 } from '../lib/budget-calculator'
-import { decodeBudget, takeSharedCode } from '../lib/budget-share'
+import { decodeBudget, readBudgetFile, takeSharedCode } from '../lib/budget-share'
 import { clearSavedBudget, DEFAULT_OPEN_SECTIONS, loadSavedBudget, saveBudget } from '../lib/budget-storage'
 import { formatMoney, formatNumber } from '../lib/format'
 import { initialBudgetData } from '../lib/initial-budget-data'
@@ -41,6 +41,7 @@ import { IncomeSection } from './income-section'
 import { MonthOneCash } from './month-one-cash'
 import { MonthlyBudgetWidget } from './monthly-budget-widget'
 import { MovingServicesSection } from './moving-services-section'
+import { OpenFileButton } from './open-file-button'
 import { PreferencesDialog } from './preferences-dialog'
 import { QuickStartTemplatesDialog } from './quick-start-templates-dialog'
 import { RefundableDepositsWidget } from './refundable-deposits-widget'
@@ -85,7 +86,7 @@ function SectionHeader({ icon: Icon, title, hint, iconColor = 'text-muted-foregr
 // Keeps single-column blocks readable; only the yearly calendar uses the full page width
 const COLUMN = 'mx-auto w-full max-w-[75rem]'
 const TEMPLATE_TOAST = 'template-applied'
-const SHARED_TOAST = 'shared-budget'
+const INCOMING_TOAST = 'incoming-budget'
 
 function templateIdFromUrl() {
   return new URLSearchParams(window.location.search).get('template')
@@ -245,8 +246,8 @@ export function BudgetPlannerForm({ sharedCode, themeToggle }: BudgetPlannerForm
     setOpenSections(DEFAULT_OPEN_SECTIONS)
     setShowQuickStart(false)
     setIncomingBudget(null)
-    toast.success('Shared budget opened', {
-      id: SHARED_TOAST,
+    toast.success('Budget opened', {
+      id: INCOMING_TOAST,
       description:
         budget.income.monthlyAmount > 0
           ? undefined
@@ -255,23 +256,38 @@ export function BudgetPlannerForm({ sharedCode, themeToggle }: BudgetPlannerForm
   }
 
   function receiveBudget(budget: BudgetData) {
+    toast.dismiss(INCOMING_TOAST)
     if (showQuickStart) openBudget(budget)
     else setIncomingBudget(budget)
   }
 
-  async function openSharedCode(code: string) {
-    const budget = await decodeBudget(code)
-    if (budget) {
-      toast.dismiss(SHARED_TOAST)
-      receiveSharedBudget(budget)
-      return
-    }
-    toast.error('The shared link did not open', {
-      id: SHARED_TOAST,
-      description: 'It is incomplete or damaged. Ask for the link again and copy all of it.',
+  function reportUnreadable(title: string, description: string) {
+    toast.error(title, {
+      id: INCOMING_TOAST,
+      description,
       duration: Number.POSITIVE_INFINITY,
       closeButton: true,
     })
+  }
+
+  async function openSharedCode(code: string) {
+    const budget = await decodeBudget(code)
+    if (budget) receiveSharedBudget(budget)
+    else
+      reportUnreadable(
+        'The shared link did not open',
+        'It is incomplete or damaged. Ask for the link again and copy all of it.',
+      )
+  }
+
+  async function openFile(file: File) {
+    const budget = await readBudgetFile(file)
+    if (!budget) {
+      reportUnreadable('The file did not open', 'Choose a budget file that was downloaded from this planner.')
+      return
+    }
+    if (showQuickStart) focusAfterSwitch.current = 'income-trigger'
+    receiveBudget(budget)
   }
 
   // Decoding takes a moment, so whether there is a budget to protect is checked when it is done
@@ -305,7 +321,7 @@ export function BudgetPlannerForm({ sharedCode, themeToggle }: BudgetPlannerForm
       {!showQuickStart && (
         <div className={`${COLUMN} mb-4 flex flex-wrap items-center justify-end gap-2`}>
           <DownloadPdfButton budgetData={budgetData} />
-          <ShareDialog budgetData={budgetData} />
+          <ShareDialog budgetData={budgetData} onOpenFile={openFile} />
           <ReportBugButton />
           <QuickStartTemplatesDialog onTemplateSelect={replaceWithTemplate} />
           <PreferencesDialog
@@ -375,6 +391,11 @@ export function BudgetPlannerForm({ sharedCode, themeToggle }: BudgetPlannerForm
               >
                 Or start from scratch
               </button>
+            </div>
+            <div className="text-center">
+              <OpenFileButton variant="outline" onFile={openFile}>
+                Open a budget file
+              </OpenFileButton>
             </div>
           </CardContent>
         </Card>

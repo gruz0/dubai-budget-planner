@@ -1,16 +1,24 @@
-import { Check, Copy, Share2 } from 'lucide-react'
+import { Check, Copy, Download, Share2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { BudgetData } from '../lib/budget-calculator'
-import { createShareLink } from '../lib/budget-share'
+import { createBudgetFile, createShareLink } from '../lib/budget-share'
+import { OpenFileButton } from './open-file-button'
 import { Button } from './ui/button'
 import { Checkbox } from './ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog'
 import { Input } from './ui/input'
 import { Label } from './ui/label'
 
-export function ShareDialog({ budgetData }: { budgetData: BudgetData }) {
+interface ShareDialogProps {
+  budgetData: BudgetData
+  onOpenFile: (file: File) => void
+}
+
+export function ShareDialog({ budgetData, onOpenFile }: ShareDialogProps) {
+  const [open, setOpen] = useState(false)
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline" className="cursor-pointer">
           <Share2 className="h-4 w-4" aria-hidden="true" />
@@ -19,16 +27,54 @@ export function ShareDialog({ budgetData }: { budgetData: BudgetData }) {
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Share your budget</DialogTitle>
+          <DialogTitle>Share or save your budget</DialogTitle>
           <DialogDescription>
-            The link holds a copy of your figures as they are now. Anyone who has it can read them. Changes made to the
-            copy do not reach your budget.
+            Both hold a copy of your figures as they are now. Changes made to the copy do not reach your budget.
           </DialogDescription>
         </DialogHeader>
-        <ShareLink budgetData={budgetData} />
+        <section className="space-y-3">
+          <div className="space-y-1">
+            <h3 className="font-medium">Link</h3>
+            <p className="text-muted-foreground text-sm">For someone else. Anyone who has it can read the figures.</p>
+          </div>
+          <ShareLink budgetData={budgetData} />
+        </section>
+        <section className="space-y-3 border-t pt-4">
+          <div className="space-y-1">
+            <h3 className="font-medium">File</h3>
+            <p className="text-muted-foreground text-sm">
+              For you, as a backup or to move to another device. It includes your income.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => downloadBudget(budgetData)} className="cursor-pointer">
+              <Download className="h-4 w-4" aria-hidden="true" />
+              Download file
+            </Button>
+            <OpenFileButton
+              variant="outline"
+              onFile={(file) => {
+                setOpen(false)
+                onOpenFile(file)
+              }}
+            >
+              Open a file
+            </OpenFileButton>
+          </div>
+        </section>
       </DialogContent>
     </Dialog>
   )
+}
+
+function downloadBudget(budgetData: BudgetData) {
+  const url = URL.createObjectURL(createBudgetFile(budgetData))
+  const anchor = document.createElement('a')
+  anchor.href = url
+  // The Swedish locale writes dates as YYYY-MM-DD, in the visitor's own time zone
+  anchor.download = `dubai-budget-${new Date().toLocaleDateString('sv-SE')}.json`
+  anchor.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 type CopyState = 'idle' | 'copied' | 'failed'
@@ -96,11 +142,11 @@ function ShareLink({ budgetData }: { budgetData: BudgetData }) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="share-link">Link</Label>
         <div className="flex gap-2">
           <Input
             ref={input}
             id="share-link"
+            aria-label="Link to your budget"
             readOnly
             value={link}
             onFocus={(event) => event.target.select()}
