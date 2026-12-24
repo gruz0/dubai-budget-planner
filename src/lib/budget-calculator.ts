@@ -1281,6 +1281,37 @@ export function calculateBudget(data: BudgetData): BudgetResults {
   }
 }
 
+/** The same choices as the Number of Cheques field, so that no row comes or goes with the selection. */
+const CHEQUE_COUNTS = [1, 2, 3, 4, 6, 12]
+
+export interface ChequeOption {
+  cheques: number
+  chequeAmount: number
+  /** The visitor's own part, so that it adds up with monthOneCash */
+  upfront: number
+  /** What the sponsor adds on top of `upfront` */
+  sponsorPays: number
+  monthOneCash: number
+}
+
+/** The same budget paid in different numbers of cheques; empty when there is nothing fair to compare. */
+export function compareCheques(data: BudgetData): ChequeOption[] {
+  // "2 cheques from the sponsor" is half a year out of 4 but a whole year out of 2, so the rows would not match
+  const sponsorPaysRent = data.sponsorship?.enabled && (data.sponsorship.rentChequesFromSponsor ?? 0) > 0
+  if (sponsorPaysRent || !(data.rent.annualRent > 0)) return []
+
+  return CHEQUE_COUNTS.map((cheques) => {
+    const { upfront, monthOneCash } = calculateBudget({ ...data, rent: { ...data.rent, numberOfCheques: cheques } })
+    return {
+      cheques,
+      chequeAmount: upfront.rentFirstCheque,
+      upfront: upfront.youPay ?? upfront.total,
+      sponsorPays: upfront.sponsorPay ?? 0,
+      monthOneCash,
+    }
+  })
+}
+
 /** Rule of thumb, not an official limit: above this share of income the rent gets a note. */
 export const HIGH_RENT_SHARE = 40
 

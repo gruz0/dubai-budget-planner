@@ -1,5 +1,6 @@
-import { calculateHousingFee, type RentData, type SponsorshipConfig } from '../lib/budget-calculator'
+import { type BudgetData, calculateHousingFee, type RentData, type SponsorshipConfig } from '../lib/budget-calculator'
 import { formatNumber } from '../lib/format'
+import { ChequeComparison } from './cheque-comparison'
 import { InfoTip } from './info-tip'
 import { SplitButton } from './split-button'
 import { Checkbox } from './ui/checkbox'
@@ -11,12 +12,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 
 interface RentSectionProps {
   data: RentData
+  /** The whole budget, because the cheque comparison shows its totals */
+  budgetData: BudgetData
   onChange: (data: Partial<RentData>) => void
   sponsorship?: SponsorshipConfig
   onSponsorshipChange?: (updates: Partial<SponsorshipConfig>) => void
 }
 
-export function RentSection({ data, onChange, sponsorship, onSponsorshipChange }: RentSectionProps) {
+export function RentSection({ data, budgetData, onChange, sponsorship, onSponsorshipChange }: RentSectionProps) {
   const securityDepositAmount = Math.round(
     data.securityDeposit.type === 'percentage'
       ? data.annualRent * (data.securityDeposit.value / 100)
@@ -89,6 +92,8 @@ export function RentSection({ data, onChange, sponsorship, onSponsorshipChange }
         </div>
       )}
 
+      <ChequeComparison budgetData={budgetData} onSelect={(numberOfCheques) => onChange({ numberOfCheques })} />
+
       <div className="space-y-4">
         <div className="space-y-3">
           <div className="flex items-center gap-1 text-sm font-medium">
@@ -97,8 +102,6 @@ export function RentSection({ data, onChange, sponsorship, onSponsorshipChange }
               <p className="mb-2">Refundable upon moving out (typically 5–10% of annual rent).</p>
               <ul className="text-muted-foreground list-disc space-y-1 pl-4">
                 <li>Most landlords require cheques in advance</li>
-                <li>Fully refundable upon lease completion</li>
-                <li>Fewer cheques typically mean lower rent</li>
                 <li>Used to cover potential damages or unpaid rent</li>
               </ul>
             </InfoTip>
