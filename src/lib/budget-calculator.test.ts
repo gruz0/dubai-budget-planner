@@ -278,13 +278,18 @@ describe('budget templates', () => {
     })
   })
 
-  it('adds up only the appliances that are switched on', () => {
-    const solo = BUDGET_TEMPLATES[0]
-    const { items, totalAmount } = fillFromTemplate(initialBudgetData, solo).appliances
-    const enabled = items.filter((item) => item.enabled)
+  it.each([
+    ['solo-unfurnished', 8950],
+    ['couple-unfurnished', 18050],
+    ['family-2children', 0],
+    ['family-young-children', 18050],
+  ])('%s keeps the full appliance list and adds up AED %i', (id, total) => {
+    const template = BUDGET_TEMPLATES.find((candidate) => candidate.id === id)
+    if (!template) throw new Error(`No starting point ${id}`)
+    const { items, totalAmount } = fillFromTemplate(initialBudgetData, template).appliances
 
-    expect(enabled.length).toBeGreaterThan(0)
-    expect(totalAmount).toBe(enabled.reduce((sum, item) => sum + item.price, 0))
+    expect(items.map((item) => item.id)).toEqual(initialBudgetData.appliances.items.map((item) => item.id))
+    expect(totalAmount).toBe(total)
   })
 })
 

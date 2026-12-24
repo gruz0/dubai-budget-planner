@@ -21,6 +21,7 @@ Append `?template=family-2children` (or another template ID from `src/lib/budget
 | Path | Purpose |
 | --- | --- |
 | `src/lib/budget-calculator.ts` | Types, 2026 assumptions, starting-point templates, and the calculation itself |
+| `src/lib/appliances.ts` | The appliance and furniture list with its prices, and the estimates built from it |
 | `src/lib/initial-budget-data.ts` | The budget a blank planner starts from |
 | `src/lib/budget-storage.ts` | Saving and restoring the budget in the browser's local storage |
 | `src/lib/budget-share.ts` | Packing a budget into a shared link or a file, and checking every field of one that comes in |

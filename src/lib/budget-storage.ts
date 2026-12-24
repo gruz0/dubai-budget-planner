@@ -1,3 +1,4 @@
+import { type AppliancesData, restoreAppliances } from './appliances'
 import type { BudgetData } from './budget-calculator'
 import { initialBudgetData } from './initial-budget-data'
 
@@ -29,6 +30,7 @@ function withDefaults(saved: Record<string, unknown>): BudgetData {
     budgetData.rent = { ...budgetData.rent, ejari: { type: 'centres' } }
   }
   budgetData.utilities = { ...budgetData.utilities, districtCooling: withActivationFee(saved.utilities) }
+  budgetData.appliances = withEveryAppliance(saved.appliances)
   return budgetData
 }
 
@@ -38,6 +40,14 @@ function withActivationFee(utilities: unknown): BudgetData['utilities']['distric
   const defaults = initialBudgetData.utilities.districtCooling
   const saved = isRecord(utilities) && isRecord(utilities.districtCooling) ? utilities.districtCooling : {}
   return { ...defaults, ...(saved.enabled === true && { activationFee: 0 }), ...saved }
+}
+
+function withEveryAppliance(appliances: unknown): AppliancesData {
+  const items = isRecord(appliances) && Array.isArray(appliances.items) ? appliances.items.filter(isRecord) : []
+  return restoreAppliances(({ id, price }) => {
+    const saved = items.find((item) => item.id === id)
+    return saved && { enabled: saved.enabled === true, price: typeof saved.price === 'number' ? saved.price : price }
+  })
 }
 
 export function parseSavedBudget(raw: string | null): SavedBudget | null {

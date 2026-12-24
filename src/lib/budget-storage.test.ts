@@ -66,6 +66,19 @@ describe('parseSavedBudget', () => {
     expect(parseSavedBudget(JSON.stringify({ budgetData }))?.budgetData).toEqual(budgetData)
   })
 
+  it('puts back the appliances an older starting point dropped, and keeps the total', () => {
+    const items = initialBudgetData.appliances.items
+      .filter(({ id }) => id === 'fridge' || id === 'tv')
+      .map((item) => ({ ...item, enabled: item.id === 'fridge', price: 1700 }))
+    const raw = JSON.stringify({ budgetData: { ...initialBudgetData, appliances: { items, totalAmount: 1700 } } })
+    const restored = parseSavedBudget(raw)?.budgetData.appliances
+
+    expect(restored?.items.map(({ id }) => id)).toEqual(initialBudgetData.appliances.items.map(({ id }) => id))
+    expect(restored?.items.filter((item) => item.enabled).map(({ id }) => id)).toEqual(['fridge'])
+    expect(restored?.items.find(({ id }) => id === 'tv')?.price).toBe(1700)
+    expect(restored?.totalAmount).toBe(1700)
+  })
+
   it('does not send the calculation event again for a budget unlocked by an older release', () => {
     const raw = JSON.stringify({ budgetData: initialBudgetData, hasUnlockedSections: true })
 

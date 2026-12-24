@@ -41,6 +41,11 @@ Most Dubai prices have no official list, so many sources below are guides or sho
 
 Shop prices seen in search results, not a full survey: [Sharaf DG](https://uae.sharafdg.com/c/home_appliances/), [Carrefour](https://www.carrefouruae.com/mafuae/en/c/NF4100300), [BuyVerdict](https://buyverdict.ae/best-dishwasher-uae/), [IKEA](https://www.ikea.com/ae/en/cat/wardrobes-19053/), [Home Centre](https://www.homecentre.com/ae/en/c/furniture-diningroom-diningsets). Bed: [Smart Expert Property](https://smartexpertproperty.com/the-ultimate-guide-to-renting-from-a-landlord/), December 2024, from AED 1,500. Split AC with installation: [MAE](https://maetechnicalservices.com/ac-installation-service-cost-dubai/), [Wasleen](https://www.wasleen.com/mep-services/mechanical/air-conditioning-installation).
 
+Cooker with oven, freestanding, 60 cm (AED 1,500, range AED 750–2,600). Prices seen in search results, because the shops block automated reading of their pages:
+
+- Gas: [Super General and Nikai](https://www.amazon.ae/freestanding-cooker/s?k=freestanding+cooker) about AED 750, [Hisense](https://uae.sharafdg.com/product/hisense-free-standing-4-burner-gas-cooker-60cm-stainless-steel-hfg60422rx/) AED 899, [Electrolux](https://uae.sharafdg.com/product/electrolux-ekg613a1ox-cooker/) AED 1,399, [Krome](https://uae.sharafdg.com/product/krome-4-burner-gas-cooker-60x60cm-black-kr-cr6062bo/) AED 1,499, [Bosch](https://uae.sharafdg.com/product/bosch-4-gas-burners-cooker-hga120b51m/) AED 1,661.
+- Ceramic electric: [Krome](https://www.amazon.ae/electric-cooker-60x60/s?k=electric+cooker+60x60) AED 949, [Hisense](https://www.carrefouruae.com/mafuae/en/c/NF4100204) AED 1,499, [Hoover](https://uae.sharafdg.com/product/hoover-4-burners-ceramic-cooker-60cm-black-stainless-hvc-v64e-s/) AED 1,595, [Ariston](https://uae.sharafdg.com/product/ariston-free-standing-4-zone-ceramic-cooker-60cm-inox-black-arr6ev520205xme/) AED 1,699, [Bosch](https://uae.sharafdg.com/product/bosch-4-ceramic-hobs-cooker-hkq38a150m/) AED 2,599.
+
 ## Not confirmed
 
 These kept their earlier values because no good source was found:
