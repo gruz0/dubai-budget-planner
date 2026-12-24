@@ -205,14 +205,17 @@ describe('compareCheques', () => {
     expect(compareCheques(budget())).toEqual([
       { cheques: 1, chequeAmount: 80000, upfront: 90533, sponsorPays: 0, monthOneCash: 91466 },
       { cheques: 2, chequeAmount: 40000, upfront: 50533, sponsorPays: 0, monthOneCash: 51466 },
+      { cheques: 3, chequeAmount: 26667, upfront: 37200, sponsorPays: 0, monthOneCash: 38133 },
       { cheques: 4, chequeAmount: 20000, upfront: 30533, sponsorPays: 0, monthOneCash: 31466 },
+      { cheques: 6, chequeAmount: 13333, upfront: 23866, sponsorPays: 0, monthOneCash: 24799 },
       { cheques: 12, chequeAmount: 6667, upfront: 17200, sponsorPays: 0, monthOneCash: 18133 },
     ])
   })
 
-  it('adds the current choice in order when it is not one of the usual ones', () => {
-    expect(compareCheques(withCheques(3)).map((option) => option.cheques)).toEqual([1, 2, 3, 4, 12])
-    expect(compareCheques(withCheques(6)).map((option) => option.cheques)).toEqual([1, 2, 4, 6, 12])
+  it('keeps the same rows whatever is selected', () => {
+    for (const cheques of [1, 2, 3, 4, 6, 12]) {
+      expect(compareCheques(withCheques(cheques))).toEqual(compareCheques(budget()))
+    }
   })
 
   it('leaves out what the sponsor pays', () => {
@@ -232,7 +235,7 @@ describe('compareCheques', () => {
 
     expect(compareCheques(budget({ rent: { ...initialBudgetData.rent, annualRent: 0 } }))).toEqual([])
     expect(compareCheques(budget({ sponsorship }))).toEqual([])
-    expect(compareCheques(budget({ sponsorship: { ...sponsorship, enabled: false } }))).toHaveLength(4)
+    expect(compareCheques(budget({ sponsorship: { ...sponsorship, enabled: false } }))).toHaveLength(6)
   })
 })
 

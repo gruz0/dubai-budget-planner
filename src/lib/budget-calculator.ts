@@ -1281,8 +1281,8 @@ export function calculateBudget(data: BudgetData): BudgetResults {
   }
 }
 
-/** The cheque counts worth seeing side by side; the visitor's own choice joins them. */
-const COMPARED_CHEQUES = [1, 2, 4, 12]
+/** The same choices as the Number of Cheques field, so that no row comes or goes with the selection. */
+const CHEQUE_COUNTS = [1, 2, 3, 4, 6, 12]
 
 export interface ChequeOption {
   cheques: number
@@ -1300,18 +1300,16 @@ export function compareCheques(data: BudgetData): ChequeOption[] {
   const sponsorPaysRent = data.sponsorship?.enabled && (data.sponsorship.rentChequesFromSponsor ?? 0) > 0
   if (sponsorPaysRent || !(data.rent.annualRent > 0)) return []
 
-  return [...new Set([...COMPARED_CHEQUES, data.rent.numberOfCheques])]
-    .sort((a, b) => a - b)
-    .map((cheques) => {
-      const { upfront, monthOneCash } = calculateBudget({ ...data, rent: { ...data.rent, numberOfCheques: cheques } })
-      return {
-        cheques,
-        chequeAmount: upfront.rentFirstCheque,
-        upfront: upfront.youPay ?? upfront.total,
-        sponsorPays: upfront.sponsorPay ?? 0,
-        monthOneCash,
-      }
-    })
+  return CHEQUE_COUNTS.map((cheques) => {
+    const { upfront, monthOneCash } = calculateBudget({ ...data, rent: { ...data.rent, numberOfCheques: cheques } })
+    return {
+      cheques,
+      chequeAmount: upfront.rentFirstCheque,
+      upfront: upfront.youPay ?? upfront.total,
+      sponsorPays: upfront.sponsorPay ?? 0,
+      monthOneCash,
+    }
+  })
 }
 
 /** Rule of thumb, not an official limit: above this share of income the rent gets a note. */
