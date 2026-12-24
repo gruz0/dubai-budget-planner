@@ -1,12 +1,11 @@
-import { Shield } from 'lucide-react'
 import { calculateHousingFee, type RentData, type SponsorshipConfig } from '../lib/budget-calculator'
 import { formatNumber } from '../lib/format'
-import { clamp } from '../lib/utils'
 import { InfoTip } from './info-tip'
 import { SplitButton } from './split-button'
 import { Checkbox } from './ui/checkbox'
 import { Input } from './ui/input'
 import { Label } from './ui/label'
+import { NumberInput } from './ui/number-input'
 import { RadioGroup, RadioGroupItem } from './ui/radio-group'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
 
@@ -29,12 +28,10 @@ export function RentSection({ data, onChange, sponsorship, onSponsorshipChange }
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div className="space-y-2">
           <Label htmlFor="annual-rent">Annual Rent (AED)</Label>
-          <Input
+          <NumberInput
             id="annual-rent"
-            type="number"
-            placeholder="80,000"
-            value={data.annualRent || ''}
-            onChange={(e) => onChange({ annualRent: Number(e.target.value) })}
+            value={data.annualRent}
+            onValueChange={(value) => onChange({ annualRent: value })}
           />
         </div>
 
@@ -71,25 +68,19 @@ export function RentSection({ data, onChange, sponsorship, onSponsorshipChange }
       </div>
 
       {sponsorship?.enabled && onSponsorshipChange && (
-        <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900">
+        <div className="border-info-border bg-info rounded-lg border p-4">
           <div className="space-y-3">
             <Label htmlFor="sponsor-cheques" className="text-sm font-medium">
               Sponsor Covers Cheques (Optional)
             </Label>
             <p className="text-xs">If your employer pays some or all rent cheques, enter how many</p>
             <div className="flex items-center gap-3">
-              <Input
+              <NumberInput
                 id="sponsor-cheques"
-                type="number"
-                min={0}
+                integer
                 max={data.numberOfCheques}
-                value={sponsorship?.rentChequesFromSponsor || 0}
-                onChange={(e) => {
-                  const value = clamp(Math.floor(Number(e.target.value)), 0, data.numberOfCheques)
-                  onSponsorshipChange({
-                    rentChequesFromSponsor: value,
-                  })
-                }}
+                value={sponsorship.rentChequesFromSponsor ?? 0}
+                onValueChange={(value) => onSponsorshipChange({ rentChequesFromSponsor: value })}
                 className="w-24"
               />
               <span className="text-sm">out of {data.numberOfCheques} cheques</span>
@@ -102,7 +93,7 @@ export function RentSection({ data, onChange, sponsorship, onSponsorshipChange }
         <div className="space-y-3">
           <div className="flex items-center gap-1 text-sm font-medium">
             <span id="security-deposit-label">Security Deposit</span>
-            <InfoTip label="About the security deposit" icon={Shield}>
+            <InfoTip label="About the security deposit">
               <p className="mb-2">Refundable upon moving out (typically 5–10% of annual rent).</p>
               <ul className="text-muted-foreground list-disc space-y-1 pl-4">
                 <li>Most landlords require cheques in advance</li>
@@ -137,18 +128,16 @@ export function RentSection({ data, onChange, sponsorship, onSponsorshipChange }
                   <div className="ml-6 space-y-2">
                     <Label htmlFor="deposit-percentage-input">Security Deposit (%)</Label>
                     <div className="flex items-center space-x-2">
-                      <Input
+                      <NumberInput
                         id="deposit-percentage-input"
-                        type="number"
                         step="0.1"
-                        min="0"
-                        max="100"
-                        value={data.securityDeposit.value || ''}
-                        onChange={(e) =>
+                        max={100}
+                        value={data.securityDeposit.value}
+                        onValueChange={(value) =>
                           onChange({
                             securityDeposit: {
                               ...data.securityDeposit,
-                              value: clamp(Number(e.target.value), 0, 100),
+                              value,
                             },
                           })
                         }
@@ -172,16 +161,14 @@ export function RentSection({ data, onChange, sponsorship, onSponsorshipChange }
                 {data.securityDeposit.type === 'fixed' && (
                   <div className="ml-6 space-y-2">
                     <Label htmlFor="deposit-fixed-input">Security Deposit (AED)</Label>
-                    <Input
+                    <NumberInput
                       id="deposit-fixed-input"
-                      type="number"
-                      placeholder="5,000"
-                      value={data.securityDeposit.value || ''}
-                      onChange={(e) =>
+                      value={data.securityDeposit.value}
+                      onValueChange={(value) =>
                         onChange({
                           securityDeposit: {
                             ...data.securityDeposit,
-                            value: Number(e.target.value),
+                            value,
                           },
                         })
                       }
@@ -193,7 +180,7 @@ export function RentSection({ data, onChange, sponsorship, onSponsorshipChange }
           </div>
 
           {sponsorship?.enabled && onSponsorshipChange && securityDepositAmount > 0 && (
-            <div className="flex flex-col items-center justify-between gap-2 rounded-lg border bg-blue-50 p-3 md:flex-row dark:border-blue-800 dark:bg-blue-900">
+            <div className="border-info-border bg-info flex flex-col items-center justify-between gap-2 rounded-lg border p-3 md:flex-row">
               <span className="text-sm font-medium">Split security deposit payment?</span>
               <SplitButton
                 amount={securityDepositAmount}

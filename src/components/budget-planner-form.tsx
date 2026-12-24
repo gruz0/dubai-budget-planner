@@ -24,7 +24,7 @@ import {
   type SponsorshipConfig,
 } from '../lib/budget-calculator'
 import { clearSavedBudget, DEFAULT_OPEN_SECTIONS, loadSavedBudget, saveBudget } from '../lib/budget-storage'
-import { formatNumber } from '../lib/format'
+import { formatMoney, formatNumber } from '../lib/format'
 import { initialBudgetData } from '../lib/initial-budget-data'
 import { AdPlacementSection } from './ad-placement-section'
 import { AppliancesSection } from './appliances-section'
@@ -327,7 +327,8 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
                       iconColor="text-emerald-600 dark:text-emerald-400"
                     />
                   </AccordionTrigger>
-                  <AccordionContent className="px-4 pb-4 lg:px-6 lg:pb-6">
+                  {/* The trigger has its own id, which Radix does not pass on to the panel it labels */}
+                  <AccordionContent aria-labelledby="income-trigger" className="px-4 pb-4 lg:px-6 lg:pb-6">
                     <IncomeSection data={budgetData.income} onChange={(data) => updateBudgetData('income', data)} />
                   </AccordionContent>
                 </AccordionItem>
@@ -337,7 +338,7 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
                     <SectionHeader
                       icon={Home}
                       title="Rent & Cheques"
-                      hint={`AED ${formatNumber(budgetData.rent.annualRent)}/year`}
+                      hint={`${formatMoney(budgetData.rent.annualRent, budgetData.preferences)}/year`}
                       iconColor="text-blue-600 dark:text-blue-400"
                     />
                   </AccordionTrigger>
@@ -356,7 +357,7 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
                     <SectionHeader
                       icon={ClipboardList}
                       title="Broker Commission"
-                      hint={`AED ${formatNumber(results.upfront.brokerFee)}`}
+                      hint={formatMoney(results.upfront.brokerFee, budgetData.preferences)}
                       iconColor="text-purple-600 dark:text-purple-400"
                     />
                   </AccordionTrigger>
@@ -376,7 +377,7 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
                     <SectionHeader
                       icon={Home}
                       title="Appliances & Furniture"
-                      hint={`AED ${formatNumber(results.upfront.appliances)} one-time`}
+                      hint={`${formatMoney(results.upfront.appliances, budgetData.preferences)} one-time`}
                       iconColor="text-orange-600 dark:text-orange-400"
                     />
                   </AccordionTrigger>
@@ -393,7 +394,7 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
                     <SectionHeader
                       icon={Zap}
                       title="Utilities & Services"
-                      hint={`AED ${formatNumber(results.monthly.utilities)}/month`}
+                      hint={`${formatMoney(results.monthly.utilities, budgetData.preferences)}/month`}
                       iconColor="text-yellow-600 dark:text-yellow-400"
                     />
                   </AccordionTrigger>
@@ -431,7 +432,7 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
                     <SectionHeader
                       icon={Car}
                       title="Transport"
-                      hint={`AED ${formatNumber(results.monthly.transport)}/month`}
+                      hint={`${formatMoney(results.monthly.transport, budgetData.preferences)}/month`}
                       iconColor="text-indigo-600 dark:text-indigo-400"
                     />
                   </AccordionTrigger>
@@ -449,7 +450,7 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
                       <SectionHeader
                         icon={UtensilsCrossed}
                         title="Food & Groceries"
-                        hint={`AED ${formatNumber(budgetData.food.monthlyAmount)}/month`}
+                        hint={`${formatMoney(budgetData.food.monthlyAmount, budgetData.preferences)}/month`}
                         iconColor="text-red-600 dark:text-red-400"
                       />
                     </AccordionTrigger>
@@ -469,7 +470,7 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
                       <SectionHeader
                         icon={Smartphone}
                         title="Extra Recurring Expenses"
-                        hint={`AED ${formatNumber(results.monthly.extras)}/month`}
+                        hint={`${formatMoney(results.monthly.extras, budgetData.preferences)}/month`}
                         iconColor="text-cyan-600 dark:text-cyan-400"
                       />
                     </AccordionTrigger>
@@ -485,7 +486,7 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
                       <SectionHeader
                         icon={Package}
                         title="Moving Services"
-                        hint={`AED ${formatNumber(budgetData.movingServices.amount)} one-time`}
+                        hint={`${formatMoney(budgetData.movingServices.amount, budgetData.preferences)} one-time`}
                         iconColor="text-teal-600 dark:text-teal-400"
                       />
                     </AccordionTrigger>
@@ -503,7 +504,7 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
                     <SectionHeader
                       icon={Plane}
                       title="Relocation Services"
-                      hint={`AED ${formatNumber(results.upfront.relocationServices)} one-time`}
+                      hint={`${formatMoney(results.upfront.relocationServices, budgetData.preferences)} one-time`}
                       iconColor="text-sky-600 dark:text-sky-400"
                     />
                   </AccordionTrigger>
@@ -552,7 +553,7 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
             <CardHeader className="px-4">
               <CardTitle className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 text-base lg:text-lg">
-                  <Calendar className="h-5 w-5 text-green-600" aria-hidden="true" />
+                  <Calendar className="h-5 w-5 text-green-600 dark:text-green-400" aria-hidden="true" />
                   Yearly Calendar
                 </h2>
                 <Input

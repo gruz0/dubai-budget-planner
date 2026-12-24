@@ -117,7 +117,7 @@ export function UpfrontPaymentsWidget({
       {expanded && (
         <CardContent className="space-y-3 px-4 pb-2 text-sm tabular-nums">
           {sponsorshipEnabled && sponsorCoversSomething && (
-            <div className="mb-3 flex items-center space-x-2 rounded-lg border border-blue-200 bg-blue-50 p-2 dark:border-blue-800 dark:bg-blue-900">
+            <div className="border-info-border bg-info mb-3 flex items-center space-x-2 rounded-lg border p-2">
               <Checkbox
                 id={splitSummaryId}
                 checked={showSplitSummary}

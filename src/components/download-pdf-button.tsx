@@ -32,7 +32,7 @@ export function DownloadPdfButton({ budgetData }: { budgetData: BudgetData }) {
   return (
     <Button onClick={handlePdfDownload} className="flex cursor-pointer items-center gap-2" variant="default">
       <Download className="h-4 w-4" />
-      <span className="sr-only md:not-sr-only">PDF</span>
+      PDF
     </Button>
   )
 }

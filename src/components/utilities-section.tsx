@@ -1,11 +1,10 @@
-import { Shield } from 'lucide-react'
 import type { SponsorshipConfig, UtilitiesData } from '../lib/budget-calculator'
 import { InfoTip } from './info-tip'
 import { SplitButton } from './split-button'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import { Checkbox } from './ui/checkbox'
-import { Input } from './ui/input'
 import { Label } from './ui/label'
+import { NumberInput } from './ui/number-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
 
 interface UtilitiesSectionProps {
@@ -55,17 +54,14 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
               <div className="space-y-2">
                 <div className="flex items-center gap-1">
                   <Label htmlFor="dewa-deposit">Security Deposit (AED)</Label>
-                  <InfoTip label="About the DEWA deposit" icon={Shield}>
-                    Refundable upon moving out
-                  </InfoTip>
+                  <InfoTip label="About the DEWA deposit">Refundable upon moving out</InfoTip>
                 </div>
-                <Input
+                <NumberInput
                   id="dewa-deposit"
-                  type="number"
-                  value={data.dewa.deposit || ''}
-                  onChange={(e) =>
+                  value={data.dewa.deposit}
+                  onValueChange={(value) =>
                     onChange({
-                      dewa: { ...data.dewa, deposit: Number(e.target.value) },
+                      dewa: { ...data.dewa, deposit: value },
                     })
                   }
                 />
@@ -74,15 +70,14 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
 
               <div className="space-y-2">
                 <Label htmlFor="dewa-monthly">Monthly Usage Estimate (AED)</Label>
-                <Input
+                <NumberInput
                   id="dewa-monthly"
-                  type="number"
-                  value={data.dewa.monthlyUsage || ''}
-                  onChange={(e) =>
+                  value={data.dewa.monthlyUsage}
+                  onValueChange={(value) =>
                     onChange({
                       dewa: {
                         ...data.dewa,
-                        monthlyUsage: Number(e.target.value),
+                        monthlyUsage: value,
                       },
                     })
                   }
@@ -94,7 +89,7 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
             </div>
 
             {sponsorship?.enabled && onSponsorshipChange && data.dewa.deposit > 0 && (
-              <div className="flex flex-col items-center justify-between gap-2 rounded-lg border bg-blue-50 p-3 md:flex-row dark:border-blue-800 dark:bg-blue-900">
+              <div className="border-info-border bg-info flex flex-col items-center justify-between gap-2 rounded-lg border p-3 md:flex-row">
                 <span className="text-sm font-medium">Split DEWA deposit payment?</span>
                 <SplitButton
                   amount={data.dewa.deposit}
@@ -146,19 +141,16 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
               <div className="space-y-2">
                 <div className="flex items-center gap-1">
                   <Label htmlFor="cooling-deposit">Security Deposit (AED)</Label>
-                  <InfoTip label="About the cooling deposit" icon={Shield}>
-                    Refundable upon moving out, less the final bill
-                  </InfoTip>
+                  <InfoTip label="About the cooling deposit">Refundable upon moving out, less the final bill</InfoTip>
                 </div>
-                <Input
+                <NumberInput
                   id="cooling-deposit"
-                  type="number"
-                  value={data.districtCooling.deposit || ''}
-                  onChange={(e) =>
+                  value={data.districtCooling.deposit}
+                  onValueChange={(value) =>
                     onChange({
                       districtCooling: {
                         ...data.districtCooling,
-                        deposit: Number(e.target.value),
+                        deposit: value,
                       },
                     })
                   }
@@ -173,15 +165,14 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
                   <Label htmlFor="cooling-activation">Activation Fee (AED)</Label>
                   <InfoTip label="About the cooling activation fee">One-time charge, not refundable</InfoTip>
                 </div>
-                <Input
+                <NumberInput
                   id="cooling-activation"
-                  type="number"
-                  value={data.districtCooling.activationFee || ''}
-                  onChange={(e) =>
+                  value={data.districtCooling.activationFee}
+                  onValueChange={(value) =>
                     onChange({
                       districtCooling: {
                         ...data.districtCooling,
-                        activationFee: Number(e.target.value),
+                        activationFee: value,
                       },
                     })
                   }
@@ -193,15 +184,14 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
 
               <div className="space-y-2">
                 <Label htmlFor="cooling-monthly">Monthly Amount (AED)</Label>
-                <Input
+                <NumberInput
                   id="cooling-monthly"
-                  type="number"
-                  value={data.districtCooling.monthlyAmount || ''}
-                  onChange={(e) =>
+                  value={data.districtCooling.monthlyAmount}
+                  onValueChange={(value) =>
                     onChange({
                       districtCooling: {
                         ...data.districtCooling,
-                        monthlyAmount: Number(e.target.value),
+                        monthlyAmount: value,
                       },
                     })
                   }
@@ -272,15 +262,14 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
 
               <div className="space-y-2">
                 <Label htmlFor="internet-monthly">Monthly Amount (AED)</Label>
-                <Input
+                <NumberInput
                   id="internet-monthly"
-                  type="number"
-                  value={data.internet.monthlyAmount || ''}
-                  onChange={(e) =>
+                  value={data.internet.monthlyAmount}
+                  onValueChange={(value) =>
                     onChange({
                       internet: {
                         ...data.internet,
-                        monthlyAmount: Number(e.target.value),
+                        monthlyAmount: value,
                       },
                     })
                   }
@@ -321,18 +310,14 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
               <div className="space-y-2">
                 <div className="flex items-center gap-1">
                   <Label htmlFor="gas-deposit">Security Deposit (AED)</Label>
-                  <InfoTip label="About the gas deposit" icon={Shield}>
-                    Refundable upon moving out
-                  </InfoTip>
+                  <InfoTip label="About the gas deposit">Refundable upon moving out</InfoTip>
                 </div>
-                <Input
+                <NumberInput
                   id="gas-deposit"
-                  type="number"
-                  placeholder="750"
-                  value={data.gas.deposit || ''}
-                  onChange={(e) =>
+                  value={data.gas.deposit}
+                  onValueChange={(value) =>
                     onChange({
-                      gas: { ...data.gas, deposit: Number(e.target.value) },
+                      gas: { ...data.gas, deposit: value },
                     })
                   }
                 />
@@ -343,16 +328,14 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
 
               <div className="space-y-2">
                 <Label htmlFor="gas-monthly">Monthly Amount (AED)</Label>
-                <Input
+                <NumberInput
                   id="gas-monthly"
-                  type="number"
-                  placeholder="30"
-                  value={data.gas.monthlyAmount || ''}
-                  onChange={(e) =>
+                  value={data.gas.monthlyAmount}
+                  onValueChange={(value) =>
                     onChange({
                       gas: {
                         ...data.gas,
-                        monthlyAmount: Number(e.target.value),
+                        monthlyAmount: value,
                       },
                     })
                   }

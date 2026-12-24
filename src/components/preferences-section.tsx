@@ -44,7 +44,7 @@ export function PreferencesSection({ data, onChange, sponsored, onSponsoredChang
       {/* Currency Selection */}
       <div className="space-y-3">
         <p id="currency-label" className="text-sm font-medium md:text-base">
-          Display Currency
+          Display currency
         </p>
         <p className="text-muted-foreground text-sm">Choose how amounts are displayed.</p>
         {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would restyle a plain button row */}
@@ -99,7 +99,7 @@ export function PreferencesSection({ data, onChange, sponsored, onSponsoredChang
       {/* Optional Sections */}
       <div className="space-y-3">
         <div className="space-y-1">
-          <p className="text-sm font-medium md:text-base">Optional Sections</p>
+          <p className="text-sm font-medium md:text-base">Optional sections</p>
           <p className="text-muted-foreground text-sm">Show or hide additional budget sections.</p>
         </div>
 

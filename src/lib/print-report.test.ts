@@ -65,7 +65,7 @@ describe('generatePrintHTML', () => {
     const deposits = report.slice(report.indexOf('<h2>Refundable Deposits</h2>'))
 
     expect(report).toContain('Cooling activation:')
-    expect(deposits).toContain('<strong>District Cooling Deposit</strong>, claim from Dec 18, 2027')
+    expect(deposits).toContain('<strong>District cooling deposit</strong>, claim from Dec 18, 2027')
     expect(deposits).toContain('AED 8,000')
   })
 

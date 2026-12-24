@@ -2,10 +2,9 @@ import { Split, X } from 'lucide-react'
 import { useState } from 'react'
 import type { SplitRule } from '../lib/budget-calculator'
 import { formatNumber } from '../lib/format'
-import { clamp } from '../lib/utils'
 import { Button } from './ui/button'
-import { Input } from './ui/input'
 import { Label } from './ui/label'
+import { NumberInput } from './ui/number-input'
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
 import { RadioGroup, RadioGroupItem } from './ui/radio-group'
 import { Slider } from './ui/slider'
@@ -18,25 +17,33 @@ interface SplitButtonProps {
   currency?: string
 }
 
+type SplitMode = 'you' | 'sponsor' | 'split'
+
+function getSplitMode(rule?: SplitRule): SplitMode {
+  if (!rule) return 'you'
+  return rule.type === 'percentage' && rule.value === 100 ? 'sponsor' : 'split'
+}
+
 export function SplitButton({ amount, currentRule, onChange, label = 'expense', currency = 'AED' }: SplitButtonProps) {
   const [open, setOpen] = useState(false)
-  const [splitMode, setSplitMode] = useState<'you' | 'sponsor' | 'split'>(
-    currentRule ? (currentRule.type === 'percentage' && currentRule.value === 100 ? 'sponsor' : 'split') : 'you',
-  )
-  const [splitType, setSplitType] = useState<'percentage' | 'fixed'>(currentRule?.type || 'percentage')
-  const [splitValue, setSplitValue] = useState<number>(currentRule?.value || 50)
+  const [splitMode, setSplitMode] = useState<SplitMode>('you')
+  const [splitType, setSplitType] = useState<SplitRule['type']>('percentage')
+  const [splitValue, setSplitValue] = useState(50)
+
+  // Every opening starts from the rule in use, so a choice that was never applied is not shown as one
+  function handleOpenChange(nextOpen: boolean) {
+    if (nextOpen) {
+      setSplitMode(getSplitMode(currentRule))
+      setSplitType(currentRule?.type ?? 'percentage')
+      setSplitValue(currentRule?.value ?? 50)
+    }
+    setOpen(nextOpen)
+  }
 
   function getSplitLabel() {
-    if (!currentRule) return 'You pay 100%'
-
-    if (currentRule.type === 'percentage') {
-      if (currentRule.value === 100) return 'Sponsor pays'
-      if (currentRule.value === 0) return 'You pay 100%'
-      return `Split ${currentRule.value}/${100 - currentRule.value}`
-    } else {
-      const sponsorAmount = Math.min(currentRule.value, amount)
-      return `Split ${currency} ${formatNumber(sponsorAmount)}`
-    }
+    if (!currentRule || currentRule.value === 0) return 'You pay 100%'
+    if (currentRule.type === 'percentage') return `Sponsor pays ${currentRule.value}%`
+    return `Sponsor pays ${currency} ${formatNumber(Math.min(currentRule.value, amount))}`
   }
 
   function handleApply() {
@@ -51,8 +58,6 @@ export function SplitButton({ amount, currentRule, onChange, label = 'expense', 
   }
 
   function handleClear() {
-    setSplitMode('you')
-    setSplitValue(50)
     onChange(undefined)
     setOpen(false)
   }
@@ -78,7 +83,7 @@ export function SplitButton({ amount, currentRule, onChange, label = 'expense', 
   const preview = getPreviewAmounts()
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
         <Button
           variant={currentRule ? 'secondary' : 'default'}
@@ -167,14 +172,7 @@ export function SplitButton({ amount, currentRule, onChange, label = 'expense', 
               ) : (
                 <div className="space-y-2">
                   <Label htmlFor="split-fixed-amount">Sponsor pays (in {currency})</Label>
-                  <Input
-                    id="split-fixed-amount"
-                    type="number"
-                    value={splitValue}
-                    onChange={(e) => setSplitValue(clamp(Number(e.target.value), 0, amount))}
-                    min={0}
-                    max={amount}
-                  />
+                  <NumberInput id="split-fixed-amount" value={splitValue} onValueChange={setSplitValue} max={amount} />
                 </div>
               )}
             </div>

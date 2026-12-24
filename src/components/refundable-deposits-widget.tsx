@@ -33,7 +33,7 @@ export function RefundableDepositsWidget({ results, preferences, rentStartDate }
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1">
                       <span className="text-sm font-medium">{deposit.name}</span>
-                      <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">{deposit.description}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{deposit.description}</p>
                     </div>
                     <span className="shrink-0 text-sm font-bold whitespace-nowrap text-green-700 dark:text-green-400">
                       {formatMoney(deposit.amount, preferences)}
@@ -44,7 +44,7 @@ export function RefundableDepositsWidget({ results, preferences, rentStartDate }
                       How to claim it
                       {deposit.claimFrom && `, from ${formatDate(deposit.claimFrom)}`}
                     </summary>
-                    <ol className="mt-1 list-decimal space-y-1 pl-5 text-gray-600 dark:text-gray-400">
+                    <ol className="mt-1 list-decimal space-y-1 pl-5 text-muted-foreground">
                       {deposit.steps.map((step) => (
                         <li key={step}>{step}</li>
                       ))}
@@ -54,7 +54,7 @@ export function RefundableDepositsWidget({ results, preferences, rentStartDate }
                 </div>
               ))}
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold">Total Refundable:</span>
+                <span className="text-sm font-bold">Total refundable:</span>
                 <span className="text-sm font-bold text-green-700 dark:text-green-400 md:text-base">
                   {formatMoney(
                     deposits.reduce((sum, { amount }) => sum + amount, 0),
@@ -62,12 +62,10 @@ export function RefundableDepositsWidget({ results, preferences, rentStartDate }
                   )}
                 </span>
               </div>
-              {rentStartDate && (
-                <p className="text-xs text-gray-600 dark:text-gray-400">Dates assume a one-year lease.</p>
-              )}
+              {rentStartDate && <p className="text-xs text-muted-foreground">Dates assume a one-year lease.</p>}
             </div>
           ) : (
-            <p className="text-sm text-gray-600 dark:text-gray-400">
+            <p className="text-sm text-muted-foreground">
               No refundable deposits yet. Add a security deposit, or turn on DEWA under Utilities & Services.
             </p>
           )}

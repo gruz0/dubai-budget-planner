@@ -244,25 +244,25 @@ export function ImportantTasksWidget({ results, budgetData, preferences, rentSta
 
                   switch (task.type) {
                     case 'moving_out':
-                      return <Home className="h-4 w-4 text-red-600" />
+                      return <Home className="h-4 w-4 text-red-600 dark:text-red-400" />
                     case 'internet_disconnection':
-                      return <Wifi className="h-4 w-4 text-orange-600" />
+                      return <Wifi className="h-4 w-4 text-orange-600 dark:text-orange-400" />
                     case 'lease_decision':
-                      return <AlertTriangle className="h-4 w-4 text-yellow-600" />
+                      return <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-400" />
                     case 'deposit_return':
-                      return <Shield className="h-4 w-4 text-blue-600" />
+                      return <Shield className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                     case 'clearance_certificate':
-                      return <FileText className="h-4 w-4 text-purple-600" />
+                      return <FileText className="h-4 w-4 text-purple-600 dark:text-purple-400" />
                     case 'cleaning_repairs':
-                      return <Sparkles className="h-4 w-4 text-cyan-600" />
+                      return <Sparkles className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
                     case 'final_inspection':
-                      return <ClipboardCheck className="h-4 w-4 text-indigo-600" />
+                      return <ClipboardCheck className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                     case 'key_return':
-                      return <Key className="h-4 w-4 text-amber-600" />
+                      return <Key className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                     case 'district_cooling_clearance':
-                      return <Snowflake className="h-4 w-4 text-sky-600" />
+                      return <Snowflake className="h-4 w-4 text-sky-600 dark:text-sky-400" />
                     default:
-                      return <Clock className="h-4 w-4 text-gray-600" />
+                      return <Clock className="text-muted-foreground h-4 w-4" />
                   }
                 }
 

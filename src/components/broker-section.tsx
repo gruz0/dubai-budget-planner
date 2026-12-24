@@ -1,10 +1,9 @@
 import { type BrokerData, calculateBrokerFee, type SponsorshipConfig } from '../lib/budget-calculator'
 import { formatNumber } from '../lib/format'
-import { clamp } from '../lib/utils'
 import { InfoTip } from './info-tip'
 import { SplitButton } from './split-button'
-import { Input } from './ui/input'
 import { Label } from './ui/label'
+import { NumberInput } from './ui/number-input'
 import { RadioGroup, RadioGroupItem } from './ui/radio-group'
 
 interface BrokerSectionProps {
@@ -49,14 +48,12 @@ export function BrokerSection({ data, annualRent, onChange, sponsorship, onSpons
               <div className="ml-6 space-y-2">
                 <Label htmlFor="broker-percentage-input">Broker Commission (%)</Label>
                 <div className="flex items-center space-x-2">
-                  <Input
+                  <NumberInput
                     id="broker-percentage-input"
-                    type="number"
                     step="0.1"
-                    min="0"
-                    max="100"
-                    value={data.percentage || ''}
-                    onChange={(e) => onChange({ percentage: clamp(Number(e.target.value), 0, 100) })}
+                    max={100}
+                    value={data.percentage}
+                    onValueChange={(value) => onChange({ percentage: value })}
                     className="w-24"
                   />
                   <span className="text-muted-foreground text-sm">%</span>
@@ -75,12 +72,10 @@ export function BrokerSection({ data, annualRent, onChange, sponsorship, onSpons
             {data.type === 'fixed' && (
               <div className="ml-6 space-y-2">
                 <Label htmlFor="broker-fixed-input">Broker Commission (AED, incl. VAT)</Label>
-                <Input
+                <NumberInput
                   id="broker-fixed-input"
-                  type="number"
-                  placeholder="4,000"
-                  value={data.fixedAmount || ''}
-                  onChange={(e) => onChange({ fixedAmount: Number(e.target.value) })}
+                  value={data.fixedAmount}
+                  onValueChange={(value) => onChange({ fixedAmount: value })}
                 />
               </div>
             )}
@@ -89,7 +84,7 @@ export function BrokerSection({ data, annualRent, onChange, sponsorship, onSpons
       </div>
 
       {sponsorship?.enabled && onSponsorshipChange && calculatedFee > 0 && (
-        <div className="flex flex-col items-center justify-between gap-2 rounded-lg border bg-blue-50 p-3 md:flex-row dark:border-blue-800 dark:bg-blue-900">
+        <div className="border-info-border bg-info flex flex-col items-center justify-between gap-2 rounded-lg border p-3 md:flex-row">
           <span className="text-sm font-medium">Split broker commission payment?</span>
           <SplitButton
             amount={calculatedFee}

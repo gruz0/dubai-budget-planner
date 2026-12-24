@@ -22,7 +22,7 @@ const LEAD_DAYS: Record<DepositId, number> = {
 
 const DEPOSITS: Record<DepositId, Pick<RefundableDeposit, 'name' | 'description' | 'steps'>> = {
   landlord: {
-    name: 'Apartment Security Deposit',
+    name: 'Apartment security deposit',
     description: 'Held by the landlord, who can deduct unpaid bills and damage beyond normal wear',
     steps: [
       'Settle the final DEWA, cooling and gas bills, and keep the clearance certificates.',
@@ -33,7 +33,7 @@ const DEPOSITS: Record<DepositId, Pick<RefundableDeposit, 'name' | 'description'
   // https://dewa.gov.ae/en/about-us/service-guide/consumer-services/move-out (checked December 2026)
   // The closing fee is AED 125 for small meters or AED 300 for large ones, plus 10 knowledge and 10 innovation
   dewa: {
-    name: 'DEWA Security Deposit',
+    name: 'DEWA security deposit',
     description: 'Refunded when you close the account, less the final bill',
     steps: [
       'Pay any outstanding DEWA bills. Closing the account costs AED 145 for a flat or AED 320 for a villa.',
@@ -44,7 +44,7 @@ const DEPOSITS: Record<DepositId, Pick<RefundableDeposit, 'name' | 'description'
   },
   // https://www.emicool.com/customers and https://aquacool.me/faqs/ (checked December 2026)
   cooling: {
-    name: 'District Cooling Deposit',
+    name: 'District cooling deposit',
     description: 'Refunded when you close the account, less the final bill. The activation fee is not refunded',
     steps: [
       'Pay the cooling invoices you have received so far.',
@@ -53,7 +53,7 @@ const DEPOSITS: Record<DepositId, Pick<RefundableDeposit, 'name' | 'description'
     ],
   },
   gas: {
-    name: 'Gas Security Deposit',
+    name: 'Gas security deposit',
     description: 'Refunded when you close the account. The connection fee is not refunded',
     steps: [
       'Ask the gas supplier to close the account, and how it pays the deposit back.',
