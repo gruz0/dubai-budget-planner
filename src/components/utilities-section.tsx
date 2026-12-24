@@ -14,11 +14,12 @@ interface UtilitiesSectionProps {
   onSponsorshipChange?: (updates: Partial<SponsorshipConfig>) => void
 }
 
-// Internet provider pricing constants
+// With 5% VAT and after any opening offer. The low end is 5G home wireless (a yearly plan at Virgin),
+// the high end 1 Gbps fibre (the monthly plan at Virgin)
 const INTERNET_PROVIDERS = {
-  du: { min: 270, max: 350, label: 'du (AED 270–350/month)' },
-  etisalat: { min: 280, max: 380, label: 'Etisalat (AED 280–380/month)' },
-  virgin: { min: 250, max: 320, label: 'Virgin Mobile (AED 250–320/month)' },
+  du: { min: 240, max: 450, label: 'du (AED 240–450/month)' },
+  etisalat: { min: 240, max: 450, label: 'Etisalat (AED 240–450/month)' },
+  virgin: { min: 175, max: 265, label: 'Virgin Mobile (AED 175–265/month)' },
 } as const
 
 export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipChange }: UtilitiesSectionProps) {
@@ -83,7 +84,8 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
                   }
                 />
                 <p className="text-muted-foreground text-xs">
-                  Typical: AED 400–800/month (varies by usage). Excludes the housing fee, set under Rent & Cheques.
+                  Typical: studio AED 300–500, 1 bedroom AED 350–850, 2 bedrooms AED 700–1,200, highest in summer.
+                  Excludes the housing fee, set under Rent & Cheques.
                 </p>
               </div>
             </div>

@@ -38,7 +38,7 @@ export function ExtrasSection({ data, onChange }: ExtrasSectionProps) {
             </InfoTip>
           </div>
           <NumberInput id="gym" value={data.gym} onValueChange={(value) => onChange({ gym: value })} />
-          <p className="text-muted-foreground text-xs">Range: AED 200–800</p>
+          <p className="text-muted-foreground text-xs">Typical: AED 200–1,000</p>
         </div>
 
         <div className="space-y-2">

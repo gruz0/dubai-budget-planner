@@ -1,4 +1,4 @@
-import { getPublicTransportCost, type TransportData } from '../lib/budget-calculator'
+import { ASSUMPTIONS, getPublicTransportCost, PRICES_CHECKED, type TransportData } from '../lib/budget-calculator'
 import { formatNumber } from '../lib/format'
 import { InfoTip } from './info-tip'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
@@ -33,23 +33,26 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
     {
       value: 'economy',
       label: 'Economy (Nissan Sunny, etc.)',
-      cost: '1,400–1,800',
+      cost: '1,100–1,800',
+      typical: 1500,
     },
     {
       value: 'sedan',
       label: 'Sedan (Corolla, Altima, etc.)',
-      cost: '1,800–2,800',
+      cost: '1,700–2,400',
+      typical: 2000,
     },
-    { value: 'suv', label: 'SUV (Prado, Pajero, etc.)', cost: '2,500–4,000' },
+    { value: 'suv', label: 'SUV (Kia Sportage, Mazda CX-5, etc.)', cost: '2,300–2,900', typical: 2700 },
     {
       value: 'luxury',
-      label: 'Luxury (BMW, Mercedes, etc.)',
-      cost: '4,000–6,000+',
+      label: 'Luxury (Audi, Lexus, etc.)',
+      cost: '4,500–13,000+',
+      typical: 6000,
     },
   ]
 
-  const fuelCost = (data.carRental.fuelKmPerMonth / 15) * 2.6 // Assuming 15km/L, 2.6 AED/L
-  const salikCost = data.carRental.salikCrossings * 6
+  const fuelCost = (data.carRental.fuelKmPerMonth / ASSUMPTIONS.fuelKmPerL) * ASSUMPTIONS.fuelPricePerL
+  const salikCost = data.carRental.salikCrossings * ASSUMPTIONS.salikPerCrossing
 
   return (
     <div className="space-y-6">
@@ -93,19 +96,11 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
                 value={data.carRental.category}
                 onValueChange={(value) => {
                   const category = carCategories.find((c) => c.value === value)
-                  const baseCost =
-                    category?.value === 'economy'
-                      ? 1400
-                      : category?.value === 'sedan'
-                        ? 1800
-                        : category?.value === 'suv'
-                          ? 2500
-                          : 5000
                   onChange({
                     carRental: {
                       ...data.carRental,
                       category: value,
-                      monthlyAmount: baseCost,
+                      monthlyAmount: category?.typical ?? data.carRental.monthlyAmount,
                     },
                   })
                 }}
@@ -155,7 +150,9 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
                     })
                   }
                 />
-                <p className="text-muted-foreground text-xs">AED 6 per crossing</p>
+                <p className="text-muted-foreground text-xs">
+                  AED 6.30 per crossing at peak times, with VAT. Off-peak is AED 4.20
+                </p>
               </div>
 
               <div className="space-y-2">
@@ -172,7 +169,10 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
                     })
                   }
                 />
-                <p className="text-muted-foreground text-xs">Fuel at about AED 2.6 per litre</p>
+                <p className="text-muted-foreground text-xs">
+                  Fuel at AED {ASSUMPTIONS.fuelPricePerL} per litre (Special 95, {PRICES_CHECKED}). The price changes
+                  monthly
+                </p>
               </div>
             </div>
 

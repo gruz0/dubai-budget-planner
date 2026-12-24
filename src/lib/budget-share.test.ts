@@ -135,7 +135,9 @@ describe('opening a link that cannot be trusted', () => {
     expect(shared.extras.customSpending).toEqual([
       { id: 'shared-0', category: 'Other', monthlyAmount: 0, isCustom: false },
     ])
-    expect(shared.appliances.items.map(({ id, price }) => [id, price])).toEqual([['fridge', 2500]])
+    expect(shared.appliances.items.map(({ id, price }) => [id, price])).toEqual([
+      ['fridge', initialBudgetData.appliances.items[0].price],
+    ])
     expect(generatePrintHTML(shared, calculateBudget(shared))).not.toContain('<img')
   })
 })
