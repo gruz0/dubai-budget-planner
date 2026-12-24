@@ -2,145 +2,25 @@ import { ChevronRight } from 'lucide-react'
 import { useCallback, useMemo } from 'react'
 import type { BudgetData, BudgetResults } from '../lib/budget-calculator'
 import { formatMoney } from '../lib/format'
-import { monthLabel } from '../lib/utils'
+import { getCalendarNotes, getYearlyExpenses, type MonthlyExpense } from '../lib/yearly-calendar'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table'
 
 interface YearlyCalendarProps {
   budgetData: BudgetData
   results: BudgetResults
-  rentStartDate: string
 }
 
 type ExpenseKey = Exclude<keyof MonthlyExpense, 'month' | 'monthIndex' | 'isBigPaymentMonth'>
 
-interface MonthlyExpense {
-  month: string
-  monthIndex: number
-  rentCheque: number
-  housingFee: number
-  dewa: number
-  districtCooling: number
-  internet: number
-  gas: number
-  transport: number
-  food: number
-  schooling: number
-  extras: number
-  oneTimeExpenses: number
-  total: number
-  isBigPaymentMonth: boolean
-}
-
-export function YearlyCalendar({ budgetData, results, rentStartDate }: YearlyCalendarProps) {
+export function YearlyCalendar({ budgetData, results }: YearlyCalendarProps) {
   const formatCurrency = useCallback(
     (amount: number) => formatMoney(amount, budgetData.preferences),
     [budgetData.preferences],
   )
 
-  // Generate 12 months starting from rent start date
-  const generateYearlyExpenses = useCallback((): MonthlyExpense[] => {
-    if (!rentStartDate) return []
+  const yearlyExpenses = useMemo(() => getYearlyExpenses(budgetData, results), [budgetData, results])
 
-    const months: MonthlyExpense[] = []
-
-    for (let i = 0; i < 12; i++) {
-      // Calculate rent cheque for this month
-      const chequeAmount = budgetData.rent.annualRent / budgetData.rent.numberOfCheques
-      const isRentChequeMonth = i % (12 / budgetData.rent.numberOfCheques) === 0
-
-      // One-time expenses in first month
-      const oneTimeExpenses =
-        i === 0
-          ? results.upfront.brokerFee +
-            results.upfront.securityDeposit +
-            results.upfront.dewaDeposit +
-            results.upfront.dewaConnection +
-            results.upfront.coolingDeposit +
-            results.upfront.coolingActivation +
-            results.upfront.gasDeposit +
-            results.upfront.ejari +
-            results.upfront.appliances +
-            results.upfront.movingServices +
-            results.upfront.relocationServices
-          : 0
-
-      const monthlyExpense: MonthlyExpense = {
-        month: monthLabel(rentStartDate, i),
-        monthIndex: i,
-        rentCheque: isRentChequeMonth ? chequeAmount : 0,
-        housingFee: results.monthly.housingFee,
-        dewa: budgetData.utilities.dewa.enabled ? budgetData.utilities.dewa.monthlyUsage : 0,
-        districtCooling: budgetData.utilities.districtCooling.enabled
-          ? budgetData.utilities.districtCooling.monthlyAmount
-          : 0,
-        internet: budgetData.utilities.internet.enabled ? budgetData.utilities.internet.monthlyAmount : 0,
-        gas: budgetData.utilities.gas.enabled ? budgetData.utilities.gas.monthlyAmount : 0,
-        transport: results.monthly.transport,
-        food: results.monthly.food,
-        schooling: results.monthly.schooling,
-        extras: results.monthly.extras,
-        oneTimeExpenses,
-        total: 0,
-        isBigPaymentMonth: false,
-      }
-
-      // Calculate total
-      monthlyExpense.total =
-        monthlyExpense.rentCheque +
-        monthlyExpense.housingFee +
-        monthlyExpense.dewa +
-        monthlyExpense.districtCooling +
-        monthlyExpense.internet +
-        monthlyExpense.gas +
-        monthlyExpense.transport +
-        monthlyExpense.food +
-        monthlyExpense.schooling +
-        monthlyExpense.extras +
-        monthlyExpense.oneTimeExpenses
-
-      months.push(monthlyExpense)
-    }
-
-    // Mark big payment months (those significantly above average)
-    const averageMonthly = months.reduce((sum, m) => sum + m.total, 0) / 12
-    const threshold = averageMonthly * 1.5
-
-    months.forEach((month) => {
-      month.isBigPaymentMonth = month.total > threshold
-    })
-
-    return months
-  }, [
-    rentStartDate,
-    budgetData.rent.annualRent,
-    budgetData.rent.numberOfCheques,
-    results.upfront.brokerFee,
-    results.upfront.securityDeposit,
-    results.upfront.dewaDeposit,
-    results.upfront.dewaConnection,
-    results.upfront.coolingDeposit,
-    results.upfront.coolingActivation,
-    results.upfront.gasDeposit,
-    results.upfront.ejari,
-    results.upfront.appliances,
-    results.upfront.movingServices,
-    results.upfront.relocationServices,
-    budgetData.utilities.dewa.enabled,
-    budgetData.utilities.dewa.monthlyUsage,
-    budgetData.utilities.districtCooling.enabled,
-    budgetData.utilities.districtCooling.monthlyAmount,
-    budgetData.utilities.internet.enabled,
-    budgetData.utilities.internet.monthlyAmount,
-    budgetData.utilities.gas.enabled,
-    budgetData.utilities.gas.monthlyAmount,
-    results.monthly.housingFee,
-    results.monthly.transport,
-    results.monthly.food,
-    results.monthly.schooling,
-    results.monthly.extras,
-  ])
-
-  const yearlyExpenses = useMemo(() => generateYearlyExpenses(), [generateYearlyExpenses])
+  const notes = getCalendarNotes(yearlyExpenses, results)
 
   const yearTotal = (key: ExpenseKey) => yearlyExpenses.reduce((sum, m) => sum + m[key], 0)
 
@@ -272,9 +152,7 @@ export function YearlyCalendar({ budgetData, results, rentStartDate }: YearlyCal
         </Table>
       </div>
 
-      {yearlyExpenses.some((month) => month.isBigPaymentMonth) && (
-        <p className="text-muted-foreground text-xs">▲ A month that costs more than 1.5× the monthly average.</p>
-      )}
+      {notes.length > 0 && <p className="text-muted-foreground text-xs">{notes.join(' ')}</p>}
     </div>
   )
 }

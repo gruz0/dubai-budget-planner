@@ -1,8 +1,9 @@
 import { type BudgetData, type BudgetResults, FIGURES_CHECKED, getSavingsLevel } from './budget-calculator'
-import { formatMoney } from './format'
+import { formatAmount, formatMoney } from './format'
 import { getRefundableDeposits } from './refundable-deposits'
 import { APP_HOST } from './site'
 import { formatDate } from './utils'
+import { getCalendarNotes, getYearlyExpenses } from './yearly-calendar'
 
 function escapeHtml(text: string) {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
@@ -26,6 +27,15 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
     (results.upfront.sponsorPay ?? 0) > 0 ? 'Up-front plus first bills, your share' : 'Up-front plus first bills'
 
   const deposits = getRefundableDeposits(results.upfront, budgetData.rent.rentStartDate)
+
+  const costLine = (label: string, amount: number) => `
+                        <div class="breakdown-item">
+                            <span>${label}:</span>
+                            <span>${money(amount)}</span>
+                        </div>`
+  // Follows "Only show items with a cost" in Preferences, as the page does
+  const optionalCostLine = (label: string, amount: number) =>
+    amount > 0 || !budgetData.preferences.ignoreEmptyValues ? costLine(label, amount) : ''
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -83,84 +93,18 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
                 <div class="breakdown-card">
                     <h2>Up-front Costs Breakdown</h2>
                     <div class="breakdown-list">
-                        <div class="breakdown-item">
-                            <span>First rent cheque:</span>
-                            <span>${money(results.upfront.rentFirstCheque)}</span>
-                        </div>
-                        <div class="breakdown-item">
-                            <span>Security deposit:</span>
-                            <span>${money(results.upfront.securityDeposit)}</span>
-                        </div>
-                        <div class="breakdown-item">
-                            <span>Broker commission, incl. VAT:</span>
-                            <span>${money(results.upfront.brokerFee)}</span>
-                        </div>
-                        <div class="breakdown-item">
-                            <span>DEWA deposit:</span>
-                            <span>${money(results.upfront.dewaDeposit)}</span>
-                        </div>
-                        <div class="breakdown-item">
-                            <span>DEWA connection:</span>
-                            <span>${money(results.upfront.dewaConnection)}</span>
-                        </div>
-                        <div class="breakdown-item">
-                            <span>District cooling deposit:</span>
-                            <span>${money(results.upfront.coolingDeposit)}</span>
-                        </div>
-                        ${
-                          results.upfront.coolingActivation > 0
-                            ? `
-                        <div class="breakdown-item">
-                            <span>Cooling activation:</span>
-                            <span>${money(results.upfront.coolingActivation)}</span>
-                        </div>
-                        `
-                            : ''
-                        }
-                        ${
-                          results.upfront.gasDeposit > 0
-                            ? `
-                        <div class="breakdown-item">
-                            <span>Gas deposit:</span>
-                            <span>${money(results.upfront.gasDeposit)}</span>
-                        </div>
-                        `
-                            : ''
-                        }
-                        <div class="breakdown-item">
-                            <span>Ejari registration:</span>
-                            <span>${money(results.upfront.ejari)}</span>
-                        </div>
-                        ${
-                          results.upfront.appliances > 0
-                            ? `
-                        <div class="breakdown-item">
-                            <span>Appliances & furniture:</span>
-                            <span>${money(results.upfront.appliances)}</span>
-                        </div>
-                        `
-                            : ''
-                        }
-                        ${
-                          results.upfront.movingServices > 0
-                            ? `
-                        <div class="breakdown-item">
-                            <span>Moving services:</span>
-                            <span>${money(results.upfront.movingServices)}</span>
-                        </div>
-                        `
-                            : ''
-                        }
-                        ${
-                          results.upfront.relocationServices > 0
-                            ? `
-                        <div class="breakdown-item">
-                            <span>Relocation services:</span>
-                            <span>${money(results.upfront.relocationServices)}</span>
-                        </div>
-                        `
-                            : ''
-                        }
+                        ${costLine('First rent cheque', results.upfront.rentFirstCheque)}
+                        ${optionalCostLine('Security deposit', results.upfront.securityDeposit)}
+                        ${optionalCostLine('Broker commission, incl. VAT', results.upfront.brokerFee)}
+                        ${optionalCostLine('DEWA deposit', results.upfront.dewaDeposit)}
+                        ${optionalCostLine('DEWA connection', results.upfront.dewaConnection)}
+                        ${optionalCostLine('District cooling deposit', results.upfront.coolingDeposit)}
+                        ${optionalCostLine('Cooling activation', results.upfront.coolingActivation)}
+                        ${optionalCostLine('Gas deposit', results.upfront.gasDeposit)}
+                        ${costLine('Ejari registration', results.upfront.ejari)}
+                        ${optionalCostLine('Appliances & furniture', results.upfront.appliances)}
+                        ${optionalCostLine('Moving services', results.upfront.movingServices)}
+                        ${optionalCostLine('Relocation services', results.upfront.relocationServices)}
                         <div class="breakdown-total">
                             <span>Total:</span>
                             <span>${money(results.upfront.total)}</span>
@@ -172,46 +116,13 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
                 <div class="breakdown-card">
                     <h2>Monthly Costs Breakdown</h2>
                     <div class="breakdown-list">
-                        <div class="breakdown-item">
-                            <span>Rent:</span>
-                            <span>${money(results.monthly.rent)}</span>
-                        </div>
-                        ${
-                          results.monthly.housingFee > 0
-                            ? `
-                        <div class="breakdown-item">
-                            <span>Housing fee (5% of rent):</span>
-                            <span>${money(results.monthly.housingFee)}</span>
-                        </div>
-                        `
-                            : ''
-                        }
-                        <div class="breakdown-item">
-                            <span>Utilities:</span>
-                            <span>${money(results.monthly.utilities)}</span>
-                        </div>
-                        <div class="breakdown-item">
-                            <span>Transport:</span>
-                            <span>${money(results.monthly.transport)}</span>
-                        </div>
-                        <div class="breakdown-item">
-                            <span>Food & groceries:</span>
-                            <span>${money(results.monthly.food)}</span>
-                        </div>
-                        ${
-                          results.monthly.schooling > 0
-                            ? `
-                        <div class="breakdown-item">
-                            <span>Schooling:</span>
-                            <span>${money(results.monthly.schooling)}</span>
-                        </div>
-                        `
-                            : ''
-                        }
-                        <div class="breakdown-item">
-                            <span>Extra expenses:</span>
-                            <span>${money(results.monthly.extras)}</span>
-                        </div>
+                        ${costLine('Rent', results.monthly.rent)}
+                        ${optionalCostLine('Housing fee (5% of rent)', results.monthly.housingFee)}
+                        ${optionalCostLine('Utilities', results.monthly.utilities)}
+                        ${optionalCostLine('Transport', results.monthly.transport)}
+                        ${optionalCostLine('Food & groceries', results.monthly.food)}
+                        ${optionalCostLine('Schooling', results.monthly.schooling)}
+                        ${optionalCostLine('Extra expenses', results.monthly.extras)}
                         <div class="breakdown-total">
                             <span>Total:</span>
                             <span>${money(results.monthly.total)}</span>
@@ -248,6 +159,8 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
             </div>
         </div>
 
+        ${getCalendarSection(budgetData, results)}
+
         ${
           deposits.length > 0
             ? `
@@ -283,7 +196,7 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
         <div class="footer">
             <p>Generated by ${APP_HOST} on ${currentDate}. For personal, informational use only.</p>
             <p class="disclaimer"><span aria-hidden="true">⚠️</span> These are estimates only, not financial advice. ${FIGURES_CHECKED}. Prices and fees change regularly. Always verify with official providers (DEWA, cooling, internet, etc.).</p>
-            <p style="font-size: 10px; color: #666; margin-top: 4px;">Not affiliated with any UAE government entity. Visit ${APP_HOST} for updates and disclaimers.</p>
+            <p class="affiliation">Not affiliated with any UAE government entity. Visit ${APP_HOST} for updates and disclaimers.</p>
         </div>
     </main>
 
@@ -308,6 +221,76 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
 </html>`
 }
 
+/** Twelve months of payments; empty without a rent start date. */
+function getCalendarSection(budgetData: BudgetData, results: BudgetResults): string {
+  const months = getYearlyExpenses(budgetData, results)
+  if (months.length === 0) return ''
+
+  // The note names the currency once, which leaves room for five columns on a phone
+  const amount = (amountInAED: number) => formatAmount(amountInAED, budgetData.preferences)
+  const optional = (amountInAED: number) => (amountInAED > 0 ? amount(amountInAED) : '–')
+  const rows = months.map(({ month, rentCheque, oneTimeExpenses, total, isBigPaymentMonth }) => ({
+    month,
+    rentCheque,
+    // The same every month and itemised under Monthly Costs, so one column is enough
+    bills: total - rentCheque - oneTimeExpenses,
+    oneTimeExpenses,
+    total,
+    isBigPaymentMonth,
+  }))
+  const yearTotal = (key: 'rentCheque' | 'bills' | 'oneTimeExpenses' | 'total') =>
+    rows.reduce((sum, row) => sum + row[key], 0)
+
+  const notes = [
+    `Amounts in ${budgetData.preferences.displayCurrency}. Monthly bills are all the monthly costs except rent.`,
+    ...getCalendarNotes(months, results),
+  ]
+
+  return `
+        <!-- Yearly Calendar -->
+        <div class="breakdown-card calendar">
+            <h2 id="calendar-title">Yearly Calendar</h2>
+            <p class="calendar-note">${notes.join(' ')}</p>
+            <!-- Six-figure rents can still be wider than a phone, so the table scrolls inside its card -->
+            <div class="calendar-scroll" role="region" aria-labelledby="calendar-title" tabindex="0">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Month</th>
+                        <th scope="col">Rent cheque</th>
+                        <th scope="col">Monthly bills</th>
+                        <th scope="col">One-time expenses</th>
+                        <th scope="col">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rows
+                      .map(
+                        (row) => `
+                    <tr${row.isBigPaymentMonth ? ' class="big-month"' : ''}>
+                        <th scope="row">${row.month}</th>
+                        <td>${optional(row.rentCheque)}</td>
+                        <td>${optional(row.bills)}</td>
+                        <td>${optional(row.oneTimeExpenses)}</td>
+                        <td>${row.isBigPaymentMonth ? '<span aria-hidden="true">▲ </span><span class="sr-only">Big payment month: </span>' : ''}${amount(row.total)}</td>
+                    </tr>`,
+                      )
+                      .join('')}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row">Year total</th>
+                        <td>${amount(yearTotal('rentCheque'))}</td>
+                        <td>${amount(yearTotal('bills'))}</td>
+                        <td>${amount(yearTotal('oneTimeExpenses'))}</td>
+                        <td>${amount(yearTotal('total'))}</td>
+                    </tr>
+                </tfoot>
+            </table>
+            </div>
+        </div>`
+}
+
 function getInlineStyles(): string {
   return `
     * {
@@ -322,6 +305,7 @@ function getInlineStyles(): string {
         color: #333;
         background-color: #f8f9fa;
         font-size: 14px;
+        font-variant-numeric: tabular-nums;
     }
 
     .container {
@@ -378,17 +362,19 @@ function getInlineStyles(): string {
         color: white;
     }
 
-    .print-btn:hover {
-        background: #1d4ed8;
+    @media (hover: hover) {
+        .print-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .close-btn:hover {
+            background: #d1d5db;
+        }
     }
 
     .close-btn {
         background: #e5e7eb;
         color: #374151;
-    }
-
-    .close-btn:hover {
-        background: #d1d5db;
     }
 
     .summary-grid {
@@ -477,9 +463,15 @@ function getInlineStyles(): string {
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 12px;
         padding: 4px 0;
         border-bottom: 1px solid #f9fafb;
         font-size: 0.9rem;
+    }
+
+    .breakdown-item span:last-child {
+        flex-shrink: 0;
+        white-space: nowrap;
     }
 
     .breakdown-total {
@@ -493,16 +485,61 @@ function getInlineStyles(): string {
         margin-top: 8px;
     }
 
-    .deposits {
+    .deposits, .calendar {
         margin-bottom: 25px;
     }
 
-    .deposits-note, .deposit ol {
+    .calendar-scroll {
+        position: relative;
+        overflow-x: auto;
+    }
+
+    .calendar table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+    }
+
+    .calendar th, .calendar td {
+        padding: 4px 0 4px 8px;
+        border-bottom: 1px solid #f3f4f6;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .calendar thead th {
+        vertical-align: bottom;
+    }
+
+    .calendar th:first-child {
+        padding-left: 0;
+        text-align: left;
+    }
+
+    .calendar tbody th {
+        font-weight: normal;
+    }
+
+    .calendar td:last-child, .calendar tfoot td {
+        font-weight: bold;
+    }
+
+    .calendar .big-month td:last-child {
+        color: #b91c1c;
+    }
+
+    .calendar tfoot th, .calendar tfoot td {
+        border-top: 2px solid #e5e7eb;
+        border-bottom: none;
+        padding-top: 8px;
+    }
+
+    .calendar-note, .deposits-note, .deposit ol {
         color: #6b7280;
         font-size: 0.8rem;
     }
 
-    .deposits-note {
+    .calendar-note, .deposits-note {
         margin-bottom: 8px;
     }
 
@@ -531,10 +568,8 @@ function getInlineStyles(): string {
         padding-bottom: 6px;
     }
 
-    .input-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 20px;
+    .input-section + .input-section {
+        margin-top: 20px;
     }
 
     .input-section h3 {
@@ -591,6 +626,20 @@ function getInlineStyles(): string {
 
     .footer p {
         margin-bottom: 6px;
+    }
+
+    .affiliation {
+        font-size: 0.75rem;
+    }
+
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
     }
 
     .disclaimer {
@@ -691,8 +740,21 @@ function getInlineStyles(): string {
             padding: 8px 0 4px;
         }
 
-        .deposits {
+        .deposits, .calendar {
             margin-bottom: 10px;
+        }
+
+        .calendar-scroll {
+            overflow: visible;
+        }
+
+        .calendar table {
+            font-size: 0.8rem;
+        }
+
+        .calendar th, .calendar td {
+            padding-top: 2px;
+            padding-bottom: 2px;
         }
 
         .input-summary {
@@ -735,12 +797,30 @@ function getInlineStyles(): string {
             grid-template-columns: 1fr;
         }
 
-        .input-grid {
-            grid-template-columns: 1fr;
-        }
-
         .summary-grid {
             grid-template-columns: 1fr;
+        }
+    }
+
+    @media screen and (max-width: 480px) {
+        .container {
+            padding: 16px 12px;
+        }
+
+        .breakdown-card, .input-summary {
+            padding: 12px;
+        }
+
+        .calendar table {
+            font-size: 0.75rem;
+        }
+
+        .calendar th:not(:first-child), .calendar td {
+            padding-left: 5px;
+        }
+
+        .calendar thead th {
+            white-space: normal;
         }
     }
   `

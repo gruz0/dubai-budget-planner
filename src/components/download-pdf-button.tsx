@@ -22,7 +22,7 @@ export function DownloadPdfButton({ budgetData }: { budgetData: BudgetData }) {
     } else {
       URL.revokeObjectURL(blobUrl)
       toast.error('The report did not open', {
-        description: 'Allow pop-ups for this site, then select PDF again.',
+        description: 'Allow pop-ups for this site, then select Save as PDF again.',
         duration: Number.POSITIVE_INFINITY,
         closeButton: true,
       })
@@ -32,7 +32,7 @@ export function DownloadPdfButton({ budgetData }: { budgetData: BudgetData }) {
   return (
     <Button onClick={handlePdfDownload} className="flex cursor-pointer items-center gap-2" variant="default">
       <Download className="h-4 w-4" />
-      PDF
+      Save as PDF
     </Button>
   )
 }
