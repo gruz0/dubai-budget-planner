@@ -253,9 +253,8 @@ export function RentSection({ data, onChange, sponsorship, onSponsorshipChange }
               connecting you.
             </p>
             <ul className="text-muted-foreground list-disc space-y-1 pl-4">
-              <li>Online: AED 100 + 10 + 10. Cheapest, instant, about 7 minutes.</li>
-              <li>Trustee centres: AED 120 + 95 service fee. In person, with documents.</li>
-              <li>Typing centres: AED 220–320. A premium service with express options.</li>
+              <li>Online: AED 177.75, in the Dubai REST app or on the DLD website.</li>
+              <li>Trustee centre: AED 220. In person, with documents.</li>
             </ul>
           </InfoTip>
         </div>
@@ -267,9 +266,8 @@ export function RentSection({ data, onChange, sponsorship, onSponsorshipChange }
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="online">Online, Dubai REST app: AED 120</SelectItem>
-            <SelectItem value="centres">Trustee centre: AED 215</SelectItem>
-            <SelectItem value="offline">Typing centre: AED 290</SelectItem>
+            <SelectItem value="online">Online, Dubai REST app: AED 178</SelectItem>
+            <SelectItem value="centres">Trustee centre: AED 220</SelectItem>
           </SelectContent>
         </Select>
       </div>

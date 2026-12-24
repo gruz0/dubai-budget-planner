@@ -19,13 +19,14 @@ describe('calculateBudget', () => {
 
     expect(upfront).toMatchObject({
       rentFirstCheque: 20000,
-      brokerFee: 4000,
+      brokerFee: 4200,
       securityDeposit: 4000,
       dewaDeposit: 2000,
-      ejari: 120,
+      dewaConnection: 155,
+      ejari: 178,
       coolingDeposit: 0,
       gasDeposit: 0,
-      total: 30120,
+      total: 30533,
     })
     expect(upfront.youPay).toBeUndefined()
     expect(upfront.sponsorPay).toBeUndefined()
@@ -58,6 +59,21 @@ describe('calculateBudget', () => {
 
     expect(upfront.brokerFee).toBe(3500)
     expect(upfront.securityDeposit).toBe(6000)
+  })
+
+  it('charges the trustee centre price for Ejari in person', () => {
+    const rent = { ...initialBudgetData.rent, ejari: { type: 'centres' as const } }
+
+    expect(calculateBudget(budget({ rent })).upfront.ejari).toBe(220)
+  })
+
+  it('charges the villa DEWA connection for a villa deposit, and none when DEWA is off', () => {
+    const { utilities } = initialBudgetData
+    const villa = { ...utilities, dewa: { ...utilities.dewa, deposit: 4000 } }
+    const off = { ...utilities, dewa: { ...utilities.dewa, enabled: false } }
+
+    expect(calculateBudget(budget({ utilities: villa })).upfront.dewaConnection).toBe(330)
+    expect(calculateBudget(budget({ utilities: off })).upfront.dewaConnection).toBe(0)
   })
 
   it('counts only enabled utilities', () => {
@@ -95,8 +111,8 @@ describe('calculateBudget', () => {
     )
 
     expect(upfront.total).toBe(unsponsored.upfront.total)
-    expect(upfront.sponsorPay).toBe(20000 + 4000 + 1000)
-    expect(upfront.youPay).toBe(upfront.total - 25000)
+    expect(upfront.sponsorPay).toBe(20000 + 4200 + 1000)
+    expect(upfront.youPay).toBe(upfront.total - 25200)
     expect(monthly.sponsorPay).toBe(3334)
     expect(monthly.youPay).toBe(monthly.total - 3334)
   })
@@ -110,7 +126,7 @@ describe('calculateBudget', () => {
       }),
     )
 
-    expect(upfront.brokerFee).toBe(80000)
+    expect(upfront.brokerFee).toBe(84000)
     expect(upfront.securityDeposit).toBe(80000)
     expect(monthly.sponsorPay).toBe(monthly.rent)
     expect(monthly.youPay).toBe(monthly.total - monthly.rent)

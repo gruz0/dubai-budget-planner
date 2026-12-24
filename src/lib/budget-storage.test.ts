@@ -28,6 +28,14 @@ describe('parseSavedBudget', () => {
     expect(restored?.calculationTracked).toBe(false)
   })
 
+  it('moves a saved typing centre choice to the trustee centre', () => {
+    const rent = { ...initialBudgetData.rent, annualRent: 90000, ejari: { type: 'offline' } }
+    const restored = parseSavedBudget(JSON.stringify({ budgetData: { ...initialBudgetData, rent } }))
+
+    expect(restored?.budgetData.rent.ejari.type).toBe('centres')
+    expect(restored?.budgetData.rent.annualRent).toBe(90000)
+  })
+
   it('does not send the calculation event again for a budget unlocked by an older release', () => {
     const raw = JSON.stringify({ budgetData: initialBudgetData, hasUnlockedSections: true })
 

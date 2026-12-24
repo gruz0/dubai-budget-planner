@@ -76,12 +76,16 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
                             <span>${money(results.upfront.securityDeposit)}</span>
                         </div>
                         <div class="breakdown-item">
-                            <span>Broker commission:</span>
+                            <span>Broker commission, incl. VAT:</span>
                             <span>${money(results.upfront.brokerFee)}</span>
                         </div>
                         <div class="breakdown-item">
                             <span>DEWA deposit:</span>
                             <span>${money(results.upfront.dewaDeposit)}</span>
+                        </div>
+                        <div class="breakdown-item">
+                            <span>DEWA connection:</span>
+                            <span>${money(results.upfront.dewaConnection)}</span>
                         </div>
                         <div class="breakdown-item">
                             <span>District cooling deposit:</span>

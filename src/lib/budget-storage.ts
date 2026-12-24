@@ -23,7 +23,12 @@ function withDefaults(saved: Record<string, unknown>): BudgetData {
     const value = saved[section]
     merged[section] = isRecord(value) ? { ...defaults, ...value } : defaults
   }
-  return merged as unknown as BudgetData
+  const budgetData = merged as unknown as BudgetData
+  // Saves up to 1.4 could hold a separate typing centre price, which is now the trustee centre one
+  if ((budgetData.rent.ejari?.type as string) === 'offline') {
+    budgetData.rent = { ...budgetData.rent, ejari: { type: 'centres' } }
+  }
+  return budgetData
 }
 
 export function parseSavedBudget(raw: string | null): SavedBudget | null {
