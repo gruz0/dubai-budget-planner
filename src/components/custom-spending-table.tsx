@@ -111,9 +111,7 @@ export function CustomSpendingTable({ items, onChange }: CustomSpendingTableProp
   return (
     <div className="space-y-4">
       <div className="space-y-3">
-        <h3 className="text-base font-medium">
-          Add additional monthly expenses that aren’t covered in other sections.
-        </h3>
+        <h3 className="text-sm font-medium lg:text-base">Add expenses not covered in other sections</h3>
       </div>
 
       {/* Add New Item Form */}
@@ -200,12 +198,12 @@ export function CustomSpendingTable({ items, onChange }: CustomSpendingTableProp
               {items.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell className="font-medium break-words">
-                    {item.category}
-                    {item.isCustom && (
-                      <span className="bg-info text-info-foreground ml-2 inline-block rounded px-2 py-1 text-xs">
-                        Custom
-                      </span>
-                    )}
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="min-w-0">{item.category}</span>
+                      {item.isCustom && (
+                        <span className="bg-info text-info-foreground rounded px-2 py-1 text-xs">Custom</span>
+                      )}
+                    </span>
                   </TableCell>
                   <TableCell>
                     <NumberInput

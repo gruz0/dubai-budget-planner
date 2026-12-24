@@ -6,7 +6,7 @@ export function CtaSection() {
   return (
     <Card className="border-border bg-card text-card-foreground gap-4 border shadow-sm">
       <CardHeader className="space-y-2 text-center md:space-y-4">
-        <CardTitle className="text-base font-semibold md:text-lg lg:text-xl">
+        <CardTitle className="text-base font-semibold lg:text-lg">
           <h2>
             Need a Custom Platform? <span aria-hidden="true">🚀</span>
           </h2>

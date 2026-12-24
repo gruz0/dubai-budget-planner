@@ -37,7 +37,7 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
                 })
               }
             />
-            <CardTitle className="text-sm md:text-base lg:text-lg">
+            <CardTitle className="text-sm lg:text-base">
               <label htmlFor="dewa-enabled" className="cursor-pointer">
                 DEWA
               </label>
@@ -49,7 +49,7 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
           </div>
         </CardHeader>
         {data.dewa.enabled && (
-          <CardContent className="space-y-4 px-4">
+          <CardContent className="space-y-4 px-4 pb-2">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <div className="flex items-center gap-1">
@@ -123,7 +123,7 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
                 })
               }
             />
-            <CardTitle className="text-sm md:text-base lg:text-lg">
+            <CardTitle className="text-sm lg:text-base">
               <label htmlFor="cooling-enabled" className="cursor-pointer">
                 District Cooling
               </label>
@@ -136,7 +136,7 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
           </div>
         </CardHeader>
         {data.districtCooling.enabled && (
-          <CardContent className="space-y-4 px-4">
+          <CardContent className="space-y-4 px-4 pb-2">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <div className="flex items-center gap-1">
@@ -218,7 +218,7 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
                 })
               }
             />
-            <CardTitle className="text-sm md:text-base lg:text-lg">
+            <CardTitle className="text-sm lg:text-base">
               <label htmlFor="internet-enabled" className="cursor-pointer">
                 Home Internet
               </label>
@@ -226,7 +226,7 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
           </div>
         </CardHeader>
         {data.internet.enabled && (
-          <CardContent className="space-y-4 px-4">
+          <CardContent className="space-y-4 px-4 pb-2">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="internet-provider">Provider</Label>
@@ -293,7 +293,7 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
                 })
               }
             />
-            <CardTitle className="text-sm md:text-base lg:text-lg">
+            <CardTitle className="text-sm lg:text-base">
               <label htmlFor="gas-enabled" className="cursor-pointer">
                 Gas (Cooking)
               </label>
@@ -305,7 +305,7 @@ export function UtilitiesSection({ data, onChange, sponsorship, onSponsorshipCha
           </div>
         </CardHeader>
         {data.gas.enabled && (
-          <CardContent className="space-y-4 px-4">
+          <CardContent className="space-y-4 px-4 pb-2">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <div className="flex items-center gap-1">

@@ -282,6 +282,11 @@ const ASSUMPTIONS = {
   },
 }
 
+// When the figures above and the starting points were last checked. Update these with the figures
+export const PRICES_CHECKED = 'February 2026'
+export const FEES_CHECKED = 'December 2026'
+export const FIGURES_CHECKED = `Prices from ${PRICES_CHECKED}, fees from ${FEES_CHECKED}`
+
 // Predefined budget templates for common scenarios
 // Leases usually start on the first of a month, so default to the first day of the next one
 export function defaultRentStartDate(now: Date = new Date()): string {
@@ -1324,12 +1329,6 @@ export function getSavingsLevel({ monthlyAmount, savingsRate }: BudgetResults['s
 }
 
 // Helper functions for form defaults
-export function calculateFoodSuggestion(adults: number, children: number): number {
-  const FOOD_PER_ADULT = 1800
-  const FOOD_PER_CHILD = 1200
-  return adults * FOOD_PER_ADULT + children * FOOD_PER_CHILD
-}
-
 export function getPublicTransportCost(zones: number): number {
   const costs = { 1: 140, 2: 230, 3: 350 }
   return costs[zones as keyof typeof costs] || 140

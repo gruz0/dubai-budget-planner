@@ -274,7 +274,7 @@ export function ImportantTasksWidget({ results, budgetData, preferences, rentSta
                       </div>
                       <div className="flex-1 space-y-2">
                         <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-center">
-                          <h3 className="text-sm font-bold md:text-base">
+                          <h3 className="text-sm font-bold lg:text-base">
                             {task.title}
                             {task.completed && (
                               <span className="text-muted-foreground ml-2 text-xs font-normal">(Date passed)</span>

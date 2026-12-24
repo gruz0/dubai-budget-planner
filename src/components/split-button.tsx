@@ -86,7 +86,7 @@ export function SplitButton({ amount, currentRule, onChange, label = 'expense', 
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
         <Button
-          variant={currentRule ? 'secondary' : 'default'}
+          variant="outline"
           size="sm"
           aria-label={`${getSplitLabel()}, split ${label}`}
           className="cursor-pointer text-xs"

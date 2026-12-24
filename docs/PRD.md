@@ -55,7 +55,7 @@ A free micro‑app that estimates **up‑front** and **monthly** living costs fo
    - **Car rental**: pick a band (e.g., Corolla/Yaris/Sedan), include **Salik** crossings/mo and **fuel** km/mo.
    - **Public transport pass**: none/1‑zone/2‑zone/3‑zone.
 
-7. **Food & groceries**: auto‑suggest by household size with manual override.
+7. **Food & groceries**: one monthly amount the visitor enters. No suggestion, because spending differs too much between households.
 8. **Other** (optional): mobile phone plan(s), gym, streaming bundle.
 
 **Outputs**
@@ -83,7 +83,7 @@ _All defaults are editable in the UI; show a note: “Assumptions vary by area/b
 - **Housing Fee**: **5% of annual rent**, billed monthly via DEWA (auto‑calculated).
 - **Public transport pass**: Monthly **140/230/350 AED** for 1/2/3 zones (silver) as a guideline.
 - **Car rental (examples)**: economy sedan **AED 2,200–3,000/mo** incl. basic insurance; **fuel** based on **2.6 AED/L** baseline; **Salik** variable tolls (assume **AED 6** peak per crossing; user inputs crossings).
-- **Food & groceries**: heuristic **AED 1,800/adult + 1,200/child** per month baseline.
+- **Food & groceries**: no default; the starting points carry editable example amounts.
 
 ---
 
@@ -134,7 +134,7 @@ _All defaults are editable in the UI; show a note: “Assumptions vary by area/b
 
 **Food & Groceries**
 
-- `food_monthly = base_per_adult * adults + base_per_child * children`, editable.
+- `food_monthly` = the amount entered.
 
 **Totals**
 
@@ -218,9 +218,7 @@ _All defaults are editable in the UI; show a note: “Assumptions vary by area/b
     "nolMonthly": { "zone1": 140, "zone2": 230, "zone3": 350 },
     "carRentalSedanRange": [2200, 3000],
     "fuelPricePerL": 2.6,
-    "salikPerCrossing": 6,
-    "foodPerAdult": 1800,
-    "foodPerChild": 1200
+    "salikPerCrossing": 6
   }
 }
 ```

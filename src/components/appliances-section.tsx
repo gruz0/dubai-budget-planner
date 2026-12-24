@@ -98,7 +98,7 @@ export function AppliancesSection({ data, onChange }: AppliancesSectionProps) {
                         onCheckedChange={(checked) => updateAppliance(appliance.id, { enabled: !!checked })}
                       />
                       <Label htmlFor={`appliance-${appliance.id}`} className="block cursor-pointer space-y-2">
-                        <span className="block text-sm font-medium md:text-base">{appliance.name}</span>
+                        <span className="block text-sm font-medium">{appliance.name}</span>
                         <span className="text-muted-foreground block text-xs leading-normal">
                           Range: AED {formatNumber(appliance.priceRange.min)}–{formatNumber(appliance.priceRange.max)}
                         </span>

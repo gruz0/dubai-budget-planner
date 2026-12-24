@@ -20,7 +20,7 @@ A lightweight, optional layer that lets users mark who pays for each cost: **You
 
 ## 3) Entry Point
 
-- Add a button in the header next to **Templates** and **Preferences**: **Who Pays?**
+- Add a button in the header next to **Starting points** and **Preferences**: **Who Pays?**
 - Clicking opens a modal. When any rule is active, show a header chip: `Who Pays: Customized`.
 - Default state: OFF (today’s personal-only behavior).
 

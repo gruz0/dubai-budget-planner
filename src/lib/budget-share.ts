@@ -11,7 +11,7 @@ const FILE_APP = 'dubai-budget-planner'
 const MAX_FILE_SIZE = 100_000
 
 const MAX_AMOUNT = 1_000_000_000
-const MAX_CHILDREN = 20
+export const MAX_CHILDREN = 20
 const MAX_CUSTOM_ITEMS = 100
 const MAX_NAME_LENGTH = 100
 

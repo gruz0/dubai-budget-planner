@@ -21,6 +21,7 @@ import {
   type BudgetData,
   type BudgetTemplate,
   calculateBudget,
+  FIGURES_CHECKED,
   type SponsorshipConfig,
 } from '../lib/budget-calculator'
 import { decodeBudget, readBudgetFile, takeSharedCode } from '../lib/budget-share'
@@ -212,7 +213,7 @@ export function BudgetPlannerForm({ sharedCode, themeToggle }: BudgetPlannerForm
   function replaceWithTemplate(template: BudgetTemplate) {
     const previous = { budgetData, openSections }
     applyTemplate(template)
-    toast(`${template.name} template applied`, {
+    toast(`${template.name} starting point applied`, {
       id: TEMPLATE_TOAST,
       duration: Number.POSITIVE_INFINITY,
       closeButton: true,
@@ -372,7 +373,7 @@ export function BudgetPlannerForm({ sharedCode, themeToggle }: BudgetPlannerForm
                       <p className="font-semibold">{template.name}</p>
                       <p className="text-muted-foreground text-sm">{template.description}</p>
                     </div>
-                    <span className="bg-primary text-primary-foreground flex-shrink-0 rounded-md px-3 py-1.5 text-sm font-medium">
+                    <span className="bg-background flex-shrink-0 rounded-md border px-3 py-1.5 text-sm font-medium">
                       Select
                     </span>
                   </button>
@@ -549,11 +550,7 @@ export function BudgetPlannerForm({ sharedCode, themeToggle }: BudgetPlannerForm
                       />
                     </AccordionTrigger>
                     <AccordionContent className="px-4 pb-4 lg:px-6 lg:pb-6">
-                      <FoodSection
-                        data={budgetData.food}
-                        household={budgetData.household}
-                        onChange={(data) => updateBudgetData('food', data)}
-                      />
+                      <FoodSection data={budgetData.food} onChange={(data) => updateBudgetData('food', data)} />
                     </AccordionContent>
                   </AccordionItem>
                 )}
@@ -617,7 +614,7 @@ export function BudgetPlannerForm({ sharedCode, themeToggle }: BudgetPlannerForm
                     <SectionHeader
                       icon={Info}
                       title="Key Assumptions & Sources"
-                      hint="Feb 2026"
+                      hint={FIGURES_CHECKED}
                       iconColor="text-yellow-600 dark:text-yellow-400"
                     />
                   </AccordionTrigger>

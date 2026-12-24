@@ -78,13 +78,15 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
       </RadioGroup>
 
       {(data.type === 'car' || data.type === 'both') && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">
-              <span aria-hidden="true">🚗</span> Car Rental
+        <Card className="gap-4 pt-4 pb-2">
+          <CardHeader className="px-4">
+            <CardTitle className="text-sm lg:text-base">
+              <h3>
+                <span aria-hidden="true">🚗</span> Car Rental
+              </h3>
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 px-4 pb-2">
             <div className="space-y-2">
               <Label htmlFor="car-category">Car Category</Label>
               <Select
@@ -185,16 +187,18 @@ export function TransportSection({ data, onChange }: TransportSectionProps) {
       )}
 
       {(data.type === 'public' || data.type === 'both') && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-1 text-lg">
-              <span aria-hidden="true">🚇</span> Public Transport
+        <Card className="gap-4 pt-4 pb-2">
+          <CardHeader className="px-4">
+            <CardTitle className="flex items-center gap-1 text-sm lg:text-base">
+              <h3>
+                <span aria-hidden="true">🚇</span> Public Transport
+              </h3>
               <InfoTip label="About Dubai public transport">
                 Metro, buses, trams, and marine transport. Silver NOL card recommended for residents.
               </InfoTip>
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 px-4 pb-2">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="transport-zones">NOL Card Zones</Label>
