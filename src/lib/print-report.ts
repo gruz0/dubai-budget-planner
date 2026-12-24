@@ -4,6 +4,10 @@ import { getRefundableDeposits } from './refundable-deposits'
 import { APP_HOST } from './site'
 import { formatDate } from './utils'
 
+function escapeHtml(text: string) {
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+}
+
 export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults): string {
   const currentDate = formatDate(new Date().toISOString())
   const money = (amountInAED: number) => formatMoney(amountInAED, budgetData.preferences)
@@ -64,10 +68,10 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
                 <div class="amount">${money(results.monthly.total)}</div>
                 ${results.rentShare === null ? '' : `<div class="sub-amount">Rent is ${results.rentShare.toFixed(1)}% of income</div>`}
             </div>
-            <div class="summary-card savings savings-${getSavingsLevel(results.savings)}">
+            <div class="summary-card savings savings-${monthlyIncomeAED > 0 ? getSavingsLevel(results.savings) : 'moderate'}">
                 <h2><span aria-hidden="true">💎</span> Monthly Savings</h2>
-                <div class="amount">${money(results.savings.monthlyAmount)}</div>
-                ${monthlyIncomeAED > 0 ? `<div class="sub-amount">${results.savings.savingsRate.toFixed(1)}% of income</div>` : ''}
+                <div class="amount">${monthlyIncomeAED > 0 ? money(results.savings.monthlyAmount) : '–'}</div>
+                <div class="sub-amount">${monthlyIncomeAED > 0 ? `${results.savings.savingsRate.toFixed(1)}% of income` : 'No income entered'}</div>
             </div>
         </div>
 
@@ -223,12 +227,12 @@ export function generatePrintHTML(budgetData: BudgetData, results: BudgetResults
                 <div class="input-section">
                     <h3>Income & Housing</h3>
                     <div class="input-list">
-                        <div>Monthly Income: ${budgetData.income.currency} ${budgetData.income.monthlyAmount.toLocaleString()}</div>
+                        <div>Monthly Income: ${monthlyIncomeAED > 0 ? `${escapeHtml(budgetData.income.currency)} ${budgetData.income.monthlyAmount.toLocaleString()}` : 'not entered'}</div>
                         ${budgetData.income.currency === 'USD' ? `<div>In AED: AED ${monthlyIncomeAED.toLocaleString()}</div>` : ''}
                         <div>Annual Rent: AED ${budgetData.rent.annualRent.toLocaleString()}</div>
                         <div>Number of Cheques: ${budgetData.rent.numberOfCheques}</div>
-                        ${budgetData.rent.area ? `<div>Area: ${budgetData.rent.area}</div>` : ''}
-                        ${budgetData.rent.building ? `<div>Building: ${budgetData.rent.building}</div>` : ''}
+                        ${budgetData.rent.area ? `<div>Area: ${escapeHtml(budgetData.rent.area)}</div>` : ''}
+                        ${budgetData.rent.building ? `<div>Building: ${escapeHtml(budgetData.rent.building)}</div>` : ''}
                     </div>
                 </div>
 

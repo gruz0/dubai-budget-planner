@@ -44,6 +44,23 @@ describe('generatePrintHTML', () => {
     expect(generatePrintHTML(overspent, calculateBudget(overspent))).toContain('summary-card savings savings-negative')
   })
 
+  it('does not show savings when there is no income', () => {
+    const noIncome = { ...initialBudgetData, income: { ...initialBudgetData.income, monthlyAmount: 0 } }
+    const report = generatePrintHTML(noIncome, calculateBudget(noIncome))
+
+    expect(report).toContain('No income entered')
+    expect(report).toContain('Monthly Income: not entered')
+    expect(report).not.toContain('AED -')
+  })
+
+  it('escapes text', () => {
+    const rent = { ...initialBudgetData.rent, area: '<script>alert(1)</script>', building: 'A & "B"' }
+    const report = generatePrintHTML({ ...initialBudgetData, rent }, calculateBudget({ ...initialBudgetData, rent }))
+
+    expect(report).toContain('Area: &lt;script&gt;alert(1)&lt;/script&gt;')
+    expect(report).toContain('Building: A &amp; &quot;B&quot;')
+  })
+
   it('shows optional lines only when they have a cost', () => {
     const withGas = {
       ...initialBudgetData,

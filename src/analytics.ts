@@ -28,6 +28,8 @@ export function initAnalytics() {
   script.src = 'https://cloud.umami.is/script.js'
   script.dataset.websiteId = UMAMI_WEBSITE_ID
   script.dataset.domains = UMAMI_DOMAIN
+  // A shared link carries a budget after the #, which Umami records by default
+  script.dataset.excludeHash = 'true'
   script.addEventListener('load', () => {
     for (const event of queuedEvents) window.umami?.track(event)
     queuedEvents.length = 0

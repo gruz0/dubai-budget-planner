@@ -74,12 +74,17 @@ export function MonthlyBudgetWidget({ budgetData, results, preferences }: Monthl
               </div>
             )}
 
-            <div className="flex justify-between gap-2">
-              <span>Monthly savings:</span>
-              <span className={`font-medium ${savings.color}`}>{formatCurrency(results.savings.monthlyAmount)}</span>
-            </div>
+            {monthlyIncomeAED === 0 && (
+              <p className="text-muted-foreground text-xs">Enter an income to see what is left each month</p>
+            )}
             {monthlyIncomeAED > 0 && (
               <>
+                <div className="flex justify-between gap-2">
+                  <span>Monthly savings:</span>
+                  <span className={`font-medium ${savings.color}`}>
+                    {formatCurrency(results.savings.monthlyAmount)}
+                  </span>
+                </div>
                 <div>
                   <div className="flex justify-between gap-2">
                     <span>Savings rate:</span>

@@ -2,8 +2,11 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import { initAnalytics } from './analytics'
+import { takeSharedCode } from './lib/budget-share'
 import './styles.css'
 
+// Has to come before the analytics, so that a shared budget is out of the address by the time it loads
+const sharedCode = takeSharedCode()
 initAnalytics()
 
 const rootElement = document.getElementById('root')
@@ -11,6 +14,6 @@ if (!rootElement) throw new Error('Application root element was not found.')
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <App sharedCode={sharedCode} />
   </StrictMode>,
 )

@@ -4,7 +4,7 @@ import { ThemeToggle } from './components/theme-toggle'
 import { AUTHOR_URL, REPOSITORY_URL, SAY42_URL } from './lib/site'
 import { useTheme } from './theme'
 
-export default function App() {
+export default function App({ sharedCode }: { sharedCode: string | null }) {
   const { theme, resolvedTheme, setTheme } = useTheme()
 
   return (
@@ -22,7 +22,7 @@ export default function App() {
             </p>
           </div>
 
-          <BudgetPlannerForm themeToggle={<ThemeToggle theme={theme} onChange={setTheme} />} />
+          <BudgetPlannerForm sharedCode={sharedCode} themeToggle={<ThemeToggle theme={theme} onChange={setTheme} />} />
         </div>
       </main>
 

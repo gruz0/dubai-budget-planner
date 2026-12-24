@@ -13,7 +13,7 @@ import {
   UtensilsCrossed,
   Zap,
 } from 'lucide-react'
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { trackEvent } from '../analytics'
 import {
@@ -23,6 +23,7 @@ import {
   calculateBudget,
   type SponsorshipConfig,
 } from '../lib/budget-calculator'
+import { decodeBudget, takeSharedCode } from '../lib/budget-share'
 import { clearSavedBudget, DEFAULT_OPEN_SECTIONS, loadSavedBudget, saveBudget } from '../lib/budget-storage'
 import { formatMoney, formatNumber } from '../lib/format'
 import { initialBudgetData } from '../lib/initial-budget-data'
@@ -45,7 +46,9 @@ import { QuickStartTemplatesDialog } from './quick-start-templates-dialog'
 import { RefundableDepositsWidget } from './refundable-deposits-widget'
 import { RelocationServicesSection } from './relocation-services-section'
 import { RentSection } from './rent-section'
+import { ReplaceBudgetDialog } from './replace-budget-dialog'
 import { ReportBugButton } from './report-bug-button'
+import { ShareDialog } from './share-dialog'
 import { StartOverButton } from './start-over-button'
 import { TotalsBar } from './totals-bar'
 import { TransportSection } from './transport-section'
@@ -82,18 +85,27 @@ function SectionHeader({ icon: Icon, title, hint, iconColor = 'text-muted-foregr
 // Keeps single-column blocks readable; only the yearly calendar uses the full page width
 const COLUMN = 'mx-auto w-full max-w-[75rem]'
 const TEMPLATE_TOAST = 'template-applied'
+const SHARED_TOAST = 'shared-budget'
 
 function templateIdFromUrl() {
   return new URLSearchParams(window.location.search).get('template')
 }
 
-export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
+interface BudgetPlannerFormProps {
+  /** The budget from a shared link the page was opened with */
+  sharedCode: string | null
+  themeToggle: ReactNode
+}
+
+export function BudgetPlannerForm({ sharedCode, themeToggle }: BudgetPlannerFormProps) {
   // A ?template= link starts from that template, not from the visitor's saved budget
   const [saved] = useState(() => (templateIdFromUrl() ? null : loadSavedBudget()))
   const [budgetData, setBudgetData] = useState<BudgetData>(saved?.budgetData ?? initialBudgetData)
   const [openSections, setOpenSections] = useState<string[]>(saved?.openSections ?? DEFAULT_OPEN_SECTIONS)
   const [calculationTracked, setCalculationTracked] = useState(saved?.calculationTracked ?? false)
   const [showQuickStart, setShowQuickStart] = useState(!saved)
+  // A budget from outside that waits for permission to replace the one on screen
+  const [incomingBudget, setIncomingBudget] = useState<BudgetData | null>(null)
 
   // Keep the budget across reloads; nothing is stored until the visitor leaves the starting screen
   useEffect(() => {
@@ -227,11 +239,73 @@ export function BudgetPlannerForm({ themeToggle }: { themeToggle: ReactNode }) {
     applyTemplate(template)
   }, [])
 
+  function openBudget(budget: BudgetData) {
+    toast.dismiss(TEMPLATE_TOAST)
+    setBudgetData(budget)
+    setOpenSections(DEFAULT_OPEN_SECTIONS)
+    setShowQuickStart(false)
+    setIncomingBudget(null)
+    toast.success('Shared budget opened', {
+      id: SHARED_TOAST,
+      description:
+        budget.income.monthlyAmount > 0
+          ? undefined
+          : 'It came without an income. Add yours to see what is left each month.',
+    })
+  }
+
+  function receiveBudget(budget: BudgetData) {
+    if (showQuickStart) openBudget(budget)
+    else setIncomingBudget(budget)
+  }
+
+  async function openSharedCode(code: string) {
+    const budget = await decodeBudget(code)
+    if (budget) {
+      toast.dismiss(SHARED_TOAST)
+      receiveSharedBudget(budget)
+      return
+    }
+    toast.error('The shared link did not open', {
+      id: SHARED_TOAST,
+      description: 'It is incomplete or damaged. Ask for the link again and copy all of it.',
+      duration: Number.POSITIVE_INFINITY,
+      closeButton: true,
+    })
+  }
+
+  // Decoding takes a moment, so whether there is a budget to protect is checked when it is done
+  const receiveSharedBudget = useEffectEvent(receiveBudget)
+  const handleSharedCode = useEffectEvent(openSharedCode)
+
+  const sharedCodeOpened = useRef(false)
+  useEffect(() => {
+    if (sharedCode && !sharedCodeOpened.current) {
+      sharedCodeOpened.current = true
+      handleSharedCode(sharedCode)
+    }
+
+    // A link pasted into a tab with the planner already open changes the hash without loading the page
+    function handleHashChange() {
+      const code = takeSharedCode()
+      if (code) handleSharedCode(code)
+    }
+    window.addEventListener('hashchange', handleHashChange)
+    return () => window.removeEventListener('hashchange', handleHashChange)
+  }, [sharedCode])
+
   return (
     <div className="w-full space-y-6">
+      <ReplaceBudgetDialog
+        open={incomingBudget !== null}
+        onKeep={() => setIncomingBudget(null)}
+        onReplace={() => incomingBudget && openBudget(incomingBudget)}
+      />
+
       {!showQuickStart && (
         <div className={`${COLUMN} mb-4 flex flex-wrap items-center justify-end gap-2`}>
           <DownloadPdfButton budgetData={budgetData} />
+          <ShareDialog budgetData={budgetData} />
           <ReportBugButton />
           <QuickStartTemplatesDialog onTemplateSelect={replaceWithTemplate} />
           <PreferencesDialog
