@@ -25,6 +25,7 @@ It answers two questions:
 - Monthly budget: rent, the 5% housing fee, utilities, home internet, transport (car rental with fuel and Salik, or public transport), schooling, food, mobile, gym and custom recurring expenses
 - Cash needed in month one, as one figure
 - Savings amount, savings rate and rent as a share of a salary entered in AED or USD
+- Cheque comparison: the up-front total and the cash needed in month one for 1, 2, 4 and 12 cheques, side by side
 - Employer sponsorship, switched on in Preferences: split rent cheques, broker fee, deposits and relocation costs between you and a sponsor
 - Yearly calendar that places every rent cheque and one-time cost in the month it falls due
 - Refundable deposits with the date and steps to claim each one, and move-out reminders dated from the lease start

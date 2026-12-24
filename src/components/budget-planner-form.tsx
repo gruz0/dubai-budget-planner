@@ -438,6 +438,7 @@ export function BudgetPlannerForm({ sharedCode, themeToggle }: BudgetPlannerForm
                   <AccordionContent className="px-4 pb-4 lg:px-6 lg:pb-6">
                     <RentSection
                       data={budgetData.rent}
+                      budgetData={budgetData}
                       onChange={(data) => updateBudgetData('rent', data)}
                       sponsorship={budgetData.sponsorship}
                       onSponsorshipChange={updateSponsorship}

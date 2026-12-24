@@ -4,6 +4,7 @@ import {
   type BudgetData,
   calculateBudget,
   calculateFoodSuggestion,
+  compareCheques,
   defaultRentStartDate,
   getPublicTransportCost,
   getSavingsLevel,
@@ -194,6 +195,44 @@ describe('getSavingsLevel', () => {
     [2000, 20, 'good'],
   ])('rates savings of %d (%d%%) as %s', (monthlyAmount, savingsRate, level) => {
     expect(getSavingsLevel({ monthlyAmount, savingsRate })).toBe(level)
+  })
+})
+
+describe('compareCheques', () => {
+  const withCheques = (numberOfCheques: number) => budget({ rent: { ...initialBudgetData.rent, numberOfCheques } })
+
+  it('shows what each number of cheques does to the cash needed', () => {
+    expect(compareCheques(budget())).toEqual([
+      { cheques: 1, chequeAmount: 80000, upfront: 90533, sponsorPays: 0, monthOneCash: 91466 },
+      { cheques: 2, chequeAmount: 40000, upfront: 50533, sponsorPays: 0, monthOneCash: 51466 },
+      { cheques: 4, chequeAmount: 20000, upfront: 30533, sponsorPays: 0, monthOneCash: 31466 },
+      { cheques: 12, chequeAmount: 6667, upfront: 17200, sponsorPays: 0, monthOneCash: 18133 },
+    ])
+  })
+
+  it('adds the current choice in order when it is not one of the usual ones', () => {
+    expect(compareCheques(withCheques(3)).map((option) => option.cheques)).toEqual([1, 2, 3, 4, 12])
+    expect(compareCheques(withCheques(6)).map((option) => option.cheques)).toEqual([1, 2, 4, 6, 12])
+  })
+
+  it('leaves out what the sponsor pays', () => {
+    const options = compareCheques(
+      budget({ sponsorship: { enabled: true, securityDeposit: { type: 'percentage', value: 100 } } }),
+    )
+
+    expect(options.find((option) => option.cheques === 4)).toMatchObject({
+      upfront: 26533,
+      sponsorPays: 4000,
+      monthOneCash: 27466,
+    })
+  })
+
+  it('has nothing to compare without a rent or when the sponsor pays cheques', () => {
+    const sponsorship = { enabled: true, rentChequesFromSponsor: 2 }
+
+    expect(compareCheques(budget({ rent: { ...initialBudgetData.rent, annualRent: 0 } }))).toEqual([])
+    expect(compareCheques(budget({ sponsorship }))).toEqual([])
+    expect(compareCheques(budget({ sponsorship: { ...sponsorship, enabled: false } }))).toHaveLength(4)
   })
 })
 
