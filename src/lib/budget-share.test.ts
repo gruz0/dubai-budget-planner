@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { startingAppliances } from './appliances'
 import { BUDGET_TEMPLATES, type BudgetData, calculateBudget, fillFromTemplate } from './budget-calculator'
 import {
   createBudgetFile,
@@ -142,10 +143,27 @@ describe('opening a link that cannot be trusted', () => {
     expect(shared.extras.customSpending).toEqual([
       { id: 'shared-0', category: 'Other', monthlyAmount: 0, isCustom: false },
     ])
-    expect(shared.appliances.items.map(({ id, price }) => [id, price])).toEqual([
-      ['fridge', initialBudgetData.appliances.items[0].price],
-    ])
+    expect(shared.appliances).toEqual(startingAppliances(['fridge']))
     expect(generatePrintHTML(shared, calculateBudget(shared))).not.toContain('<img')
+  })
+})
+
+describe('a budget shared before every starting point had the full appliance list', () => {
+  it('gets the missing items back, switched off, with the same total', async () => {
+    const shared = await decodeBudget(
+      await craft({
+        rent: initialBudgetData.rent,
+        appliances: [
+          ['fridge', 1, 1700],
+          ['tv', 0, 900],
+        ],
+      }),
+    )
+
+    expect(shared?.appliances.items).toHaveLength(initialBudgetData.appliances.items.length)
+    expect(shared?.appliances.items.filter((item) => item.enabled).map(({ id }) => id)).toEqual(['fridge'])
+    expect(shared?.appliances.items.find(({ id }) => id === 'tv')?.price).toBe(900)
+    expect(shared?.appliances.totalAmount).toBe(1700)
   })
 })
 

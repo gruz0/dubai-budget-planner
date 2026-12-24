@@ -1,4 +1,5 @@
 import { Baby, Heart, type LucideIcon, User, Users } from 'lucide-react'
+import { type AppliancesData, startingAppliances, WHOLE_HOME_IDS } from './appliances'
 import { clamp } from './utils'
 
 // Types for budget calculation
@@ -93,25 +94,6 @@ export interface ExtrasData {
   gym: number
   streaming: number
   customSpending: CustomSpendingItem[]
-}
-
-export interface ApplianceItem {
-  id: string
-  name: string
-  enabled: boolean
-  price: number
-  defaultPrice: number
-  category: 'kitchen' | 'laundry' | 'bedroom' | 'living' | 'other'
-  priceRange: {
-    min: number
-    max: number
-    notes: string
-  }
-}
-
-export interface AppliancesData {
-  items: ApplianceItem[]
-  totalAmount: number
 }
 
 export interface MovingServicesData {
@@ -293,7 +275,9 @@ export interface BudgetTemplate {
   icon: LucideIcon
   /** Monthly bill for the home size. Kept out of `data`, where it would replace all of the visitor's utilities */
   dewaMonthlyUsage: number
-  data: Partial<Omit<BudgetData, 'utilities'>>
+  /** The appliances and furniture to switch on; the others stay in the list, switched off */
+  applianceIds: string[]
+  data: Partial<Omit<BudgetData, 'utilities' | 'appliances'>>
 }
 
 export const BUDGET_TEMPLATES: BudgetTemplate[] = [
@@ -303,6 +287,7 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
     description: 'Single person, unfurnished apartment',
     icon: User,
     dewaMonthlyUsage: 600,
+    applianceIds: ['fridge', 'cooker', 'washing-machine', 'bed-double', 'tv', 'microwave'],
     data: {
       income: {
         monthlyAmount: 15000,
@@ -352,77 +337,6 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
         streaming: 100,
         customSpending: [],
       },
-      appliances: {
-        items: [
-          {
-            id: 'fridge',
-            name: 'Refrigerator',
-            enabled: true,
-            price: 2000,
-            defaultPrice: 2000,
-            category: 'kitchen',
-            priceRange: {
-              min: 1400,
-              max: 4300,
-              notes:
-                'A 388-litre model costs about AED 1,950, a side-by-side about AED 4,300. Large premium models cost more.',
-            },
-          },
-          {
-            id: 'washing-machine',
-            name: 'Washing Machine',
-            enabled: true,
-            price: 1500,
-            defaultPrice: 1500,
-            category: 'laundry',
-            priceRange: {
-              min: 450,
-              max: 1550,
-              notes: 'Twin tubs start at about AED 450. A 9 kg front loader costs about AED 1,300–1,550.',
-            },
-          },
-          {
-            id: 'bed-double',
-            name: 'Double Bed with Mattress',
-            enabled: true,
-            price: 1800,
-            defaultPrice: 1800,
-            category: 'bedroom',
-            priceRange: {
-              min: 1500,
-              max: 3000,
-              notes: 'Basic to mid-range options. Luxury beds can cost AED 10,000 or more.',
-            },
-          },
-          {
-            id: 'tv',
-            name: 'Smart TV (55")',
-            enabled: true,
-            price: 1800,
-            defaultPrice: 1800,
-            category: 'living',
-            priceRange: {
-              min: 1250,
-              max: 5000,
-              notes: 'Samsung 4K models cost about AED 1,250–1,800. OLED models cost more.',
-            },
-          },
-          {
-            id: 'microwave',
-            name: 'Microwave Oven',
-            enabled: true,
-            price: 350,
-            defaultPrice: 350,
-            category: 'kitchen',
-            priceRange: {
-              min: 200,
-              max: 750,
-              notes: 'Basic 20-litre models cost about AED 200–300, convection models about AED 600–750.',
-            },
-          },
-        ],
-        totalAmount: 0,
-      },
     },
   },
   {
@@ -431,6 +345,7 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
     description: 'Two adults, unfurnished apartment',
     icon: Heart,
     dewaMonthlyUsage: 600,
+    applianceIds: WHOLE_HOME_IDS,
     data: {
       income: {
         monthlyAmount: 20000,
@@ -480,130 +395,6 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
         streaming: 150,
         customSpending: [],
       },
-      appliances: {
-        items: [
-          {
-            id: 'fridge',
-            name: 'Refrigerator',
-            enabled: true,
-            price: 2000,
-            defaultPrice: 2000,
-            category: 'kitchen',
-            priceRange: {
-              min: 1400,
-              max: 4300,
-              notes:
-                'A 388-litre model costs about AED 1,950, a side-by-side about AED 4,300. Large premium models cost more.',
-            },
-          },
-          {
-            id: 'washing-machine',
-            name: 'Washing Machine',
-            enabled: true,
-            price: 1500,
-            defaultPrice: 1500,
-            category: 'laundry',
-            priceRange: {
-              min: 450,
-              max: 1550,
-              notes: 'Twin tubs start at about AED 450. A 9 kg front loader costs about AED 1,300–1,550.',
-            },
-          },
-          {
-            id: 'dishwasher',
-            name: 'Dishwasher',
-            enabled: true,
-            price: 1800,
-            defaultPrice: 1800,
-            category: 'kitchen',
-            priceRange: {
-              min: 1000,
-              max: 3500,
-              notes: 'Beko 13–14 place models cost about AED 1,000–1,500, Bosch 12 place models about AED 1,800–2,000.',
-            },
-          },
-          {
-            id: 'bed-double',
-            name: 'Double Bed with Mattress',
-            enabled: true,
-            price: 1800,
-            defaultPrice: 1800,
-            category: 'bedroom',
-            priceRange: {
-              min: 1500,
-              max: 3000,
-              notes: 'Basic to mid-range options. Luxury beds can cost AED 10,000 or more.',
-            },
-          },
-          {
-            id: 'sofa',
-            name: 'Sofa Set (3+2)',
-            enabled: true,
-            price: 3300,
-            defaultPrice: 3300,
-            category: 'living',
-            priceRange: {
-              min: 3300,
-              max: 11000,
-              notes:
-                'Two basic IKEA sofas start at about AED 3,300. Larger Home Centre sets cost about AED 10,000–11,000.',
-            },
-          },
-          {
-            id: 'dining-table',
-            name: 'Dining Table Set (6 chairs)',
-            enabled: true,
-            price: 2800,
-            defaultPrice: 2800,
-            category: 'living',
-            priceRange: {
-              min: 1750,
-              max: 3800,
-              notes: 'Home Centre sets for six. Materials and design greatly influence the price.',
-            },
-          },
-          {
-            id: 'tv',
-            name: 'Smart TV (55")',
-            enabled: true,
-            price: 1800,
-            defaultPrice: 1800,
-            category: 'living',
-            priceRange: {
-              min: 1250,
-              max: 5000,
-              notes: 'Samsung 4K models cost about AED 1,250–1,800. OLED models cost more.',
-            },
-          },
-          {
-            id: 'wardrobe',
-            name: 'Wardrobe',
-            enabled: true,
-            price: 1200,
-            defaultPrice: 1200,
-            category: 'bedroom',
-            priceRange: {
-              min: 350,
-              max: 3750,
-              notes: 'IKEA wardrobes, from a basic 2-door to a fitted combination. Custom-built designs cost more.',
-            },
-          },
-          {
-            id: 'microwave',
-            name: 'Microwave Oven',
-            enabled: true,
-            price: 350,
-            defaultPrice: 350,
-            category: 'kitchen',
-            priceRange: {
-              min: 200,
-              max: 750,
-              notes: 'Basic 20-litre models cost about AED 200–300, convection models about AED 600–750.',
-            },
-          },
-        ],
-        totalAmount: 0,
-      },
     },
   },
   {
@@ -612,6 +403,7 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
     description: 'Two adults, 2 children, furnished apartment',
     icon: Users,
     dewaMonthlyUsage: 950,
+    applianceIds: [],
     data: {
       income: {
         monthlyAmount: 30000,
@@ -674,143 +466,6 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
           },
         ],
       },
-      appliances: {
-        items: [
-          {
-            id: 'fridge',
-            name: 'Refrigerator',
-            enabled: false,
-            price: 2000,
-            defaultPrice: 2000,
-            category: 'kitchen',
-            priceRange: {
-              min: 1400,
-              max: 4300,
-              notes:
-                'A 388-litre model costs about AED 1,950, a side-by-side about AED 4,300. Large premium models cost more.',
-            },
-          },
-          {
-            id: 'washing-machine',
-            name: 'Washing Machine',
-            enabled: false,
-            price: 1500,
-            defaultPrice: 1500,
-            category: 'laundry',
-            priceRange: {
-              min: 450,
-              max: 1550,
-              notes: 'Twin tubs start at about AED 450. A 9 kg front loader costs about AED 1,300–1,550.',
-            },
-          },
-          {
-            id: 'dishwasher',
-            name: 'Dishwasher',
-            enabled: false,
-            price: 1800,
-            defaultPrice: 1800,
-            category: 'kitchen',
-            priceRange: {
-              min: 1000,
-              max: 3500,
-              notes: 'Beko 13–14 place models cost about AED 1,000–1,500, Bosch 12 place models about AED 1,800–2,000.',
-            },
-          },
-          {
-            id: 'bed-double',
-            name: 'Double Bed with Mattress',
-            enabled: false,
-            price: 1800,
-            defaultPrice: 1800,
-            category: 'bedroom',
-            priceRange: {
-              min: 1500,
-              max: 3000,
-              notes: 'Basic to mid-range options. Luxury beds can cost AED 10,000 or more.',
-            },
-          },
-          {
-            id: 'sofa',
-            name: 'Sofa Set (3+2)',
-            enabled: false,
-            price: 3300,
-            defaultPrice: 3300,
-            category: 'living',
-            priceRange: {
-              min: 3300,
-              max: 11000,
-              notes:
-                'Two basic IKEA sofas start at about AED 3,300. Larger Home Centre sets cost about AED 10,000–11,000.',
-            },
-          },
-          {
-            id: 'dining-table',
-            name: 'Dining Table Set (6 chairs)',
-            enabled: false,
-            price: 2800,
-            defaultPrice: 2800,
-            category: 'living',
-            priceRange: {
-              min: 1750,
-              max: 3800,
-              notes: 'Home Centre sets for six. Materials and design greatly influence the price.',
-            },
-          },
-          {
-            id: 'tv',
-            name: 'Smart TV (55")',
-            enabled: false,
-            price: 1800,
-            defaultPrice: 1800,
-            category: 'living',
-            priceRange: {
-              min: 1250,
-              max: 5000,
-              notes: 'Samsung 4K models cost about AED 1,250–1,800. OLED models cost more.',
-            },
-          },
-          {
-            id: 'wardrobe',
-            name: 'Wardrobe',
-            enabled: false,
-            price: 1200,
-            defaultPrice: 1200,
-            category: 'bedroom',
-            priceRange: {
-              min: 350,
-              max: 3750,
-              notes: 'IKEA wardrobes, from a basic 2-door to a fitted combination. Custom-built designs cost more.',
-            },
-          },
-          {
-            id: 'ac-unit',
-            name: 'Additional AC Unit',
-            enabled: false,
-            price: 2500,
-            defaultPrice: 2500,
-            category: 'other',
-            priceRange: {
-              min: 1800,
-              max: 3800,
-              notes: 'Split unit with a standard installation. Long pipe runs and new wiring cost extra.',
-            },
-          },
-          {
-            id: 'microwave',
-            name: 'Microwave Oven',
-            enabled: false,
-            price: 350,
-            defaultPrice: 350,
-            category: 'kitchen',
-            priceRange: {
-              min: 200,
-              max: 750,
-              notes: 'Basic 20-litre models cost about AED 200–300, convection models about AED 600–750.',
-            },
-          },
-        ],
-        totalAmount: 0,
-      },
     },
   },
   {
@@ -819,6 +474,7 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
     description: 'Two adults, 1 toddler in nursery',
     icon: Baby,
     dewaMonthlyUsage: 950,
+    applianceIds: WHOLE_HOME_IDS,
     data: {
       income: {
         monthlyAmount: 25000,
@@ -881,143 +537,21 @@ export const BUDGET_TEMPLATES: BudgetTemplate[] = [
           },
         ],
       },
-      appliances: {
-        items: [
-          {
-            id: 'fridge',
-            name: 'Refrigerator',
-            enabled: true,
-            price: 2000,
-            defaultPrice: 2000,
-            category: 'kitchen',
-            priceRange: {
-              min: 1400,
-              max: 4300,
-              notes:
-                'A 388-litre model costs about AED 1,950, a side-by-side about AED 4,300. Large premium models cost more.',
-            },
-          },
-          {
-            id: 'washing-machine',
-            name: 'Washing Machine',
-            enabled: true,
-            price: 1500,
-            defaultPrice: 1500,
-            category: 'laundry',
-            priceRange: {
-              min: 450,
-              max: 1550,
-              notes: 'Twin tubs start at about AED 450. A 9 kg front loader costs about AED 1,300–1,550.',
-            },
-          },
-          {
-            id: 'dishwasher',
-            name: 'Dishwasher',
-            enabled: true,
-            price: 1800,
-            defaultPrice: 1800,
-            category: 'kitchen',
-            priceRange: {
-              min: 1000,
-              max: 3500,
-              notes: 'Beko 13–14 place models cost about AED 1,000–1,500, Bosch 12 place models about AED 1,800–2,000.',
-            },
-          },
-          {
-            id: 'bed-double',
-            name: 'Double Bed with Mattress',
-            enabled: true,
-            price: 1800,
-            defaultPrice: 1800,
-            category: 'bedroom',
-            priceRange: {
-              min: 1500,
-              max: 3000,
-              notes: 'Basic to mid-range options. Luxury beds can cost AED 10,000 or more.',
-            },
-          },
-          {
-            id: 'sofa',
-            name: 'Sofa Set (3+2)',
-            enabled: true,
-            price: 3300,
-            defaultPrice: 3300,
-            category: 'living',
-            priceRange: {
-              min: 3300,
-              max: 11000,
-              notes:
-                'Two basic IKEA sofas start at about AED 3,300. Larger Home Centre sets cost about AED 10,000–11,000.',
-            },
-          },
-          {
-            id: 'dining-table',
-            name: 'Dining Table Set (6 chairs)',
-            enabled: true,
-            price: 2800,
-            defaultPrice: 2800,
-            category: 'living',
-            priceRange: {
-              min: 1750,
-              max: 3800,
-              notes: 'Home Centre sets for six. Materials and design greatly influence the price.',
-            },
-          },
-          {
-            id: 'tv',
-            name: 'Smart TV (55")',
-            enabled: true,
-            price: 1800,
-            defaultPrice: 1800,
-            category: 'living',
-            priceRange: {
-              min: 1250,
-              max: 5000,
-              notes: 'Samsung 4K models cost about AED 1,250–1,800. OLED models cost more.',
-            },
-          },
-          {
-            id: 'wardrobe',
-            name: 'Wardrobe',
-            enabled: true,
-            price: 1200,
-            defaultPrice: 1200,
-            category: 'bedroom',
-            priceRange: {
-              min: 350,
-              max: 3750,
-              notes: 'IKEA wardrobes, from a basic 2-door to a fitted combination. Custom-built designs cost more.',
-            },
-          },
-          {
-            id: 'microwave',
-            name: 'Microwave Oven',
-            enabled: true,
-            price: 350,
-            defaultPrice: 350,
-            category: 'kitchen',
-            priceRange: {
-              min: 200,
-              max: 750,
-              notes: 'Basic 20-litre models cost about AED 200–300, convection models about AED 600–750.',
-            },
-          },
-        ],
-        totalAmount: 0,
-      },
     },
   },
 ]
 
 /** Fills the budget with a starting point. Whatever the starting point does not cover stays as it was. */
-export function fillFromTemplate(budget: BudgetData, { data, dewaMonthlyUsage }: BudgetTemplate): BudgetData {
+export function fillFromTemplate(
+  budget: BudgetData,
+  { data, dewaMonthlyUsage, applianceIds }: BudgetTemplate,
+): BudgetData {
   const { visibleSections } = budget.preferences
-  const { items } = data.appliances ?? budget.appliances
 
   return {
     ...budget,
     ...data,
-    appliances: { items, totalAmount: items.reduce((sum, item) => sum + (item.enabled ? item.price : 0), 0) },
+    appliances: startingAppliances(applianceIds),
     utilities: { ...budget.utilities, dewa: { ...budget.utilities.dewa, monthlyUsage: dewaMonthlyUsage } },
     preferences: {
       ...budget.preferences,

@@ -1,4 +1,5 @@
-import type { AppliancesData, BudgetData, CustomSpendingItem, SplitRule, SponsorshipConfig } from './budget-calculator'
+import { type AppliancesData, restoreAppliances } from './appliances'
+import type { BudgetData, CustomSpendingItem, SplitRule, SponsorshipConfig } from './budget-calculator'
 import { isRecord } from './budget-storage'
 import { initialBudgetData } from './initial-budget-data'
 
@@ -72,11 +73,10 @@ const readCustomSpending: Reader<CustomSpendingItem[]> = (value, fallback) => {
 // Names, ranges and notes come from the catalogue; a link carries only [id, enabled, price]
 const readAppliances: Reader<AppliancesData> = (value, fallback) => {
   if (!Array.isArray(value)) return fallback
-  const items = initialBudgetData.appliances.items.flatMap((item) => {
-    const shared = value.find((entry) => Array.isArray(entry) && entry[0] === item.id)
-    return shared ? [{ ...item, enabled: shared[1] === 1, price: number()(shared[2], item.price) }] : []
+  return restoreAppliances(({ id, price }) => {
+    const shared = value.find((entry) => Array.isArray(entry) && entry[0] === id)
+    return shared && { enabled: shared[1] === 1, price: number()(shared[2], price) }
   })
-  return { items, totalAmount: items.reduce((sum, item) => sum + (item.enabled ? item.price : 0), 0) }
 }
 
 const amount = number()
