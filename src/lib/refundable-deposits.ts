@@ -30,14 +30,16 @@ const DEPOSITS: Record<DepositId, Pick<RefundableDeposit, 'name' | 'description'
       'Ask the landlord for the deposit in writing.',
     ],
   },
-  // https://dewa.gov.ae/en/about-us/service-guide/consumer-services/move-out (search excerpts only, December 2026)
+  // https://dewa.gov.ae/en/about-us/service-guide/consumer-services/move-out (checked December 2026)
+  // The closing fee is AED 125 for small meters or AED 300 for large ones, plus 10 knowledge and 10 innovation
   dewa: {
     name: 'DEWA Security Deposit',
     description: 'Refunded when you close the account, less the final bill',
     steps: [
-      'Send DEWA a move-out request with the disconnection date and your IBAN.',
-      'Wait for the final bill. DEWA takes it out of the deposit, and you pay the difference if the bill is higher.',
-      'DEWA refunds the rest and sends the clearance certificate your landlord may ask for.',
+      'Pay any outstanding DEWA bills. Closing the account costs AED 145 for a flat or AED 320 for a villa.',
+      'Send the move-out request with the date and refund method. A bank transfer needs proof of an IBAN in your name.',
+      'The final bill comes within 24 working hours of that date and is taken out of the deposit. You pay any difference.',
+      'DEWA refunds the rest, and sends the clearance certificate once the final bill is settled.',
     ],
   },
   // https://www.emicool.com/customers and https://aquacool.me/faqs/ (checked December 2026)

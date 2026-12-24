@@ -687,6 +687,10 @@ function getInlineStyles(): string {
             padding: 8px 0 4px;
         }
 
+        .deposits {
+            margin-bottom: 10px;
+        }
+
         .input-summary {
             display: none;
         }

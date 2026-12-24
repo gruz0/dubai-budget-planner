@@ -37,7 +37,8 @@ export function AssumptionsSection() {
             <p className="text-muted-foreground">
               DEWA tariffs and connection fees, district cooling rates, telecom packages, and municipal fees as of 2026.
               The cooling deposit is 8 months of the capacity charge, as Emicool and AquaCool publish it, for 4 tons at
-              AED 750 per ton a year. The activation fee is their AED 200 plus VAT. Other providers may differ
+              AED 750 per ton a year. The activation fee is their AED 200 plus VAT. Other providers may differ. The DEWA
+              fee for closing the account (AED 145 for a flat, AED 320 for a villa) is not included in the totals
             </p>
           </div>
         </div>
