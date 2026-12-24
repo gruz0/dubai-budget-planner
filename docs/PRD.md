@@ -77,12 +77,12 @@ _All defaults are editable in the UI; show a note: “Assumptions vary by area/b
 
 - **DEWA deposit**: apartment default **AED 2,000** (one‑off).
 - **District cooling deposit**: apartment default **AED 2,000** (one‑off).
-- **Internet**: default **AED 270–350/mo** (preset plans + custom).
+- **Internet**: default **AED 240–450/mo** (preset plans + custom).
 - **Broker fee**: default **5%** of annual rent; allow fixed AED.
 - **Ejari**: default **AED 250–300** (one‑off).
 - **Housing Fee**: **5% of annual rent**, billed monthly via DEWA (auto‑calculated).
 - **Public transport pass**: Monthly **140/230/350 AED** for 1/2/3 zones (silver) as a guideline.
-- **Car rental (examples)**: economy sedan **AED 2,200–3,000/mo** incl. basic insurance; **fuel** based on **2.6 AED/L** baseline; **Salik** variable tolls (assume **AED 6** peak per crossing; user inputs crossings).
+- **Car rental (examples)**: sedan **AED 1,700–2,400/mo** incl. basic insurance; **fuel** based on **3.16 AED/L** (Special 95, December 2026); **Salik** variable tolls (assume **AED 6.30** peak per crossing, with VAT; user inputs crossings).
 - **Food & groceries**: no default; the starting points carry editable example amounts.
 
 ---
@@ -112,7 +112,7 @@ _All defaults are editable in the UI; show a note: “Assumptions vary by area/b
 
 **Utilities**
 
-- `dewa_usage_monthly` default editable (e.g., **AED 450–700/mo** depending on apartment size slider).
+- `dewa_usage_monthly` default editable (e.g., **AED 300–1,200/mo** depending on apartment size).
 - `cooling_monthly` default editable (building/provider dependent).
 - `internet_monthly` chosen plan.
 - `gas_monthly` if not included.
@@ -120,14 +120,14 @@ _All defaults are editable in the UI; show a note: “Assumptions vary by area/b
 **Transport**
 
 - **Car rental**: chosen band price.
-- **Fuel**: `(km_per_month / (km_per_litre)) * current_litre_price` (preset 14–16 km/L range; default **2.6 AED/L**).
+- **Fuel**: `(km_per_month / (km_per_litre)) * current_litre_price` (preset 14–16 km/L range; default **3.16 AED/L**).
 - **Salik**: `crossings_per_month * rate` (use peak/off‑peak toggle; keep constant per user input for MVP).
 - **Public Transport**: monthly travel pass price by zones.
 
 **Schooling**
 
 - Bands per age:
-  - Nursery (≤4): default **AED 1,500–3,000/mo**.
+  - Nursery (≤4): default **AED 2,500–5,000/mo**, once per child, only when the nursery checkbox is ticked.
   - Primary (5–11): **AED 2,000–4,500/mo**.
   - Secondary (12–17): **AED 3,000–6,000/mo**.
   - Show as **monthly equivalent** of annual fees when ages provided; otherwise hide.
@@ -211,14 +211,14 @@ _All defaults are editable in the UI; show a note: “Assumptions vary by area/b
   "assumptions": {
     "dewaDepositApt": 2000,
     "coolingDepositApt": 2000,
-    "internetMonthlyRange": [270, 350],
+    "internetMonthlyRange": [240, 450],
     "brokerDefaultPct": 0.05,
     "ejari": [250, 300],
     "housingFeePct": 0.05,
     "nolMonthly": { "zone1": 140, "zone2": 230, "zone3": 350 },
-    "carRentalSedanRange": [2200, 3000],
-    "fuelPricePerL": 2.6,
-    "salikPerCrossing": 6
+    "carRentalSedanRange": [1700, 2400],
+    "fuelPricePerL": 3.16,
+    "salikPerCrossing": 6.3
   }
 }
 ```

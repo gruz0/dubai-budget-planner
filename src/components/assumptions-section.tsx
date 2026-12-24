@@ -12,7 +12,8 @@ export function AssumptionsSection() {
           <div>
             <p className="font-medium">Data Currency:</p>
             <p className="text-muted-foreground">
-              {PRICES_CHECKED} market rates. Ejari, DEWA, district cooling and broker fees checked in {FEES_CHECKED}
+              Market prices checked in {PRICES_CHECKED}. Ejari, DEWA, district cooling and broker fees checked in{' '}
+              {FEES_CHECKED}
             </p>
           </div>
         </div>

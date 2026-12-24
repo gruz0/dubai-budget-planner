@@ -257,6 +257,43 @@ describe('budget templates', () => {
   })
 })
 
+describe('monthly prices', () => {
+  it('adds fuel and Salik to the car rental', () => {
+    const { monthly } = calculateBudget({
+      ...initialBudgetData,
+      transport: {
+        ...initialBudgetData.transport,
+        type: 'car',
+        carRental: { category: 'sedan', monthlyAmount: 2000, salikCrossings: 20, fuelKmPerMonth: 1500 },
+      },
+    })
+
+    // 100 litres at AED 3.16, and 20 crossings at AED 6.30
+    expect(monthly.transport).toBe(2000 + 316 + 126)
+  })
+
+  it('charges each child aged 4 or under for nursery once, and only when it is included', () => {
+    const schooling = (childrenAges: number[], nursery: boolean) =>
+      calculateBudget({
+        ...initialBudgetData,
+        household: { adults: 2, children: childrenAges.length, childrenAges, nursery },
+      }).monthly.schooling
+
+    expect(schooling([2], true)).toBe(2500)
+    expect(schooling([2, 4], true)).toBe(5000)
+    expect(schooling([2], false)).toBe(0)
+    // A primary school fee only: nobody here is young enough for a nursery
+    expect(schooling([5], true)).toBe(2000)
+  })
+
+  it('charges the Young Family starting point for one nursery place', () => {
+    const youngFamily = BUDGET_TEMPLATES.find((template) => template.id === 'family-young-children')
+    const { monthly } = calculateBudget({ ...initialBudgetData, ...youngFamily?.data })
+
+    expect(monthly.schooling).toBe(2500)
+  })
+})
+
 describe('form helpers', () => {
   it('falls back to the one-zone pass for unknown zones', () => {
     expect(getPublicTransportCost(3)).toBe(350)

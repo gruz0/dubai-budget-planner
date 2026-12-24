@@ -16,9 +16,9 @@ const PREDEFINED_CATEGORIES = [
     label: 'Haircut/Salon/Barbershop',
     typical: 'AED 100–500',
   },
-  { value: 'house-cleaning', label: 'House Cleaning', typical: 'AED 200–400' },
-  { value: 'car-wash', label: 'Car Wash', typical: 'AED 80–150' },
-  { value: 'pet-care', label: 'Pet Care', typical: 'AED 300–800' },
+  { value: 'house-cleaning', label: 'House Cleaning', typical: 'AED 400–650' },
+  { value: 'car-wash', label: 'Car Wash', typical: 'AED 80–200' },
+  { value: 'pet-care', label: 'Pet Care', typical: 'AED 500–900' },
   {
     value: 'personal-shopping',
     label: 'Personal Shopping',

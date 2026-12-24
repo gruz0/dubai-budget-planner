@@ -188,7 +188,9 @@ export function RelocationServicesSection({
                     })
                   }
                 />
-                <p className="text-muted-foreground text-xs">Typical range: AED 200–600/night</p>
+                <p className="text-muted-foreground text-xs">
+                  Dubai average: AED 470/night (January–August 2026), higher in winter
+                </p>
               </div>
             </div>
           </CardContent>
@@ -298,7 +300,9 @@ export function RelocationServicesSection({
                     })
                   }
                 />
-                <p className="text-muted-foreground text-xs">Typical range: AED 3,000–6,000 per adult</p>
+                <p className="text-muted-foreground text-xs">
+                  Typical range: AED 4,000–6,500 per adult, with basic health insurance
+                </p>
               </div>
             </div>
 
@@ -383,7 +387,7 @@ export function RelocationServicesSection({
                     })
                   }
                 />
-                <p className="text-muted-foreground text-xs">Typical range: AED 5,000–15,000 per pet</p>
+                <p className="text-muted-foreground text-xs">Typical range: AED 8,000–22,000 per pet</p>
               </div>
             </div>
           </CardContent>

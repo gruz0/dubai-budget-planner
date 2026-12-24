@@ -7,17 +7,17 @@ export function MobilePlansHelper() {
       <ul className="space-y-2 text-sm">
         <li className="flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-2">
           <span className="text-muted-foreground">Etisalat:</span>
-          <span className="font-medium">AED 100–400/month</span>
+          <span className="font-medium">from AED 125/month</span>
         </li>
         <li className="flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-2">
           <span className="text-muted-foreground">du:</span>
-          <span className="font-medium">AED 90–350/month</span>
+          <span className="font-medium">from AED 125/month</span>
         </li>
         <li className="flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-2">
           <span className="text-muted-foreground">Virgin Mobile:</span>
-          <span className="font-medium">AED 80–250/month</span>
+          <span className="font-medium">unlimited data from AED 191/month</span>
         </li>
-        <li className="text-muted-foreground mt-2 text-xs">Include generous data + international minutes</li>
+        <li className="text-muted-foreground mt-2 text-xs">Postpaid plans. Etisalat and du prices exclude 5% VAT</li>
       </ul>
     </div>
   )

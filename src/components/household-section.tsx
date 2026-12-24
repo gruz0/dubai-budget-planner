@@ -1,5 +1,5 @@
 import { Plus, X } from 'lucide-react'
-import type { HouseholdData } from '../lib/budget-calculator'
+import { type HouseholdData, NURSERY_MAX_AGE } from '../lib/budget-calculator'
 import { MAX_CHILDREN } from '../lib/budget-share'
 import { InfoTip } from './info-tip'
 import { Badge } from './ui/badge'
@@ -39,14 +39,14 @@ export function HouseholdSection({ data, onChange }: HouseholdSectionProps) {
   }
 
   function getSchoolCategory(age: number) {
-    if (age <= 4) return 'Nursery'
+    if (age <= NURSERY_MAX_AGE) return 'Nursery'
     if (age <= 11) return 'Primary'
     if (age <= 17) return 'Secondary'
     return 'Adult'
   }
 
   function getSchoolCostRange(age: number) {
-    if (age <= 4) return 'AED 1,500–3,000/month'
+    if (age <= NURSERY_MAX_AGE) return data.nursery ? 'AED 2,500–5,000/month' : 'Not included'
     if (age <= 11) return 'AED 2,000–4,500/month'
     if (age <= 17) return 'AED 3,000–6,000/month'
     return 'N/A'
@@ -155,16 +155,18 @@ export function HouseholdSection({ data, onChange }: HouseholdSectionProps) {
             ))}
           </div>
 
-          <div className="flex items-center space-x-2">
-            <Checkbox
-              id="nursery"
-              checked={data.nursery}
-              onCheckedChange={(checked) => onChange({ nursery: !!checked })}
-            />
-            <Label htmlFor="nursery" className="text-sm">
-              Include nursery/daycare costs for young children
-            </Label>
-          </div>
+          {data.childrenAges.some((age) => age <= NURSERY_MAX_AGE) && (
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="nursery"
+                checked={data.nursery}
+                onCheckedChange={(checked) => onChange({ nursery: !!checked })}
+              />
+              <Label htmlFor="nursery" className="text-sm">
+                Include nursery fees for children aged {NURSERY_MAX_AGE} and under
+              </Label>
+            </div>
+          )}
         </div>
       )}
     </div>
