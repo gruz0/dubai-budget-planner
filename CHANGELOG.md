@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/gruz0/dubai-budget-planner/compare/v1.6.0...v1.7.0) (2026-12-24)
+
+
+### Features
+
+* start appliances with one estimate ([#27](https://github.com/gruz0/dubai-budget-planner/issues/27)) ([e555f90](https://github.com/gruz0/dubai-budget-planner/commit/e555f907f97a89563875015cd36d1991d16c1218))
+
 ## [1.6.0](https://github.com/gruz0/dubai-budget-planner/compare/v1.5.0...v1.6.0) (2026-12-24)
 
 
